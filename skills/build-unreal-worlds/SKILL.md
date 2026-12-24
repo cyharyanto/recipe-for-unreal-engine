@@ -1,0 +1,105 @@
+---
+name: build-unreal-worlds
+description: Build a believable place in Unreal Engine from a plain-language description - research, layout as data, generated geometry, materials, planting, light, sound, walking, blind review and a filmed walk. Use when someone wants a street, building, village, landscape, film set, architectural walkthrough, game level or any other world in Unreal, wants an Unreal scene to look real, or wants a film or stills of one, even if they only say "build me a place".
+license: MIT
+compatibility: Needs Unreal Engine 5.8 or newer on Windows, WSL with Python 3.10+, uv, and a graphics card with hardware ray tracing. The agent has to be able to look at images. Tested only with Unreal 5.9, WSL2, an RTX 3090 and Claude Code.
+metadata:
+  repository: "https://github.com/cyharyanto/recipe-for-unreal-engine"
+  version: "0.0.0"
+---
+
+# Build worlds in Unreal Engine
+
+The person describes a place. You build it, check it, and show it. They judge how it feels; everything technical is yours.
+
+Paths are relative to this skill's folder. A finished world to learn from is `examples/store-corner` in the repository named above.
+
+## What makes a place believable
+
+Belief breaks where things join. Of the faults that people named in the first world built with this method, most were joins: a boundary without a break, paving that met on a diagonal, a pipe that stopped short of its gutter. Light and resolution were fine each time. So ask of every part: **who made this, how did they fix it, and what does it touch?**
+
+- **Research how things are built, as well as how large they are.** How pavers take a corner, how a fence ends at a wall, how water leaves a roof.
+- **Give wear a cause.** Water runs down, feet polish a threshold, dirt gathers where a broom does not reach.
+- **Give the landscape the care of the building.** Reviewers name a smooth hill with evenly spread plants before anything on the house.
+- **Prefer uneven, dirty and slightly wrong** over smooth, regular and clean.
+
+## The way of working
+
+### 1. Agree on the place
+
+Look at any reference pictures first. Ask one short round of questions, at most four, each with concrete choices and your suggestion first: which building matters most, how worn it is, what you see beyond it, what signs of life there are. Then write down what was chosen and what was left to you.
+
+Settle what "finished" means, because it decides what you check:
+
+| Purpose | Finished means | Known so far |
+|---|---|---|
+| Architecture | the space, its light and its materials read as real at walking pace | built once |
+| Film or stills | the frames that will be shown hold up, also in motion | filmed once |
+| Game | it plays well at its frame rate, with clear routes and solid ground | open: ask more, promise less |
+
+Reference pictures set the mood. Invent an original place, unless the person owns or asks for a real one.
+
+### 2. Make the project
+
+`references/setup.md` has the commands. The world's facts stay in a world folder, and the heavy Unreal project lies elsewhere. Use the project's own editor, on its own control port, so that an editor the person has open stays untouched.
+
+### 3. Write the place as data
+
+- `world.json` holds what stands where: streets, buildings, boundaries, sun, views. Everything has an ID.
+- `dimensions.json` holds every size in millimetres, with how it is known: `sourced` (you opened the document), `derived` or `estimated`.
+- `joins.json` holds what must meet what.
+- `assets.csv` holds every asset with its author, licence and origin. Read `references/assets.md` before you add one.
+
+Research only the sizes this place needs. When a short search finds no good source, estimate, and say so.
+
+### 4. Show it in grey
+
+Generate plain shapes at true size and walk through them at eye level, 1.65 m. Look for proportion: a street of 4.2 m was reasonable on paper and a plaza at eye level; 3.5 m read as a street. Show the person this stage and wait. A wrong boundary costs minutes here and hours later.
+
+### 5. Finish it, one step at a time
+
+Work through ground, buildings, boundaries, planting, props, light and sound. After each step:
+
+1. **Check** the geometry: the world's own checks, then `scripts/kit/joins.py`.
+2. **Import** it, and look with `scripts/look.py`: from above, at eye level and close up.
+3. **Go through the picture part by part.** For each visible thing: what holds it, what feeds it, does its material belong to it? Judging the picture as a whole hides faults that are in plain sight.
+4. **Write down** each finding, and close it: fixed, disproved or open.
+
+As soon as the first detailed pieces stand, render a preview walk with `scripts/film.py`. It takes about a minute and passes close to nearly everything.
+
+`references/building.md` tells how the pieces are made and what goes wrong.
+
+### 6. Let fresh eyes judge
+
+Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list.
+
+### 7. Show it honestly
+
+Deliver the pictures or the film, how to walk through it, and three short lists: what was tested and how, what still looks fake with the worst first, and what is only estimated. Then stop, and let the person decide what comes next.
+
+## The tools
+
+Every tool explains itself with `--help`, or at the top of its file.
+
+| Tool | What it does |
+|---|---|
+| `scripts/new_project.py` | makes an Unreal project, with the walking template copied from the user's own engine |
+| `scripts/ue.py` | starts the editor and runs Python inside it; refuses a wrong project or a running play session |
+| `scripts/fetch_assets.py` | downloads the Poly Haven assets in `assets.csv` and checks them |
+| `scripts/asset_list.py` | checks origin, label and training consent of every asset |
+| `scripts/kit/` | meshes with named pieces, stones, timber, pipes, and the join check |
+| `scripts/look.py` | pictures of the views in `world.json`, side by side |
+| `scripts/film.py` | a walk filmed once and cut to 16:9 and 9:16 |
+| `scripts/editor/light_check.py` | one view with global illumination on and off, to confirm that it works |
+| `scripts/editor/frame_rate.py` | frames per second at each eye-level view |
+
+When you do a job by hand for the second time, make it a tool with a test.
+
+## What to read when
+
+- `references/setup.md`: before the first command, and when the editor does not answer.
+- `references/building.md`: before you generate geometry, plant or make materials.
+- `references/assets.md`: before you use anything you did not make, and before you make any media with AI.
+- `references/reviewing.md`: before you call a stage finished.
+- `references/filming.md`: before the first preview walk.
+- `references/lessons.md`: at the start of a session. Add to it what surprises you.

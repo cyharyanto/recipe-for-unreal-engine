@@ -1,0 +1,38 @@
+name,kind,source,author,licence,origin,ai_tool,ai_label,ai_training,ai_training_consent,size,changes
+First-person template and input actions,template,Templates folder of the installed Unreal Engine,Epic Games,Unreal Engine EULA,engine,,,no,,,"eye height, pace, no arms, Shift to run; copied from the user's own engine"
+Georgia Bold,font,"Windows fonts folder, or any bold serif that is installed",Matthew Carter for Microsoft,Windows font licence,made,,,no,,,draws the shop sign; the font file stays where it is
+painted_plaster_wall,texture,https://polyhaven.com/a/painted_plaster_wall,Amal Kumar,CC0,made,,,no,,4k,
+worn_mossy_plasterwall,texture,https://polyhaven.com/a/worn_mossy_plasterwall,Amal Kumar,CC0,made,,,no,,4k,
+wood_planks_grey,texture,https://polyhaven.com/a/wood_planks_grey,Rob Tuytel,CC0,made,,,no,,4k,
+lichen_rock,texture,https://polyhaven.com/a/lichen_rock,Rico Cilliers,CC0,made,,,no,,4k,
+rock_boulder_dry,texture,https://polyhaven.com/a/rock_boulder_dry,Dimitrios Savva & Rico Cilliers,CC0,made,,,no,,4k,
+gravel_ground_01,texture,https://polyhaven.com/a/gravel_ground_01,Rob Tuytel,CC0,made,,,no,,4k,
+grass_ground,texture,https://polyhaven.com/a/grass_ground,Charlotte Baglioni,CC0,made,,,no,,4k,
+withered_grass,texture,https://polyhaven.com/a/withered_grass,Charlotte Baglioni,CC0,made,,,no,,2k,
+wood_peeling_paint_weathered,texture,https://polyhaven.com/a/wood_peeling_paint_weathered,Rob Tuytel & Dimitrios Savva,CC0,made,,,no,,4k,
+rusty_metal_sheet,texture,https://polyhaven.com/a/rusty_metal_sheet,Amal Kumar,CC0,made,,,no,,2k,
+wine_barrel_01,model,https://polyhaven.com/a/wine_barrel_01,James Ray Cock,CC0,made,,,no,,4k,
+wooden_crate_01,model,https://polyhaven.com/a/wooden_crate_01,James Ray Cock,CC0,made,,,no,,2k,
+wooden_broom,model,https://polyhaven.com/a/wooden_broom,Balen,CC0,made,,,no,,2k,
+wooden_bucket_01,model,https://polyhaven.com/a/wooden_bucket_01,James Ray Cock,CC0,made,,,no,,2k,
+wicker_basket_01,model,https://polyhaven.com/a/wicker_basket_01,Kuutti Siitonen,CC0,made,,,no,,2k,
+painted_wooden_bench,model,https://polyhaven.com/a/painted_wooden_bench,Kirill Sannikov,CC0,made,,,no,,2k,
+planter_pot_clay,model,https://polyhaven.com/a/planter_pot_clay,Amal Kumar,CC0,made,,,no,,2k,
+watering_can_metal_01,model,https://polyhaven.com/a/watering_can_metal_01,Charles Nderitu,CC0,made,,,no,,2k,
+grass_medium_01,model,https://polyhaven.com/a/grass_medium_01,Rob Tuytel & Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+grass_medium_02,model,https://polyhaven.com/a/grass_medium_02,Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+grass_bermuda_01,model,https://polyhaven.com/a/grass_bermuda_01,Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+dandelion_01,model,https://polyhaven.com/a/dandelion_01,Rob Tuytel & Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+weed_plant_02,model,https://polyhaven.com/a/weed_plant_02,Rob Tuytel & Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+periwinkle_plant,model,https://polyhaven.com/a/periwinkle_plant,Amal Kumar,CC0,made,,,no,,2k,tint and wind added
+flower_empodium,model,https://polyhaven.com/a/flower_empodium,Jenelle van Heerden & Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+shrub_01,model,https://polyhaven.com/a/shrub_01,Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+shrub_04,model,https://polyhaven.com/a/shrub_04,Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+searsia_lucida,model,https://polyhaven.com/a/searsia_lucida,James Ray Cock & Jenelle van Heerden,CC0,made,,,no,,2k,tint and wind added
+searsia_burchellii,model,https://polyhaven.com/a/searsia_burchellii,James Ray Cock & Jenelle van Heerden,CC0,made,,,no,,2k,tint and wind added
+island_tree_01,model,https://polyhaven.com/a/island_tree_01,Rob Tuytel & Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+island_tree_02,model,https://polyhaven.com/a/island_tree_02,Rob Tuytel & Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+jacaranda_tree,model,https://polyhaven.com/a/jacaranda_tree,Rob Tuytel & Rico Cilliers,CC0,made,,,no,,2k,tint and wind added
+fir_tree_01,model,https://polyhaven.com/a/fir_tree_01,Rob Tuytel & Rico Cilliers,CC0,made,,,no,,2k,"two of its three trees kept, dead-branch cards left out"
+rock_moss_set_01,model,https://polyhaven.com/a/rock_moss_set_01,Kless Gyzen,CC0,made,,,no,,2k,tint and wind added
+namaqualand_boulder_02,model,https://polyhaven.com/a/namaqualand_boulder_02,Greg Zaal & Rico Cilliers,CC0,made,,,no,,2k,tint and wind added

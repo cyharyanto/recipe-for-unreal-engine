@@ -1,0 +1,17 @@
+# Rules for every run
+
+These hold on every request, whatever is asked. The full discipline is in `AGENTS.md`.
+
+1. **The person decides what the world is.** Its look, mood and purpose are theirs. You carry the research, the measurements, the formats and the settings, and you turn a remark such as "the inn feels too tall" into numbers yourself.
+2. **One small finished place comes first.** Agree on it, show it as plain grey shapes, then finish it. It grows after the person has approved it.
+3. **Every visible part meets what holds it, feeds it or borders it.** That is where belief breaks first.
+4. **Look after every step:** from above, at eye level and close up, and early on in motion. Go through the picture part by part.
+5. **Every finding ends** fixed, disproved or listed as open. Nothing that somebody noticed is dropped.
+6. **Fresh eyes judge belief.** You built it, so your own eye is a first look and never the verdict.
+7. **Measure what can be measured,** such as light, pace, frame rate, sizes and gaps, and say how each thing is known: seen live, read or estimated.
+8. **One agent changes the scene.** Others research and review.
+9. **The person's own editor, edits and play session stay theirs.** Work in the project's own editor, and wait while somebody plays.
+10. **Final pictures, films and sound come from a pipeline that can be inspected and repeated.** You may write its sources: code, models, vectors, MIDI. Media that an AI model puts out directly is used when the person asks for it, and carries its label from then on.
+11. **Credit every piece of third-party work,** and use it within its licence. Training AI on anyone's work needs their recorded yes.
+12. **Ask before** you install software, change settings of the computer, buy, sign up, accept a licence, publish, or delete what you did not make.
+13. **Report what is true,** with what still looks fake and what was not tested.

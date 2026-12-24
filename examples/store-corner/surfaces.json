@@ -1,0 +1,480 @@
+{
+ "Bluestone": {
+  "a": "rock_boulder_dry",
+  "Tint": [
+   0.24,
+   0.25,
+   0.272
+  ],
+  "Sat": 0.45,
+  "Contrast": 1.15,
+  "Var": 0.5,
+  "DirtAmt": 0.6,
+  "DirtCol": [
+   1.15,
+   0.98,
+   0.74
+  ],
+  "LichAmt": 0.6,
+  "LichCol": [
+   0.13,
+   0.135,
+   0.075
+  ],
+  "RMul": 0.95,
+  "Polish": 0.7,
+  "NStr": 0.9,
+  "Macro": 0.3
+ },
+ "ChannelStone": {
+  "a": "rock_boulder_dry",
+  "Tint": [
+   0.27,
+   0.25,
+   0.235
+  ],
+  "Sat": 0.5,
+  "Contrast": 1.1,
+  "Var": 0.3,
+  "DirtAmt": 0.4,
+  "DirtCol": [
+   1.1,
+   0.95,
+   0.75
+  ],
+  "LichAmt": 0.45,
+  "LichCol": [
+   0.19,
+   0.2,
+   0.1
+  ],
+  "NStr": 0.9
+ },
+ "FieldStone": {
+  "a": "rock_boulder_dry",
+  "Tint": [
+   0.42,
+   0.395,
+   0.36
+  ],
+  "Sat": 0.7,
+  "Contrast": 1.2,
+  "Var": 0.5,
+  "DirtAmt": 0.5,
+  "LichAmt": 0.9,
+  "LichCol": [
+   0.5,
+   0.485,
+   0.33
+  ],
+  "NStr": 1.1,
+  "Macro": 0.25
+ },
+ "GreyWood": {
+  "a": "wood_planks_grey",
+  "grain": true,
+  "Tint": [
+   3.5,
+   3.3,
+   3.0
+  ],
+  "Sat": 0.6,
+  "Contrast": 1.25,
+  "Var": 0.35,
+  "DirtAmt": 0.6,
+  "LichAmt": 0.35,
+  "LichCol": [
+   0.42,
+   0.43,
+   0.3
+  ],
+  "NStr": 1.6
+ },
+ "Joint": {
+  "a": "gravel_ground_01",
+  "Tint": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "Sat": 0.45,
+  "Var": 0.12,
+  "DirtAmt": 0.35,
+  "LichAmt": 0.75,
+  "LichCol": [
+   0.085,
+   0.095,
+   0.045
+  ],
+  "DirtCol": [
+   0.6,
+   0.55,
+   0.5
+  ]
+ },
+ "Ground": {
+  "a": "withered_grass",
+  "a2": "gravel_ground_01",
+  "Tint": [
+   0.185,
+   0.215,
+   0.135
+  ],
+  "Tint2": [
+   0.55,
+   0.51,
+   0.46
+  ],
+  "Var": 0.4,
+  "LichAmt": 0.0,
+  "Sat": 0.6,
+  "Contrast": 1.2,
+  "Macro": 0.5,
+  "NStr": 1.4
+ },
+ "Dark": {
+  "a": "gravel_ground_01",
+  "Tint": [
+   0.12,
+   0.1,
+   0.08
+  ],
+  "LichAmt": 0.0
+ },
+ "PaintRed": {
+  "a": "wood_planks_grey",
+  "grain": true,
+  "Contrast": 0.22,
+  "Sat": 0.0,
+  "NStr": 0.4,
+  "Var": 0.2,
+  "Macro": 0.16,
+  "RMul": 0.2,
+  "RAdd": 0.42,
+  "Tint": [
+   1.25,
+   0.3,
+   0.25
+  ],
+  "DirtAmt": 0.75,
+  "DirtCol": [
+   0.75,
+   0.72,
+   0.68
+  ],
+  "LichAmt": 0.0
+ },
+ "PaintCream": {
+  "a": "wood_planks_grey",
+  "grain": true,
+  "Contrast": 0.22,
+  "Sat": 0.0,
+  "NStr": 0.4,
+  "Var": 0.1,
+  "Macro": 0.14,
+  "RMul": 0.2,
+  "RAdd": 0.42,
+  "Tint": [
+   4.0,
+   3.75,
+   3.05
+  ],
+  "DirtAmt": 0.95,
+  "DirtCol": [
+   0.52,
+   0.44,
+   0.34
+  ],
+  "LichAmt": 0.0
+ },
+ "Render": {
+  "a": "painted_plaster_wall",
+  "Contrast": 0.8,
+  "Sat": 0.0,
+  "Tint": [
+   2.05,
+   1.9,
+   1.55
+  ],
+  "Var": 0.05,
+  "Macro": 0.3,
+  "DirtAmt": 1.0,
+  "DirtCol": [
+   0.4,
+   0.33,
+   0.24
+  ],
+  "LichAmt": 0.75,
+  "LichCol": [
+   0.2,
+   0.17,
+   0.1
+  ],
+  "NStr": 1.2
+ },
+ "Coping": {
+  "a": "rock_boulder_dry",
+  "Tint": [
+   0.6,
+   0.56,
+   0.47
+  ],
+  "Sat": 0.3,
+  "DirtAmt": 0.7,
+  "LichAmt": 0.85,
+  "LichCol": [
+   0.3,
+   0.25,
+   0.13
+  ]
+ },
+ "Sill": {
+  "a": "rock_boulder_dry",
+  "Tint": [
+   0.36,
+   0.36,
+   0.37
+  ],
+  "Sat": 0.3,
+  "NStr": 0.5,
+  "DirtAmt": 0.4,
+  "LichAmt": 0.3
+ },
+ "Terracotta": {
+  "a": "painted_plaster_wall",
+  "Contrast": 0.6,
+  "Sat": 0,
+  "Tint": [
+   0.6,
+   0.26,
+   0.15
+  ],
+  "DirtAmt": 0.7,
+  "LichAmt": 0.5
+ },
+ "Deck": {
+  "a": "wood_planks_grey",
+  "grain": true,
+  "Tint": [
+   3.1,
+   2.75,
+   2.35
+  ],
+  "Contrast": 1.0,
+  "Sat": 0.8,
+  "Var": 0.25,
+  "DirtAmt": 0.65,
+  "LichAmt": 0.2,
+  "LichCol": [
+   0.2,
+   0.2,
+   0.13
+  ],
+  "Polish": 0.4,
+  "NStr": 1.2,
+  "Macro": 0.25
+ },
+ "Iron": {
+  "a": "rusty_metal_sheet",
+  "Contrast": 0.4,
+  "Sat": 0.25,
+  "Tint": [
+   1.75,
+   1.8,
+   1.85
+  ],
+  "Var": 0.14,
+  "DirtAmt": 0.5,
+  "DirtCol": [
+   0.6,
+   0.55,
+   0.48
+  ],
+  "LichAmt": 0.85,
+  "LichCol": [
+   0.26,
+   0.12,
+   0.06
+  ],
+  "RMul": 0.3,
+  "RAdd": 0.36,
+  "NStr": 0.5
+ },
+ "IronUnder": {
+  "a": "rusty_metal_sheet",
+  "Contrast": 0.4,
+  "Sat": 0.25,
+  "Tint": [
+   1.1,
+   1.1,
+   1.1
+  ],
+  "Var": 0.14,
+  "DirtAmt": 0.5,
+  "DirtCol": [
+   0.6,
+   0.55,
+   0.48
+  ],
+  "LichAmt": 0.3,
+  "LichCol": [
+   0.26,
+   0.12,
+   0.06
+  ],
+  "RMul": 0.3,
+  "RAdd": 0.36,
+  "NStr": 0.5
+ },
+ "Lead": {
+  "a": "rusty_metal_sheet",
+  "Contrast": 0.4,
+  "Sat": 0.25,
+  "Tint": [
+   0.9,
+   0.92,
+   0.97
+  ],
+  "Var": 0.14,
+  "DirtAmt": 0.5,
+  "DirtCol": [
+   0.6,
+   0.55,
+   0.48
+  ],
+  "LichAmt": 0.0,
+  "LichCol": [
+   0.26,
+   0.12,
+   0.06
+  ],
+  "RMul": 0.3,
+  "RAdd": 0.36,
+  "NStr": 0.5
+ },
+ "BlackIron": {
+  "a": "rusty_metal_sheet",
+  "Contrast": 0.4,
+  "Sat": 0.1,
+  "Tint": [
+   0.13,
+   0.13,
+   0.135
+  ],
+  "LichAmt": 0.25,
+  "LichCol": [
+   0.13,
+   0.06,
+   0.03
+  ],
+  "RMul": 0.3,
+  "RAdd": 0.3,
+  "NStr": 0.5
+ },
+ "Brass": {
+  "a": "painted_plaster_wall",
+  "Contrast": 0.2,
+  "Sat": 0,
+  "Tint": [
+   1.6,
+   1.05,
+   0.4
+  ],
+  "RAdd": -0.45,
+  "LichAmt": 0,
+  "DirtAmt": 0.2
+ },
+ "Inside": {
+  "a": "painted_plaster_wall",
+  "Contrast": 0.6,
+  "Sat": 0,
+  "Tint": [
+   0.9,
+   0.8,
+   0.65
+  ],
+  "LichAmt": 0
+ },
+ "Weatherboard": {
+  "a": "wood_planks_grey",
+  "grain": true,
+  "Contrast": 0.22,
+  "Sat": 0.0,
+  "NStr": 0.7,
+  "Var": 0.22,
+  "Macro": 0.32,
+  "RMul": 0.2,
+  "RAdd": 0.42,
+  "Tint": [
+   3.1,
+   3.1,
+   2.75
+  ],
+  "DirtAmt": 1.0,
+  "DirtCol": [
+   0.52,
+   0.44,
+   0.34
+  ],
+  "LichAmt": 0.65,
+  "LichCol": [
+   0.16,
+   0.17,
+   0.1
+  ]
+ },
+ "DryLeaf": {
+  "a": "grass_ground",
+  "Contrast": 0.6,
+  "Sat": 0.3,
+  "LichAmt": 0.0,
+  "Var": 0.6,
+  "DirtAmt": 0.6,
+  "DirtCol": [
+   0.5,
+   0.4,
+   0.3
+  ],
+  "Tint": [
+   2.4,
+   1.5,
+   0.75
+  ]
+ },
+ "Twig": {
+  "a": "grass_ground",
+  "Contrast": 0.6,
+  "Sat": 0.3,
+  "LichAmt": 0.0,
+  "Var": 0.6,
+  "DirtAmt": 0.6,
+  "DirtCol": [
+   0.5,
+   0.4,
+   0.3
+  ],
+  "Tint": [
+   1.1,
+   0.85,
+   0.62
+  ]
+ },
+ "Straw": {
+  "a": "grass_ground",
+  "Contrast": 0.6,
+  "Sat": 0.3,
+  "LichAmt": 0.0,
+  "Var": 0.6,
+  "DirtAmt": 0.6,
+  "DirtCol": [
+   0.5,
+   0.4,
+   0.3
+  ],
+  "Tint": [
+   4.0,
+   3.2,
+   1.7
+  ]
+ }
+}

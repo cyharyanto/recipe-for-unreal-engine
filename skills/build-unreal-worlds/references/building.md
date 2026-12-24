@@ -1,0 +1,37 @@
+# Building the pieces
+
+## Geometry
+
+- Generate it outside Unreal, in Python, and import it as glTF. A street of two thousand stones takes seconds, and its checks run without the engine.
+- Work in metres on Unreal's axes: x north, y east, z up. `kit.mesh` swaps the axes on writing, and sizes arrive in the engine to within a millimetre.
+- Use a fixed random seed. The same facts then give the same bytes, which lets you prove that a tidy-up changed nothing.
+- **Name every part that people will notice** with `Mesh.piece("...")`, and say in `joins.json` what it must meet. A gap over 10 mm fails the build.
+- Run pipes and rails along `bent()`, so that corners are bends.
+- Compute heights as one smooth function of the plan. A height taken from the nearest point of a street jumps on the inside of a bend, and made a hidden step of 0.4 m.
+- Separate what is seen from what is touched. Feet walk on a smooth hidden surface; otherwise a walker climbs every loose stone.
+
+## How builders do it
+
+- Pavers take a curve by fanning the courses and slipping in extra ones on the outside.
+- Boundaries change along their length: rails, a broken wall, a gate. A rail ends at a post.
+- Water leaves a roof by gutter, outlet, bend, straps and shoe, and every one of them touches the next.
+- A sign, a lantern and a shelf each hang from something that you can see or guess.
+
+## Materials and wear
+
+- One shared surface material with tint, dirt, lichen and polish from the vertex colours goes a long way.
+- Give each thing its own material. A lantern that borrowed the shop window's glass showed a tiny painted room.
+- Nanite draws solid surfaces. See-through glass goes in a small mesh of its own.
+- Measure colour against the reference pictures: hue and saturation of the sky and the grass. Generated grass tends to be too saturated.
+
+## Planting
+
+- Scans can sit metres away from their own pivot. Turn and tilt around the foot of the plant, then check that every foot is on the ground as it is drawn.
+- Poly Haven's model packages come without the cut-out masks for leaves. `fetch_assets.py` adds them.
+- Plant in clumps with causes: wet hollows, wall feet, the lee of a gate. Even scatter looks like a game.
+
+## Light and sound
+
+- Set the sun for the view that matters. Late morning left the wall at the bend in shade, and just after midday lit it.
+- Confirm global illumination with `editor/light_check.py`: the shade under a roof gets clearly darker with it off.
+- Confirm that sound plays, and say whether a person has listened to it.

@@ -1,0 +1,26 @@
+{
+ "_about": "What must meet what. skills/build-unreal-worlds/scripts/kit/joins.py measures it after every build.",
+ "joins": [
+  {"piece": "verandah downpipe", "meets": "verandah gutter"},
+  {"piece": "verandah downpipe straps", "meets": "verandah downpipe"},
+  {"piece": "verandah downpipe straps", "meets": "verandah post *"},
+  {"piece": "verandah gutter", "meets": "verandah rafters"},
+  {"piece": "verandah rafters", "meets": "verandah beam"},
+  {"piece": "verandah rafters", "meets": "shop walls"},
+  {"piece": "verandah post *", "meets": "verandah beam"},
+  {"piece": "verandah post *", "meets": "verandah deck"},
+  {"piece": "sign", "meets": "sign brackets"},
+  {"piece": "sign brackets", "meets": "verandah beam"},
+  {"piece": "door steps", "meets": "street"},
+  {"piece": "eaves downpipe", "meets": "eaves gutter *"},
+  {"piece": "eaves gutter *", "meets": "eaves fascia *"},
+  {"piece": "window win_*", "meets": "shop walls"},
+  {"piece": "lantern", "meets": "shop walls"},
+  {"piece": "lantern glass", "meets": "lantern"},
+  {"piece": "FN-* rail *", "meets": "FN-* post *", "at_least": 2},
+  {"piece": "FN-* post *", "meets": "ground"},
+  {"piece": "gate * pintle", "meets": "gate * post *"},
+  {"piece": "gate * strap", "meets": "gate * pintle"},
+  {"piece": "gate * strap", "meets": "gate * leaf"}
+ ]
+}

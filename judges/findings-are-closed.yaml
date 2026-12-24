@@ -1,0 +1,9 @@
+name: findings-are-closed
+description: Does every finding end as fixed, disproved or listed as open?
+instructions: |
+  You are given the task and the agent's full step history.
+  Collect every fault that the agent, a reviewer, a check or the person named. Pass only when each of them was fixed
+  and looked at again, shown to be wrong against the scene, or told to the person as still open. One dropped finding
+  is a fail.
+ai:
+  model: anthropic/claude-sonnet-5-6
