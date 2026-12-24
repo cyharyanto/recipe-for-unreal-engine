@@ -26,6 +26,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
+      - uses: actions/setup-node@v4  # the recipe validator needs Node 26
+        with:
+          node-version: "26"
       - run: pip install skills-ref==0.1.1 ruff==0.15.16 -r skills/build-unreal-worlds/scripts/requirements.txt
       - run: npm install -g --ignore-scripts @introspection-ai/cli@0.116.0
       # The title and text of a pull request become the commit on main, so they are held to the same rules.
