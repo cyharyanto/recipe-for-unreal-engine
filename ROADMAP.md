@@ -18,7 +18,7 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 **The same way of working serves a game.** Routes, collision, frame rate and packaging are checked as strictly as looks. Nobody has tried it here yet.
 
-**A film moves like a film.** Shots can be joined with cuts today. Still open: fades and music in the film tool, lenses for each shot, light that a plan sets for each shot, and things that move.
+**A film moves like a film.** One shot can carry the viewer into the next, with a cut or a flight so far. Still open: other transitions, such as fades, music in the film tool, lenses for each shot, light that a plan sets for each shot, framing for each format, and things that move.
 
 **A place can be entered.** Interiors to the same standard as the street.
 

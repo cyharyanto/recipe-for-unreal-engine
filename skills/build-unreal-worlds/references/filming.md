@@ -51,7 +51,7 @@ A plan can say how the camera moves. Without these it walks like a person with a
 
 ## A film of several shots
 
-Write one plan for each shot, beside `film.json`, and render each under its own name. A plus sign joins them with cuts.
+Write one plan for each shot, beside `film.json`, and render each under its own name. A plus sign joins them.
 
 ```sh
 uv run scripts/film.py path WORLD shot_a.json && uv run scripts/film.py render a
@@ -59,11 +59,47 @@ uv run scripts/film.py path WORLD shot_b.json && uv run scripts/film.py render b
 uv run scripts/film.py encode a+b WORLD
 ```
 
+- **Plan each shot from its own first second.** `encode` takes `fps` and `brighten` from `film.json`, and counts `brighten` over the joined film.
 - **Set the scene for each shot.** What stands there, the light and the exposure may differ, so a small script in the world sets them before the path is made.
 - **Keep the story whole between shots.** What was there before the cut is still there after it, unless the story moved it. When something must have changed, let time pass: a slow fade can say so.
 - **Put a formal picture on a tripod.** `"hand": 0` in the plan takes away the steps and the unsteadiness of the hand.
 - **Keep one light for one walk.** Midday outside and evening at home felt like two different places, although only the sun had moved. When time has to pass, show that it does; otherwise light every shot alike.
 - **Choose the mood with care, and ask somebody how it feels.** Sepia, scratches and a slow tune were meant as old and tender; to a viewer they felt sad. Warm colour and a lively tune told the same story happily.
+
+## Passing from one shot into the next
+
+**What should hold:** the viewer is carried from one shot into the next. They know why they are somewhere else, and nothing in the join pulls them out of the story.
+
+Four things make that true, whatever the transition:
+
+- **It has a reason in the story.** Something leads there: a look, a doorway, a photograph that is taken, an hour that passes. Without a reason, stay in one shot.
+- **The eye keeps its place.** What the viewer looks at before the join and what they see after it lie at the same spot of the picture.
+- **The movement goes on.** Direction and speed are the same on both sides. A movement starts from rest and comes to rest, with no jerk between.
+- **It says the right thing about time.** Something quick reads as "now", something slow as "later".
+
+Then choose a way that serves this moment, or invent one. These are examples:
+
+| Way | Serves | How |
+|---|---|---|
+| A plain cut | a change of view that needs no comment | `encode a+b` |
+| A join inside a fast turn of the head | one walk that is made in parts, and should look like one | end one part and begin the next in the same turn |
+| A flight into one thing and out of another | a leap that the story itself makes | `spin`, below |
+| A slow fade, or a circle that closes | time that has passed, or an ending | not in the film tool yet |
+
+**See whether it held.** Compare the frames around the join: the picture should change there no more than between any two frames beside it. Then ask somebody who does not know where the join is.
+
+### An example: a flight with a turn
+
+In one film a portrait is taken, and the photograph takes the viewer along: the camera flies into the old camera's glass, turning, and comes out of its lens into the street. The join lies in the middle, where everything is a blur.
+
+```json
+"spin": {"into":   [-0.42, 4.5, 1.46], "from": 2.0, "fastest": 2.5, "until": 3.3, "turn": 270, "near": 0.17, "along": [1, 0, 0]}
+"spin": {"out_of": [-0.82, 4.5, 1.43], "from": -0.5, "fastest": 0, "until": 0.8, "turn": 270, "near": 0.13, "along": [-1, 0, 0]}
+```
+
+- **The first line belongs to a shot that ends at 2.5 seconds,** the second to the shot after it. Both describe the same movement, each counted from the start of its own shot, with `fastest` on the join. The tool then gives both one speed.
+- **`near`** is how close the camera comes, in metres, and **`along`** the side from which the thing is met squarely. When the thing fills the picture, the join is hidden.
+- **Let the real camera make the flight.** Turning finished pictures was tried first. It put the middle in the wrong place, and had no depth and nothing beyond the edge of the picture.
 
 ## People from a photograph
 
