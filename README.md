@@ -31,7 +31,7 @@ People's work is used to train AI only with their recorded yes. The licence of t
 - **Windows** with [Unreal Engine](https://www.unrealengine.com/download) 5.8 or newer
 - **Templates and Feature Packs**, an option of the engine in the Epic Games Launcher; the walking person comes from there
 - **WSL2** (Linux inside Windows) with Python 3.10 or newer and [uv](https://docs.astral.sh/uv/), which fetches everything else
-- **A graphics card** with hardware ray tracing and 8 GB or more
+- **A graphics card** of any maker with hardware ray tracing. 8 GB of memory or more is our advice; with less, start small
 - **20 GB** free on a Windows drive for the example
 - **An AI assistant** that runs commands and can look at images
 

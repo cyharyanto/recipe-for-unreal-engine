@@ -25,8 +25,8 @@ The first start compiles shaders and can take several minutes.
 | WSL2 with Python 3.10 or newer | the tools run there | Windows |
 | `powershell.exe`, `curl.exe`, `wslpath` | reaching Windows from WSL | part of Windows and WSL |
 | uv | fetches numpy, scipy, pillow, trimesh, shapely, mapbox_earcut and ffmpeg when a tool needs them | [astral.sh](https://docs.astral.sh/uv/) |
-| a graphics card with ray tracing | global illumination and film | |
-| 20 GB on an NTFS drive, and the internet for the first build | the project, and the scans | |
+| a graphics card with ray tracing, of any maker; 8 GB or more advised | global illumination and film | |
+| 20 GB on a Windows drive (NTFS or ReFS), and the internet for the first build | the project, and the scans | |
 
 To change the recipe itself, `doctor.py --contribute` also looks for git, gh, Node, ruff and the two format validators.
 

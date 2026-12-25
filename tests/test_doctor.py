@@ -40,6 +40,14 @@ class Doctor(unittest.TestCase):
         self.assertRegex(said.getvalue(), r"MISSING uv: https://")
         self.assertRegex(said.getvalue(), r"MISSING Windows programs from WSL: not reachable: powershell.exe")
 
+    def test_a_card_of_any_maker_is_read_and_a_small_one_gets_advice(self):
+        gb = 1024**3
+        self.assertIs(doctor.card([{"name": "Built-in", "bytes": gb}, {"name": "Maker B 16", "bytes": 16 * gb}])[1], True)
+        self.assertIn("Maker B 16", doctor.card([{"name": "Built-in", "bytes": gb}, {"name": "Maker B 16", "bytes": 16 * gb}])[2])
+        self.assertIsNone(doctor.card([{"name": "Small", "bytes": 6 * gb}])[1])
+        self.assertIsNone(doctor.card([{"name": "Old", "bytes": 0}])[1])
+        self.assertIsNone(doctor.card([])[1])
+
     def test_what_cannot_be_read_is_shown_and_does_not_fail(self):
         with contextlib.redirect_stdout(io.StringIO()) as said:
             self.assertEqual(doctor.report([("a card", None, "Some card", "compare it")]), [])

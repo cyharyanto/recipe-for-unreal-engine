@@ -18,13 +18,15 @@ import sys
 import new_project
 
 FREE_GB = 20  # the project of a small corner, its caches, its downloads, and room to film it
-VIDEO_GB = 8  # an estimate for a small corner; filming a scene of its size in full quality took 17 GB here
+VIDEO_GB = 8  # advice and no limit, an estimate for a small corner: with less, keep the world and its films smaller
+DISKS = ("NTFS", "ReFS")
 FETCHED = "numpy, scipy, pillow, trimesh, shapely, mapbox_earcut and an ffmpeg of its own"
 
 LOOK = r"""
 $ErrorActionPreference = 'SilentlyContinue'
 $drives = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { @{ name = $_.DeviceID; free = [math]::Floor($_.FreeSpace / 1GB); kind = $_.FileSystem } }
-$cards = Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }
+$cards = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0*' | Where-Object { $_.DriverDesc } |
+  ForEach-Object { @{ name = $_.DriverDesc; bytes = [long]$_.'HardwareInformation.qwMemorySize' } }
 $plugins = @()
 if ('ENGINE') { $plugins = Get-ChildItem 'ENGINE\Engine\Plugins' -Recurse -Depth 5 -Filter *.uplugin | ForEach-Object { $_.BaseName } }
 @{ windows = [Environment]::OSVersion.Version.ToString(); drives = @($drives); cards = @($cards); plugins = @($plugins) } | ConvertTo-Json -Depth 4 -Compress
@@ -57,7 +59,12 @@ def engine():
 
 def world():
     """What building a world needs: (thing, is it there, what was found, how to get it). None means: look yourself."""
-    yield "Python 3.10 or newer", sys.version_info >= (3, 10), sys.version.split()[0], "sudo apt install python3"
+    yield (
+        "Python 3.10 or newer",
+        sys.version_info >= (3, 10),
+        sys.version.split()[0],
+        "install python3 with the package manager of your Linux",
+    )
     uv = output("uv", "--version")
     yield "uv", bool(uv), f"{uv}. It fetches {FETCHED} by itself", "https://docs.astral.sh/uv/getting-started/installation/"
     helpers = ("powershell.exe", "curl.exe", "wslpath")
@@ -93,26 +100,24 @@ def world():
         there = all(t.exists() for t in needed)
         yield "Unreal's first-person template", there, "found", "launcher: engine, Options, tick 'Templates and Feature Packs'"
 
-    drives = {d["name"]: d for d in seen.get("drives", []) if d["kind"] == "NTFS"}
+    drives = {d["name"]: d for d in seen.get("drives", []) if d["kind"] in DISKS}
     roomy = [f"{n} {d['free']} GB" for n, d in drives.items() if d["free"] >= FREE_GB]
     yield f"{FREE_GB} GB free on a Windows drive", bool(roomy), ", ".join(roomy), "free some space, or use another drive"
-    memory = version(output("nvidia-smi.exe", "--query-gpu=memory.total", "--format=csv,noheader"))
-    cards = ", ".join(seen.get("cards", [])) or "no card was named"
-    if memory:
-        size = memory[0] / 1024
-        yield (
-            f"A graphics card with ray tracing and {VIDEO_GB} GB",
-            size >= VIDEO_GB - 0.5,
-            f"{cards}, {size:.0f} GB",
-            f"{cards} has {size:.0f} GB",
-        )
-    else:
-        yield (
-            f"A graphics card with ray tracing and {VIDEO_GB} GB",
-            None,
-            cards,
-            "its memory could not be read here; compare it with its maker's page",
-        )
+    yield card(seen.get("cards", []))
+
+
+def card(cards):
+    """The card with the most memory, of any maker. Its size is advice, so a small one never counts as missing."""
+    thing = f"A graphics card with ray tracing, {VIDEO_GB} GB or more advised"
+    if not cards:
+        return thing, None, "Windows named none", "look in the Device Manager"
+    best = max(cards, key=lambda c: c["bytes"])
+    size = best["bytes"] / 1024**3
+    if not size:
+        return thing, None, best["name"], "its memory could not be read; compare it with its maker's page"
+    if size < VIDEO_GB - 0.5:
+        return thing, None, f"{best['name']}, {size:.0f} GB", "start with a small place, and film at a smaller size"
+    return thing, True, f"{best['name']}, {size:.0f} GB. Whether it has ray tracing is on its maker's page", ""
 
 
 def contribute():
