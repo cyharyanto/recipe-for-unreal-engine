@@ -1,0 +1,16 @@
+{
+  "name": "unreal-engine",
+  "version": "0.0.0",
+  "description": "Describe a world, and have an agent build it in Unreal Engine, check it with fresh eyes, and show it to you.",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cyharyanto/recipe-for-unreal-engine.git"
+  },
+  "pi": {
+    "agents": ["agents/*.yaml"],
+    "skills": ["skills/**/SKILL.md"],
+    "prompts": ["prompts/*.md"]
+  }
+}

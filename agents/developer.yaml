@@ -1,0 +1,9 @@
+name: developer
+description: Changes this recipe itself - the skill, its tools, the examples, the checks. For building a world, use the agent.
+from: agent
+subagents: [scene-critic]
+system_instructions:
+  mode: append
+  content: |
+    You are changing the recipe itself. Follow AGENTS.md: every change gets in through a pull request that a person merges, with its test and its text.
+    Keep the skill general, and put what only one world needs into that world's folder.

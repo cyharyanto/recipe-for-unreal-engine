@@ -1,0 +1,90 @@
+# How agents work in this repository
+
+These rules apply to every agent that builds with this recipe or changes it, in any harness. `CLAUDE.md` links here.
+
+- **To build a world:** follow [`SYSTEM.md`](SYSTEM.md) and the [skill](skills/build-unreal-worlds/SKILL.md).
+- **The goal:** anyone can describe a world, and their agent can build it, check it and show it. Architecture, film and games all belong here. Judge a change by whether it brings somebody closer to the world they have in mind.
+- **To change this repository:** follow this file.
+
+## Standards
+
+### How we build
+
+1. **Every visible part meets what holds it, feeds it or borders it.** `joins.json` declares it, and the join check measures it.
+2. **Every build step is seen from above, at eye level and close up, and early on in motion.** Go through the picture part by part.
+3. **One agent changes the scene.** Others research and review.
+4. **Every finding ends** fixed, disproved or listed as open.
+5. **Someone with fresh eyes judges whether the result is believable.**
+6. **Effects are confirmed by measurement,** global illumination among them.
+7. **Every size and every lesson says how it is known:** seen live, read or estimated.
+8. **The person's own editor, edits and play session stay theirs.**
+
+### What we make and share
+
+9. **Final images, video and audio come from a pipeline that can be inspected and repeated.** AI helps to build what goes in: code, models, vectors, MIDI. Each source is valid in its format, right in proportion or notes, and usable in ordinary tools.
+10. **Media that an AI model outputs directly is the person's explicit choice.** It carries a label wherever it appears, and so does anything made from it. **Limit:** the examples and pictures of this repository contain none.
+11. **Third-party work is credited and linked to its source.** **Limit:** its files stay out of this repository. That includes Epic's templates and content, scans, fonts and reference photographs.
+12. **Training AI on anyone's work requires their recorded yes, for that named use.** **Limit:** without it the answer is no, whatever the licence allows.
+
+### How we write
+
+13. **Text is plain and affirmative.** It says what to do and what holds. Negative wording marks a real limit. Short sentences first, technical detail after. Comments explain why.
+
+Where a program can hold a standard, let it. Text is for what needs judgement.
+
+## Everything here is public
+
+Files, commit messages, pull requests, issues and logs are public and permanent.
+
+- A person's own worlds, references and recordings stay with them. Bring the general lesson, and examples made for this repository.
+- Keep personal paths, names, credentials and generated tokens out.
+- What a session learns about building worlds belongs in the skill's [lessons](skills/build-unreal-worlds/references/lessons.md), through a pull request, where everyone can read it.
+- Credit the human author. **Limit:** no "generated with" lines and no AI co-author trailers.
+
+## How a change gets in
+
+**Through a pull request, always.** GitHub refuses direct pushes to `main`, and merges only when the checks have passed.
+
+1. **Start fresh.** Update `main`, then make a branch named after the change: `feat/...`, `fix/...`, `docs/...`.
+2. **Read first:** the README, the skill and its lessons. [ROADMAP.md](ROADMAP.md) lists what is wanted; when you finish an entry, remove it there.
+3. **Keep one purpose per pull request.**
+4. **Change the tool, its test and its text together.**
+5. **Check it** at every level you can reach, and say which ones you reached:
+
+   | Level | Command | Needs |
+   |---|---|---|
+   | Rules, tests, and the example's geometry | `scripts/check.sh` | Python; CI runs the same |
+   | In Unreal | `examples/store-corner/build.py --project FOLDER` | Unreal, a graphics card, about 13 GB |
+   | On film | `film.py`, as in the skill's `references/filming.md` | the built project |
+
+6. **Review your own change** before anyone else reads it. Look for errors, for ways around these standards, and for what can be simpler.
+7. **Open the pull request** when the person you work with has agreed to publish it. Use the template, in their voice. The title is a [Conventional Commit](https://www.conventionalcommits.org), such as `feat: film a walk in two formats`. Every pull request is squashed into one commit, with its title as the subject and its text as the message, so write it for someone who reads `git log` in a year: plain paragraphs and lists, free of tables, pictures, HTML and leftover template comments. Keep it true until the merge.
+8. **The person merges.**
+
+## What a change has to respect
+
+- **The skill is for every world, an example is for one.** What only the store corner needs lives in its folder. A setting that differs between worlds is data.
+- **Facts are data with one home.** Sizes in `dimensions.json`, layout in `world.json`, joins in `joins.json`, sources in `assets.csv`. Meshes and levels are made from them.
+- **State what must hold apart from how it is reached.** Rules live in data and tests, and generators may change freely underneath.
+- **A failure stops the job and says what to do next.**
+- **Test properties of the place,** such as "the pipe reaches its gutter", over steps of the code.
+- **The same facts give the same geometry.** Keep seeds fixed. When you tidy a generator, show that its output is unchanged.
+
+## Standards this repository follows
+
+- **[Agent Skills](https://agentskills.io/specification)** for `skills/`: the name matches its folder, the description says when to use it, `SKILL.md` stays under 500 lines, details go in `references/`, and everything the skill runs is inside its folder.
+- **[Recipe format](https://github.com/introspection-org/recipes/blob/main/docs/recipe-format.md)** for the whole repository: `package.json`, `SYSTEM.md`, `agents/`, `prompts/`, `judges/`.
+
+Read the current standard before you change the parts it covers. `scripts/check.sh` runs both official validators, and CI fails when one is missing.
+
+## Where things are
+
+| To change | Look in |
+|---|---|
+| The method | `skills/build-unreal-worlds/SKILL.md` and its `references/` |
+| How the editor is driven | `ue.py` in the skill's `scripts/`, and `scripts/editor/` for what runs inside |
+| Building blocks and the join check | `scripts/kit/` in the skill |
+| Filming | `film.py` in the skill's `scripts/` |
+| Rules on assets, AI media and training | `asset_list.py` in the skill's `scripts/`, and `references/assets.md` |
+| The first example | `examples/store-corner/` |
+| What CI enforces | `scripts/check.sh` |

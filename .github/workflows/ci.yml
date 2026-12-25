@@ -1,0 +1,38 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout does not support yet
+      # (actions/checkout#1843). Plain git does. The whole history, because commit messages are checked too.
+      - name: Check out
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git clone --quiet --no-checkout "https://github.com/$REPOSITORY.git" .
+          git fetch --quiet origin "$REF"
+          git checkout --quiet --detach FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v4  # the recipe validator needs Node 26
+        with:
+          node-version: "26"
+      - run: pip install skills-ref==0.1.1 ruff==0.15.16 -r skills/build-unreal-worlds/scripts/requirements.txt
+      - run: npm install -g --ignore-scripts @introspection-ai/cli@0.116.0
+      # The title and text of a pull request become the commit on main, so they are held to the same rules.
+      - env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: scripts/check.sh

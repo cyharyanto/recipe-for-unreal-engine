@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+# Unreal projects lie elsewhere. If one ends up here, its heavy and private files stay out.
+/projects/
+Content/
+DerivedDataCache/
+Intermediate/
+Saved/
+Binaries/
+Source_Assets/
+Captures/
+world.local.json

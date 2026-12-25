@@ -1,0 +1,30 @@
+# Reviewing with fresh eyes
+
+Whoever built a scene sees what they meant. In the first world the builder called a view "indistinguishable from a photograph"; three reviewers who had not seen the work then picked out every render, each time.
+
+## The blind test
+
+1. Put four or five of your pictures and as many real photographs of similar places into one folder. Give them neutral names and the same size, in mixed order.
+2. Give the folder to a reviewer who knows nothing of the project. The `scene-critic` helper is made for this. Ask for each picture: photograph or render, how sure, and what gives it away, strongest first.
+3. Keep the person's private photographs on their computer.
+4. Repeat with a new reviewer, new names and another mix after the next round of work.
+
+## Going through the pieces
+
+Take each close view and each frame of the preview walk, and go from part to part:
+
+- What holds it? What does it touch, and is there a gap, or does it cut through?
+- If it carries water, weight or people, where do they come from and where do they go?
+- Does the material belong to this thing, at this size?
+- Is it repeated, evenly spaced, perfectly straight or perfectly clean?
+- Does it meet the ground?
+
+## Closing the findings
+
+Write each finding down with who saw it, and close it in one of three ways:
+
+- **Fixed**, and looked at again.
+- **Disproved** against the scene. Reviewers also report things that are not so, such as a missing gutter that is there.
+- **Open**, and on the list that the person gets.
+
+One reviewer once described "a lamp with a plain black body" and expected glass. The finding was neither fixed nor listed, and the person found it again in the film.

@@ -1,0 +1,1354 @@
+{
+ "grass_medium_01_large_a_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_large_a_LOD0.grass_medium_01_large_a_LOD0",
+  "lo": [
+   -2.5527944946289063,
+   -0.15770849227905273,
+   -0.007504553198814392
+  ],
+  "hi": [
+   -2.2357855224609375,
+   0.16885032653808593,
+   0.13918423652648926
+  ]
+ },
+ "grass_medium_01_large_b_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_large_b_LOD0.grass_medium_01_large_b_LOD0",
+  "lo": [
+   -2.146009521484375,
+   -0.13383631706237792,
+   -0.025613100528717042
+  ],
+  "hi": [
+   -1.861912078857422,
+   0.14190356254577638,
+   0.14364952087402344
+  ]
+ },
+ "grass_medium_01_large_c_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_large_c_LOD0.grass_medium_01_large_c_LOD0",
+  "lo": [
+   -1.74519775390625,
+   -0.13536815643310546,
+   -0.02147733211517334
+  ],
+  "hi": [
+   -1.4664065551757812,
+   0.11970172882080078,
+   0.12087008476257324
+  ]
+ },
+ "grass_medium_01_mid_a_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_mid_a_LOD0.grass_medium_01_mid_a_LOD0",
+  "lo": [
+   -1.3118484497070313,
+   -0.11235822677612305,
+   -0.022939748764038086
+  ],
+  "hi": [
+   -1.0962332153320313,
+   0.10901965141296387,
+   0.1948045539855957
+  ]
+ },
+ "grass_medium_01_mid_b_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_mid_b_LOD0.grass_medium_01_mid_b_LOD0",
+  "lo": [
+   -0.8764546966552734,
+   -0.08768474578857421,
+   -0.003344380855560303
+  ],
+  "hi": [
+   -0.6886659240722657,
+   0.1133438491821289,
+   0.17437719345092773
+  ]
+ },
+ "grass_medium_01_mid_c_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_mid_c_LOD0.grass_medium_01_mid_c_LOD0",
+  "lo": [
+   -0.48015613555908204,
+   -0.10802191734313965,
+   -0.021409003734588622
+  ],
+  "hi": [
+   -0.28782562255859373,
+   0.09483355522155762,
+   0.12322666168212891
+  ]
+ },
+ "grass_medium_01_small_a_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_small_a_LOD0.grass_medium_01_small_a_LOD0",
+  "lo": [
+   -0.07992804050445557,
+   -0.08258193016052245,
+   -0.002481127679347992
+  ],
+  "hi": [
+   0.10491206169128418,
+   0.07973111629486083,
+   0.13794554710388185
+  ]
+ },
+ "grass_medium_01_small_b_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_small_b_LOD0.grass_medium_01_small_b_LOD0",
+  "lo": [
+   0.307844295501709,
+   -0.09784233093261718,
+   -0.0076562857627868654
+  ],
+  "hi": [
+   0.4738010025024414,
+   0.09204978942871093,
+   0.09223898887634277
+  ]
+ },
+ "grass_medium_01_tall_a_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tall_a_LOD0.grass_medium_01_tall_a_LOD0",
+  "lo": [
+   0.7204158020019531,
+   -0.07450296878814697,
+   -0.005577980279922485
+  ],
+  "hi": [
+   0.8813722229003906,
+   0.08402851104736328,
+   0.31696840286254885
+  ]
+ },
+ "grass_medium_01_tall_b_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tall_b_LOD0.grass_medium_01_tall_b_LOD0",
+  "lo": [
+   1.1160801696777343,
+   -0.060298190116882325,
+   -0.001898307055234909
+  ],
+  "hi": [
+   1.266028594970703,
+   0.07449148654937744,
+   0.2837646865844727
+  ]
+ },
+ "grass_medium_01_tall_c_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tall_c_LOD0.grass_medium_01_tall_c_LOD0",
+  "lo": [
+   1.5333714294433594,
+   -0.05056291580200195,
+   -0.005731600522994995
+  ],
+  "hi": [
+   1.6864022827148437,
+   0.07759398460388184,
+   0.23052457809448243
+  ]
+ },
+ "grass_medium_01_tiny_a_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tiny_a_LOD0.grass_medium_01_tiny_a_LOD0",
+  "lo": [
+   1.9766993713378906,
+   -0.05100651264190674,
+   -0.0026543086767196657
+  ],
+  "hi": [
+   2.044047088623047,
+   0.022762246131896972,
+   0.10979903221130372
+  ]
+ },
+ "grass_medium_01_tiny_b_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tiny_b_LOD0.grass_medium_01_tiny_b_LOD0",
+  "lo": [
+   2.195826416015625,
+   -0.03413438081741333,
+   -0.0022967860102653505
+  ],
+  "hi": [
+   2.219396209716797,
+   0.0002643539570271969,
+   0.05791169166564941
+  ]
+ },
+ "grass_medium_01_tiny_c_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tiny_c_LOD0.grass_medium_01_tiny_c_LOD0",
+  "lo": [
+   2.397968444824219,
+   -0.0006610661745071411,
+   -0.0015277045965194703
+  ],
+  "hi": [
+   2.4139997863769533,
+   0.028342707157135008,
+   0.08086099624633789
+  ]
+ },
+ "grass_medium_01_tiny_d_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tiny_d_LOD0.grass_medium_01_tiny_d_LOD0",
+  "lo": [
+   2.5990234375,
+   -0.05433757781982422,
+   -0.002669779658317566
+  ],
+  "hi": [
+   2.6420632934570314,
+   0.03424489974975586,
+   0.04515690803527832
+  ]
+ },
+ "grass_medium_01_tiny_e_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tiny_e_LOD0.grass_medium_01_tiny_e_LOD0",
+  "lo": [
+   2.773246154785156,
+   -0.022340359687805175,
+   -0.0046236225962638855
+  ],
+  "hi": [
+   2.858511657714844,
+   0.05181157112121582,
+   0.0448271656036377
+  ]
+ },
+ "grass_medium_01_tiny_f_LOD0": {
+  "path": "/Game/World/Scans/grass_medium_01/grass_medium_01_tiny_f_LOD0.grass_medium_01_tiny_f_LOD0",
+  "lo": [
+   2.996993408203125,
+   -0.04550879955291748,
+   -0.0029108893871307375
+  ],
+  "hi": [
+   3.0521890258789064,
+   0.02338134527206421,
+   0.04416391849517822
+  ]
+ },
+ "grass_medium_02_a": {
+  "path": "/Game/World/Scans/grass_medium_02/grass_medium_02_a.grass_medium_02_a",
+  "lo": [
+   -0.055569911003112794,
+   -0.056573495864868165,
+   -0.002838333249092102
+  ],
+  "hi": [
+   0.06355194568634033,
+   0.06318892002105712,
+   0.15409204483032227
+  ]
+ },
+ "grass_medium_02_b": {
+  "path": "/Game/World/Scans/grass_medium_02/grass_medium_02_b.grass_medium_02_b",
+  "lo": [
+   0.14578174591064452,
+   -0.10509302139282227,
+   -0.004036383330821991
+  ],
+  "hi": [
+   0.32490875244140627,
+   0.09417535781860352,
+   0.17552762985229492
+  ]
+ },
+ "grass_medium_02_c": {
+  "path": "/Game/World/Scans/grass_medium_02/grass_medium_02_c.grass_medium_02_c",
+  "lo": [
+   0.3493997192382812,
+   -0.16092985153198242,
+   -0.005509788990020752
+  ],
+  "hi": [
+   0.6110768508911133,
+   0.08858048439025878,
+   0.22615169525146483
+  ]
+ },
+ "grass_medium_02_d": {
+  "path": "/Game/World/Scans/grass_medium_02/grass_medium_02_d.grass_medium_02_d",
+  "lo": [
+   0.6083980560302734,
+   -0.1538672637939453,
+   -0.005133261680603027
+  ],
+  "hi": [
+   0.925774154663086,
+   0.2080584716796875,
+   0.2552432441711426
+  ]
+ },
+ "grass_medium_02_e": {
+  "path": "/Game/World/Scans/grass_medium_02/grass_medium_02_e.grass_medium_02_e",
+  "lo": [
+   0.8994961547851562,
+   -0.1754019546508789,
+   -0.003431674838066101
+  ],
+  "hi": [
+   1.2550654602050781,
+   0.2578446006774902,
+   0.39980445861816405
+  ]
+ },
+ "grass_bermuda_01_dead_a": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_dead_a.grass_bermuda_01_dead_a",
+  "lo": [
+   -0.6393871307373047,
+   -0.0272798752784729,
+   -0.005760090947151184
+  ],
+  "hi": [
+   -0.5716490936279297,
+   0.05703027248382568,
+   0.018981038331985473
+  ]
+ },
+ "grass_bermuda_01_dead_b": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_dead_b.grass_bermuda_01_dead_b",
+  "lo": [
+   -0.5532999420166016,
+   -0.046806740760803225,
+   -0.00444955587387085
+  ],
+  "hi": [
+   -0.4831996536254883,
+   0.008219402432441712,
+   0.03889400720596314
+  ]
+ },
+ "grass_bermuda_01_flattened_a": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_flattened_a.grass_bermuda_01_flattened_a",
+  "lo": [
+   -0.6994786071777344,
+   -0.07010691165924073,
+   -0.0019496417045593262
+  ],
+  "hi": [
+   -0.655540542602539,
+   -0.00085364431142807,
+   0.041684112548828124
+  ]
+ },
+ "grass_bermuda_01_medium_a": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_medium_a.grass_bermuda_01_medium_a",
+  "lo": [
+   -0.7589022827148437,
+   -0.02347058296203613,
+   -0.0007399478554725647
+  ],
+  "hi": [
+   -0.7203900146484375,
+   0.005096749067306518,
+   0.09701007843017578
+  ]
+ },
+ "grass_bermuda_01_medium_b": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_medium_b.grass_bermuda_01_medium_b",
+  "lo": [
+   0.705721664428711,
+   -0.005611432790756226,
+   -0.0010523652285337449
+  ],
+  "hi": [
+   0.7568853759765625,
+   0.01625291705131531,
+   0.07352024555206299
+  ]
+ },
+ "grass_bermuda_01_medium_c": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_medium_c.grass_bermuda_01_medium_c",
+  "lo": [
+   0.03593838930130005,
+   -0.04823721408843994,
+   -0.0045529335737228395
+  ],
+  "hi": [
+   0.09291980743408203,
+   0.04338168621063233,
+   0.06212042331695557
+  ]
+ },
+ "grass_bermuda_01_medium_d": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_medium_d.grass_bermuda_01_medium_d",
+  "lo": [
+   0.79437255859375,
+   -0.003959274291992188,
+   -0.00085177943110466
+  ],
+  "hi": [
+   0.8493461608886719,
+   0.012340011596679688,
+   0.10121391296386718
+  ]
+ },
+ "grass_bermuda_01_medium_e": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_medium_e.grass_bermuda_01_medium_e",
+  "lo": [
+   0.12201417922973633,
+   -0.003068777322769165,
+   -0.011469793319702149
+  ],
+  "hi": [
+   0.1880506134033203,
+   0.03380647897720337,
+   0.07119167804718017
+  ]
+ },
+ "grass_bermuda_01_medium_f": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_medium_f.grass_bermuda_01_medium_f",
+  "lo": [
+   0.22706550598144531,
+   -0.006617863774299622,
+   -0.0034410572052001953
+  ],
+  "hi": [
+   0.26776636123657227,
+   0.019484739303588867,
+   0.10956318855285645
+  ]
+ },
+ "grass_bermuda_01_seedling_a": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_seedling_a.grass_bermuda_01_seedling_a",
+  "lo": [
+   0.3003483963012695,
+   -0.00962576925754547,
+   -0.004336810410022735
+  ],
+  "hi": [
+   0.3681834411621094,
+   0.03595543622970581,
+   0.14654963493347167
+  ]
+ },
+ "grass_bermuda_01_seedling_b": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_seedling_b.grass_bermuda_01_seedling_b",
+  "lo": [
+   0.42015331268310546,
+   -0.019283946752548218,
+   -0.005493218302726746
+  ],
+  "hi": [
+   0.4967485427856445,
+   0.029982600212097168,
+   0.12171181678771972
+  ]
+ },
+ "grass_bermuda_01_seedling_c": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_seedling_c.grass_bermuda_01_seedling_c",
+  "lo": [
+   0.5357284164428711,
+   -0.011142147779464722,
+   -0.0021348199248313903
+  ],
+  "hi": [
+   0.572890625,
+   0.03336982250213623,
+   0.09012342453002929
+  ]
+ },
+ "grass_bermuda_01_seedling_d": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_seedling_d.grass_bermuda_01_seedling_d",
+  "lo": [
+   0.593841667175293,
+   -0.011046159267425536,
+   -0.006892947554588318
+  ],
+  "hi": [
+   0.66348876953125,
+   0.07208762168884278,
+   0.14529605865478515
+  ]
+ },
+ "grass_bermuda_01_single_a": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_single_a.grass_bermuda_01_single_a",
+  "lo": [
+   0.9146154022216797,
+   0.003778795897960663,
+   -0.0026289600133895872
+  ],
+  "hi": [
+   0.9181906127929688,
+   0.017475395202636718,
+   0.14678587913513183
+  ]
+ },
+ "grass_bermuda_01_single_b": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_single_b.grass_bermuda_01_single_b",
+  "lo": [
+   0.9239988708496094,
+   0.003817523717880249,
+   -0.0026289448142051697
+  ],
+  "hi": [
+   0.9275741577148438,
+   0.017514121532440186,
+   0.14678589820861818
+  ]
+ },
+ "grass_bermuda_01_small_a": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_small_a.grass_bermuda_01_small_a",
+  "lo": [
+   -0.46818763732910157,
+   -0.01605509042739868,
+   -0.0038261300325393675
+  ],
+  "hi": [
+   -0.38832218170166016,
+   0.011698783636093139,
+   0.028413465023040773
+  ]
+ },
+ "grass_bermuda_01_small_b": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_small_b.grass_bermuda_01_small_b",
+  "lo": [
+   -0.24743158340454102,
+   -0.018025789260864258,
+   0.00013711128383874893
+  ],
+  "hi": [
+   -0.16474411010742188,
+   0.018007932901382445,
+   0.04598737239837646
+  ]
+ },
+ "grass_bermuda_01_small_c": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_small_c.grass_bermuda_01_small_c",
+  "lo": [
+   -0.15497703552246095,
+   -0.022429091930389403,
+   -0.0022268103063106536
+  ],
+  "hi": [
+   -0.10097742080688477,
+   0.019036827087402345,
+   0.05293839931488037
+  ]
+ },
+ "grass_bermuda_01_small_d": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_small_d.grass_bermuda_01_small_d",
+  "lo": [
+   -0.05196933269500732,
+   -0.019246158599853517,
+   -0.00021776910871267318
+  ],
+  "hi": [
+   0.0062423646450042725,
+   0.014222927093505859,
+   0.05442679405212402
+  ]
+ },
+ "grass_bermuda_01_small_e": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_small_e.grass_bermuda_01_small_e",
+  "lo": [
+   -0.36192913055419923,
+   -0.009237182736396789,
+   -0.00284004807472229
+  ],
+  "hi": [
+   -0.3332172393798828,
+   0.008425533175468444,
+   0.0878972625732422
+  ]
+ },
+ "grass_bermuda_01_small_f": {
+  "path": "/Game/World/Scans/grass_bermuda_01/grass_bermuda_01_small_f.grass_bermuda_01_small_f",
+  "lo": [
+   -0.30671493530273436,
+   -0.012801808118820191,
+   -0.00527934193611145
+  ],
+  "hi": [
+   -0.2711772346496582,
+   0.011811054944992065,
+   0.0637733793258667
+  ]
+ },
+ "dandelion_01_a_LOD0": {
+  "path": "/Game/World/Scans/dandelion_01/dandelion_01_a_LOD0.dandelion_01_a_LOD0",
+  "lo": [
+   -0.1262031078338623,
+   -0.13672635078430176,
+   -0.002436659336090088
+  ],
+  "hi": [
+   0.09414416313171386,
+   0.12093203544616699,
+   0.16179513931274414
+  ]
+ },
+ "dandelion_01_b_LOD0": {
+  "path": "/Game/World/Scans/dandelion_01/dandelion_01_b_LOD0.dandelion_01_b_LOD0",
+  "lo": [
+   -1.1262976837158203,
+   -0.10233335494995117,
+   -0.0021626079082489014
+  ],
+  "hi": [
+   -0.9244989776611328,
+   0.11562823295593262,
+   0.1117069149017334
+  ]
+ },
+ "dandelion_01_c_LOD0": {
+  "path": "/Game/World/Scans/dandelion_01/dandelion_01_c_LOD0.dandelion_01_c_LOD0",
+  "lo": [
+   -2.078920593261719,
+   -0.08769893646240234,
+   -0.0021131522953510284
+  ],
+  "hi": [
+   -1.9090481567382813,
+   0.0794285249710083,
+   0.09882718086242676
+  ]
+ },
+ "dandelion_01_d_LOD0": {
+  "path": "/Game/World/Scans/dandelion_01/dandelion_01_d_LOD0.dandelion_01_d_LOD0",
+  "lo": [
+   -3.052370300292969,
+   -0.08776095390319824,
+   -0.0018535955250263214
+  ],
+  "hi": [
+   -2.93025634765625,
+   0.0557757568359375,
+   0.053585906028747556
+  ]
+ },
+ "dandelion_01_e_LOD0": {
+  "path": "/Game/World/Scans/dandelion_01/dandelion_01_e_LOD0.dandelion_01_e_LOD0",
+  "lo": [
+   -4.120149536132812,
+   -0.08965444564819336,
+   -0.008377076387405395
+  ],
+  "hi": [
+   -3.90628173828125,
+   0.11563960075378418,
+   0.03909547567367554
+  ]
+ },
+ "weed_plant_02_a_LOD0": {
+  "path": "/Game/World/Scans/weed_plant_02/weed_plant_02_a_LOD0.weed_plant_02_a_LOD0",
+  "lo": [
+   -0.08561166763305664,
+   -0.11112131118774414,
+   -0.008562882542610168
+  ],
+  "hi": [
+   0.1337886619567871,
+   0.17979808807373046,
+   0.0638947582244873
+  ]
+ },
+ "weed_plant_02_b_LOD0": {
+  "path": "/Game/World/Scans/weed_plant_02/weed_plant_02_b_LOD0.weed_plant_02_b_LOD0",
+  "lo": [
+   0.4247193908691406,
+   -0.11112130165100098,
+   -0.0011828009784221648
+  ],
+  "hi": [
+   0.6122673416137695,
+   0.0874147891998291,
+   0.06651004314422608
+  ]
+ },
+ "weed_plant_02_c_LOD0": {
+  "path": "/Game/World/Scans/weed_plant_02/weed_plant_02_c_LOD0.weed_plant_02_c_LOD0",
+  "lo": [
+   0.9379437255859375,
+   -0.06784348011016846,
+   -0.001567235291004181
+  ],
+  "hi": [
+   1.0803200531005859,
+   0.0756079912185669,
+   0.053356561660766605
+  ]
+ },
+ "weed_plant_02_d_LOD0": {
+  "path": "/Game/World/Scans/weed_plant_02/weed_plant_02_d_LOD0.weed_plant_02_d_LOD0",
+  "lo": [
+   1.4233505249023437,
+   -0.06183432579040527,
+   -0.0004347926005721092
+  ],
+  "hi": [
+   1.577415771484375,
+   0.0462742805480957,
+   0.03851134061813354
+  ]
+ },
+ "weed_plant_02_e_LOD0": {
+  "path": "/Game/World/Scans/weed_plant_02/weed_plant_02_e_LOD0.weed_plant_02_e_LOD0",
+  "lo": [
+   1.9203913879394532,
+   -0.033379237651824954,
+   -0.0034620025753974914
+  ],
+  "hi": [
+   2.0396412658691405,
+   0.027607138156890868,
+   0.03661721467971802
+  ]
+ },
+ "periwinkle_plant_01_LOD0": {
+  "path": "/Game/World/Scans/periwinkle_plant/periwinkle_plant_01_LOD0.periwinkle_plant_01_LOD0",
+  "lo": [
+   0.41448513031005857,
+   -0.19019859313964843,
+   7.923644036054611e-05
+  ],
+  "hi": [
+   0.6752381896972657,
+   0.13054685592651366,
+   0.39726158142089846
+  ]
+ },
+ "periwinkle_plant_02_LOD0": {
+  "path": "/Game/World/Scans/periwinkle_plant/periwinkle_plant_02_LOD0.periwinkle_plant_02_LOD0",
+  "lo": [
+   0.1420986270904541,
+   -0.11343547821044922,
+   -7.143738330341876e-06
+  ],
+  "hi": [
+   0.37323516845703125,
+   0.1113376808166504,
+   0.410714225769043
+  ]
+ },
+ "periwinkle_plant_03_LOD0": {
+  "path": "/Game/World/Scans/periwinkle_plant/periwinkle_plant_03_LOD0.periwinkle_plant_03_LOD0",
+  "lo": [
+   -0.09733358383178711,
+   -0.06330005168914794,
+   -2.413990208879113e-05
+  ],
+  "hi": [
+   0.07012954235076904,
+   0.08325231552124024,
+   0.30021942138671875
+  ]
+ },
+ "periwinkle_plant_04_LOD0": {
+  "path": "/Game/World/Scans/periwinkle_plant/periwinkle_plant_04_LOD0.periwinkle_plant_04_LOD0",
+  "lo": [
+   -0.2820576286315918,
+   -0.08722481727600098,
+   -2.3949423339217902e-05
+  ],
+  "hi": [
+   -0.1262399959564209,
+   0.0970130729675293,
+   0.26494384765625
+  ]
+ },
+ "periwinkle_plant_05_LOD0": {
+  "path": "/Game/World/Scans/periwinkle_plant/periwinkle_plant_05_LOD0.periwinkle_plant_05_LOD0",
+  "lo": [
+   -0.4152798843383789,
+   -0.07878307819366455,
+   -2.0157219842076303e-05
+  ],
+  "hi": [
+   -0.30417335510253907,
+   0.06211135387420654,
+   0.20577802658081054
+  ]
+ },
+ "periwinkle_plant_06_LOD0": {
+  "path": "/Game/World/Scans/periwinkle_plant/periwinkle_plant_06_LOD0.periwinkle_plant_06_LOD0",
+  "lo": [
+   -0.5601290130615234,
+   -0.03395251274108887,
+   -1.163584180176258e-05
+  ],
+  "hi": [
+   -0.45718845367431643,
+   0.055470571517944336,
+   0.15971805572509765
+  ]
+ },
+ "flower_empodium_a_LOD0": {
+  "path": "/Game/World/Scans/flower_empodium/flower_empodium_a_LOD0.flower_empodium_a_LOD0",
+  "lo": [
+   -0.6834124755859375,
+   -0.17697839736938475,
+   -0.0022940148413181306
+  ],
+  "hi": [
+   -0.4660488128662109,
+   0.07378726959228515,
+   0.26477787017822263
+  ]
+ },
+ "flower_empodium_b_LOD0": {
+  "path": "/Game/World/Scans/flower_empodium/flower_empodium_b_LOD0.flower_empodium_b_LOD0",
+  "lo": [
+   -0.38657405853271487,
+   -0.10240572929382324,
+   -0.0033441731333732606
+  ],
+  "hi": [
+   -0.20505620956420897,
+   0.10225968360900879,
+   0.18717342376708984
+  ]
+ },
+ "flower_empodium_c_LOD0": {
+  "path": "/Game/World/Scans/flower_empodium/flower_empodium_c_LOD0.flower_empodium_c_LOD0",
+  "lo": [
+   -0.10225417137145996,
+   -0.05081860065460205,
+   -0.0035159438848495483
+  ],
+  "hi": [
+   0.1146261978149414,
+   0.10711566925048828,
+   0.17509832382202148
+  ]
+ },
+ "flower_empodium_d_LOD0": {
+  "path": "/Game/World/Scans/flower_empodium/flower_empodium_d_LOD0.flower_empodium_d_LOD0",
+  "lo": [
+   0.18598360061645508,
+   -0.09146563529968262,
+   -0.0033099544048309326
+  ],
+  "hi": [
+   0.3800660705566406,
+   0.10280985832214355,
+   0.16469474792480468
+  ]
+ },
+ "flower_empodium_e_LOD0": {
+  "path": "/Game/World/Scans/flower_empodium/flower_empodium_e_LOD0.flower_empodium_e_LOD0",
+  "lo": [
+   0.5282472610473633,
+   -0.08639029502868652,
+   -0.003573642671108246
+  ],
+  "hi": [
+   0.6394302368164062,
+   0.0795737600326538,
+   0.1433411693572998
+  ]
+ },
+ "shrub_011": {
+  "path": "/Game/World/Scans/shrub_01/shrub_011.shrub_011",
+  "lo": [
+   -1.8545849609375,
+   -0.11381389617919922,
+   -0.008752564787864686
+  ],
+  "hi": [
+   0.7320764923095703,
+   0.1047470760345459,
+   0.3872217178344727
+  ]
+ },
+ "shrub_041": {
+  "path": "/Game/World/Scans/shrub_04/shrub_041.shrub_041",
+  "lo": [
+   -0.024446678161621094,
+   -0.07500957012176514,
+   -0.005937241315841675
+  ],
+  "hi": [
+   0.5592435073852539,
+   0.07108771800994873,
+   0.21326244354248047
+  ]
+ },
+ "wine_barrel_011": {
+  "path": "/Game/World/Scans/wine_barrel_01/wine_barrel_011.wine_barrel_011",
+  "lo": [
+   -0.3709492492675781,
+   -0.37095294952392577,
+   0.0006841719150543213
+  ],
+  "hi": [
+   0.370952262878418,
+   0.3709526824951172,
+   0.8719475555419922
+  ]
+ },
+ "wine_barrel_01_base": {
+  "path": "/Game/World/Scans/wine_barrel_01/wine_barrel_01_base.wine_barrel_01_base",
+  "lo": [
+   -0.2893602180480957,
+   -0.28942276000976563,
+   0.03523290157318115
+  ],
+  "hi": [
+   0.28936323165893557,
+   0.2894185256958008,
+   0.05051856994628906
+  ]
+ },
+ "wine_barrel_01_bung": {
+  "path": "/Game/World/Scans/wine_barrel_01/wine_barrel_01_bung.wine_barrel_01_bung",
+  "lo": [
+   -0.02382810354232788,
+   0.3429100799560547,
+   0.4100503158569336
+  ],
+  "hi": [
+   0.028619396686553954,
+   0.38508277893066406,
+   0.46249889373779296
+  ]
+ },
+ "wine_barrel_01_Lid": {
+  "path": "/Game/World/Scans/wine_barrel_01/wine_barrel_01_Lid.wine_barrel_01_Lid",
+  "lo": [
+   -0.2893601608276367,
+   -0.2894226837158203,
+   0.8220306396484375
+  ],
+  "hi": [
+   0.2893631362915039,
+   0.2894185256958008,
+   0.8373162078857422
+  ]
+ },
+ "wooden_crate_011": {
+  "path": "/Game/World/Scans/wooden_crate_01/wooden_crate_011.wooden_crate_011",
+  "lo": [
+   -0.4126364517211914,
+   -0.19549613952636719,
+   -0.007933345437049866
+  ],
+  "hi": [
+   0.4126364517211914,
+   0.2128141212463379,
+   0.3139750289916992
+  ]
+ },
+ "wooden_crate_01_latch": {
+  "path": "/Game/World/Scans/wooden_crate_01/wooden_crate_01_latch.wooden_crate_01_latch",
+  "lo": [
+   -0.016070955991744997,
+   0.13124736785888672,
+   0.2390938186645508
+  ],
+  "hi": [
+   0.00964392364025116,
+   0.20710363388061523,
+   0.3357900238037109
+  ]
+ },
+ "wooden_crate_01_lid": {
+  "path": "/Game/World/Scans/wooden_crate_01/wooden_crate_01_lid.wooden_crate_01_lid",
+  "lo": [
+   -0.3539096832275391,
+   -0.19613962173461913,
+   0.2994623565673828
+  ],
+  "hi": [
+   0.3539096832275391,
+   0.19613962173461913,
+   0.3416849517822266
+  ]
+ },
+ "wooden_broom1": {
+  "path": "/Game/World/Scans/wooden_broom/wooden_broom1.wooden_broom1",
+  "lo": [
+   -0.23087503433227538,
+   -0.04509429931640625,
+   -0.1209368896484375
+  ],
+  "hi": [
+   0.23087503433227538,
+   0.04509431838989258,
+   0.0386875057220459
+  ]
+ },
+ "wooden_broom_bristles1": {
+  "path": "/Game/World/Scans/wooden_broom/wooden_broom_bristles1.wooden_broom_bristles1",
+  "lo": [
+   -0.24511871337890626,
+   -0.056257042884826663,
+   -0.12228141784667969
+  ],
+  "hi": [
+   0.24511871337890626,
+   0.05625706195831299,
+   -0.0507469367980957
+  ]
+ },
+ "wooden_broom_handle": {
+  "path": "/Game/World/Scans/wooden_broom/wooden_broom_handle.wooden_broom_handle",
+  "lo": [
+   -0.014091199636459351,
+   -0.0140637469291687,
+   -0.04106910228729248
+  ],
+  "hi": [
+   0.014300191402435302,
+   0.013471001386642456,
+   1.3312864685058594
+  ]
+ },
+ "wooden_bucket_011": {
+  "path": "/Game/World/Scans/wooden_bucket_01/wooden_bucket_011.wooden_bucket_011",
+  "lo": [
+   -0.17329275131225585,
+   -0.1699605941772461,
+   0.00013674795627593994
+  ],
+  "hi": [
+   0.17368728637695313,
+   0.17226058959960938,
+   0.34917091369628905
+  ]
+ },
+ "wooden_bucket_01_handle": {
+  "path": "/Game/World/Scans/wooden_bucket_01/wooden_bucket_01_handle.wooden_bucket_01_handle",
+  "lo": [
+   -0.1844465446472168,
+   -0.0036451101303100588,
+   0.31356704711914063
+  ],
+  "hi": [
+   0.18252429962158204,
+   0.00453157901763916,
+   0.5499991226196289
+  ]
+ },
+ "wicker_basket_011": {
+  "path": "/Game/World/Scans/wicker_basket_01/wicker_basket_011.wicker_basket_011",
+  "lo": [
+   -0.19188226699829103,
+   -0.14794304847717285,
+   -0.0009166552126407624
+  ],
+  "hi": [
+   0.19134199142456054,
+   0.14707215309143065,
+   0.11650628089904785
+  ]
+ },
+ "painted_wooden_bench1": {
+  "path": "/Game/World/Scans/painted_wooden_bench/painted_wooden_bench1.painted_wooden_bench1",
+  "lo": [
+   -0.5760610580444336,
+   -0.253698787689209,
+   -0.0004994966834783554
+  ],
+  "hi": [
+   0.5888825225830078,
+   0.242844295501709,
+   0.8887919616699219
+  ]
+ },
+ "planter_pot_clay1": {
+  "path": "/Game/World/Scans/planter_pot_clay/planter_pot_clay1.planter_pot_clay1",
+  "lo": [
+   -0.13400615692138673,
+   -0.12028281211853027,
+   0.000401993989944458
+  ],
+  "hi": [
+   0.13199056625366212,
+   0.14318023681640624,
+   0.2222723388671875
+  ]
+ },
+ "watering_can_metal_011": {
+  "path": "/Game/World/Scans/watering_can_metal_01/watering_can_metal_011.watering_can_metal_011",
+  "lo": [
+   -0.09528457641601562,
+   -0.17470624923706055,
+   -0.0010444645583629608
+  ],
+  "hi": [
+   0.09573400497436524,
+   0.27762981414794924,
+   0.1957740592956543
+  ]
+ },
+ "rock_moss_set_01_rock01": {
+  "path": "/Game/World/Scans/rock_moss_set_01/rock_moss_set_01_rock01.rock_moss_set_01_rock01",
+  "lo": [
+   -3.91402099609375,
+   -3.823821716308594,
+   -0.6565686798095703
+  ],
+  "hi": [
+   -1.676388702392578,
+   -0.45501716613769533,
+   0.8161294555664063
+  ]
+ },
+ "rock_moss_set_01_rock02": {
+  "path": "/Game/World/Scans/rock_moss_set_01/rock_moss_set_01_rock02.rock_moss_set_01_rock02",
+  "lo": [
+   -1.273054962158203,
+   -3.767195739746094,
+   -0.46561946868896487
+  ],
+  "hi": [
+   1.3823258972167969,
+   -0.5034752655029296,
+   0.7963716888427734
+  ]
+ },
+ "rock_moss_set_01_rock03": {
+  "path": "/Game/World/Scans/rock_moss_set_01/rock_moss_set_01_rock03.rock_moss_set_01_rock03",
+  "lo": [
+   1.9820004272460938,
+   -3.146401062011719,
+   -0.4108721923828125
+  ],
+  "hi": [
+   4.0905828857421875,
+   -1.066815414428711,
+   0.6888222503662109
+  ]
+ },
+ "rock_moss_set_01_rock04": {
+  "path": "/Game/World/Scans/rock_moss_set_01/rock_moss_set_01_rock04.rock_moss_set_01_rock04",
+  "lo": [
+   -3.6502789306640624,
+   0.6897996520996094,
+   -0.6609705352783203
+  ],
+  "hi": [
+   -1.5226495361328125,
+   2.654541015625,
+   1.1073492431640626
+  ]
+ },
+ "rock_moss_set_01_rock05": {
+  "path": "/Game/World/Scans/rock_moss_set_01/rock_moss_set_01_rock05.rock_moss_set_01_rock05",
+  "lo": [
+   -0.7106676483154297,
+   0.126279296875,
+   -0.5725544738769531
+  ],
+  "hi": [
+   1.1066551208496094,
+   3.1249432373046875,
+   0.6328962326049805
+  ]
+ },
+ "rock_moss_set_01_rock06": {
+  "path": "/Game/World/Scans/rock_moss_set_01/rock_moss_set_01_rock06.rock_moss_set_01_rock06",
+  "lo": [
+   1.5992227172851563,
+   0.09707246780395508,
+   -0.5280566787719727
+  ],
+  "hi": [
+   3.725205078125,
+   2.8543756103515623,
+   0.7337960052490234
+  ]
+ },
+ "namaqualand_boulder_02": {
+  "path": "/Game/World/Scans/namaqualand_boulder_02/namaqualand_boulder_02.namaqualand_boulder_02",
+  "lo": [
+   -1.1840065765380858,
+   -0.608693962097168,
+   -0.05947319984436035
+  ],
+  "hi": [
+   1.3481356811523437,
+   0.6255690002441406,
+   0.8231645965576172
+  ]
+ },
+ "searsia_lucida_a_LOD0": {
+  "path": "/Game/World/Scans/searsia_lucida/searsia_lucida_a_LOD0.searsia_lucida_a_LOD0",
+  "lo": [
+   0.6825634002685547,
+   -1.5690591430664063,
+   -0.024149363040924073
+  ],
+  "hi": [
+   2.4885714721679686,
+   0.396595344543457,
+   2.3147702026367187
+  ]
+ },
+ "searsia_lucida_b_LOD0": {
+  "path": "/Game/World/Scans/searsia_lucida/searsia_lucida_b_LOD0.searsia_lucida_b_LOD0",
+  "lo": [
+   -0.7282518005371094,
+   -1.58494873046875,
+   -0.017967941761016844
+  ],
+  "hi": [
+   0.7356298828125,
+   -0.06120211124420166,
+   1.9761439514160157
+  ]
+ },
+ "searsia_lucida_c_LOD0": {
+  "path": "/Game/World/Scans/searsia_lucida/searsia_lucida_c_LOD0.searsia_lucida_c_LOD0",
+  "lo": [
+   -2.2887454223632813,
+   -1.3674636840820313,
+   -0.02104612112045288
+  ],
+  "hi": [
+   -0.7798256683349609,
+   -0.1181739616394043,
+   1.6587940979003906
+  ]
+ },
+ "searsia_lucida_d_LOD0": {
+  "path": "/Game/World/Scans/searsia_lucida/searsia_lucida_d_LOD0.searsia_lucida_d_LOD0",
+  "lo": [
+   0.9167860412597656,
+   0.2990960502624512,
+   -0.014004203081130982
+  ],
+  "hi": [
+   2.012093048095703,
+   1.2530072021484375,
+   1.4095938110351562
+  ]
+ },
+ "searsia_lucida_e_LOD0": {
+  "path": "/Game/World/Scans/searsia_lucida/searsia_lucida_e_LOD0.searsia_lucida_e_LOD0",
+  "lo": [
+   -0.014562387466430664,
+   0.3694760513305664,
+   -0.013726344108581543
+  ],
+  "hi": [
+   1.0193858337402344,
+   1.0853467559814454,
+   1.011271743774414
+  ]
+ },
+ "searsia_lucida_f_LOD0": {
+  "path": "/Game/World/Scans/searsia_lucida/searsia_lucida_f_LOD0.searsia_lucida_f_LOD0",
+  "lo": [
+   -0.8391706848144531,
+   0.4515750122070312,
+   -0.00579839825630188
+  ],
+  "hi": [
+   -0.18152496337890625,
+   0.9347792816162109,
+   0.732806396484375
+  ]
+ },
+ "searsia_lucida_g_LOD0": {
+  "path": "/Game/World/Scans/searsia_lucida/searsia_lucida_g_LOD0.searsia_lucida_g_LOD0",
+  "lo": [
+   -1.7083747863769532,
+   0.5701281356811524,
+   -0.005894378423690796
+  ],
+  "hi": [
+   -1.3266584777832031,
+   0.895048828125,
+   0.7809425354003906
+  ]
+ },
+ "searsia_burchellii_large_LOD0": {
+  "path": "/Game/World/Scans/searsia_burchellii/searsia_burchellii_large_LOD0.searsia_burchellii_large_LOD0",
+  "lo": [
+   0.22652603149414063,
+   -2.2961383056640625,
+   -0.029464564323425292
+  ],
+  "hi": [
+   4.384669189453125,
+   2.752393798828125,
+   3.2095761108398437
+  ]
+ },
+ "searsia_burchellii_medium_LOD0": {
+  "path": "/Game/World/Scans/searsia_burchellii/searsia_burchellii_medium_LOD0.searsia_burchellii_medium_LOD0",
+  "lo": [
+   -2.971051025390625,
+   -1.1879200744628906,
+   -0.028660190105438233
+  ],
+  "hi": [
+   0.6043525695800781,
+   1.4262631225585938,
+   2.5587734985351562
+  ]
+ },
+ "searsia_burchellii_small_LOD0": {
+  "path": "/Game/World/Scans/searsia_burchellii/searsia_burchellii_small_LOD0.searsia_burchellii_small_LOD0",
+  "lo": [
+   -3.971696472167969,
+   -1.223368911743164,
+   -0.03740235090255737
+  ],
+  "hi": [
+   -2.3167584228515623,
+   1.0497553253173828,
+   1.8983456420898437
+  ]
+ },
+ "island_tree_011": {
+  "path": "/Game/World/Scans/island_tree_01/island_tree_011.island_tree_011",
+  "lo": [
+   -2.3444456481933593,
+   -2.5835382080078126,
+   -0.02032789945602417
+  ],
+  "hi": [
+   2.4107038879394533,
+   2.234141540527344,
+   5.007118835449218
+  ]
+ },
+ "island_tree_021": {
+  "path": "/Game/World/Scans/island_tree_02/island_tree_021.island_tree_021",
+  "lo": [
+   -2.052337951660156,
+   -1.1141542053222657,
+   -0.01701171875
+  ],
+  "hi": [
+   2.1554074096679687,
+   2.956543273925781,
+   3.3895941162109375
+  ]
+ },
+ "jacaranda_tree": {
+  "path": "/Game/World/Scans/jacaranda_tree/jacaranda_tree.jacaranda_tree",
+  "lo": [
+   -12.92025146484375,
+   -9.9538134765625,
+   -0.14661513328552245
+  ],
+  "hi": [
+   11.496798095703125,
+   9.200761108398437,
+   19.322259521484376
+  ]
+ },
+ "fir_tree_lite_b_LOD0": {
+  "path": "/Game/World/Scans/fir_tree_lite/fir_tree_lite_b_LOD0.fir_tree_lite_b_LOD0",
+  "lo": [
+   3.4356280517578126,
+   -3.139539794921875,
+   -0.08676454544067383
+  ],
+  "hi": [
+   9.04821533203125,
+   2.917131042480469,
+   13.968441162109375
+  ]
+ },
+ "fir_tree_lite_c_LOD0": {
+  "path": "/Game/World/Scans/fir_tree_lite/fir_tree_lite_c_LOD0.fir_tree_lite_c_LOD0",
+  "lo": [
+   9.252969360351562,
+   -2.9962728881835936,
+   -0.09382283210754394
+  ],
+  "hi": [
+   15.55890869140625,
+   2.969964599609375,
+   14.426759033203124
+  ]
+ }
+}

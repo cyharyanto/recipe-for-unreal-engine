@@ -1,0 +1,53 @@
+# Lessons
+
+What holds, and how it is known. **Live** means seen happening here. **Read** means from a document or a source file. **Eye** means that a person saw it after the agent had passed it. Add yours, and replace an entry when you learn better.
+
+## Believing a place
+
+| What holds | How it is known |
+|---|---|
+| Belief breaks at the joins. People named an unbroken boundary, a diagonal paving cut and a pipe that missed its gutter before anything about light. | Eye, three times |
+| Looking at a picture finds other things than looking at each part in it. A broken pipe was in plain sight in three of four final stills. | Eye |
+| Fresh eyes tell a render from a photograph when the builder no longer can. Three blind reviews caught every render, at 96 to 99% confidence. | Live |
+| What gives a render away first: too smooth, too regular, too clean. Then repeated plants and stones. Light comes late on the list. | Live, three reviews |
+| The landscape gives a scene away before the building does. | Live, three reviews |
+| Reviewers also report faults that are not there. Check each one against the scene. | Live |
+| Motion shows what stills hide. The first preview walk brought two faults to light within minutes. | Eye |
+| A 4.2 m street felt like a plaza at eye level, and 3.5 m like a street. | Live |
+| Colour can be measured. Photographs of grass had a saturation of 0.25 to 0.39; the first generated grass had 0.57. | Live |
+
+## Checks
+
+| What holds | How it is known |
+|---|---|
+| A check finds what somebody thought of. Sizes, slopes and boundaries passed while a pipe hung 22 mm below its gutter. The join check came from that. | Eye, then live |
+| On its first run the join check found two more faults: straps that ended 11 mm short of a post, and a shop sign that nothing held up. | Live |
+| A finding without an ending comes back. A reviewer had described the lamp's missing glass; it was neither fixed nor listed. | Eye |
+| The same facts give the same bytes, so a rewrite can be proven to change nothing. | Live, 18 files compared |
+| Rebuilding from nothing finds the steps that lived only in somebody's hands. The first rebuild brought back brown cards in the conifers, because removing them had been done by hand. | Live |
+| A second use of the tools finds what the first could not: a render that waited for ever when its path had been refused, and a template part that was only missed after the editor was started again. | Live |
+| Walk tests with real key presses find what traces miss, such as a walker who climbs loose stones. | Live |
+| A test must stop the job when it fails. A filtered log once hid a refused import, and the next test passed against the old wall. | Live |
+| One walk test read an eye height of 1.36 m. It has not come back, and the cause is unknown. | Live, open |
+
+## Unreal and its surroundings
+
+| What holds | How it is known |
+|---|---|
+| The editor refuses imports while somebody plays, and a test can end their session. `ue.py` checks for play before every script. | Live |
+| Installed engines are listed in the Windows registry, wherever they were put. | Live |
+| In 5.9 the cache settings are called `DerivedDataCacheStores` and `DerivedDataCacheGraphs`. | Read, then live |
+| An editor in the background slows itself down. The capture script turns that off for the session. | Read |
+| Unreal reads Blueprints as text, so a walker can be changed by a script. | Live |
+| A trimmed glTF has to have its files in its own folder; paths to a parent folder are not followed. | Live |
+| Global illumination deserves a measurement: the wall under a verandah read 0.069 with it and 0.040 without. | Live |
+| Template config files can hold generated security tokens. Write a small config of your own and leave the copied one in the project. | Live |
+| `git add -A` once took 1.9 GB of downloads into a commit. Ignore the heavy folders before the first commit. | Live |
+| The film renderer looks clearly better than the live view, at about two frames a second. | Live |
+
+## Licences
+
+| What holds | How it is known |
+|---|---|
+| Epic removed its limits on using the engine with generative AI on 30 October 2026, according to its change log. The current licence text has not been read here. | Read in search summaries only, open |
+| Poly Haven assets are CC0, and its API asks for a named client and a visible credit. | Read |

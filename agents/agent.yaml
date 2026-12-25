@@ -1,0 +1,8 @@
+name: agent
+description: Build a believable place in Unreal Engine for someone who describes it in plain words, check it, and show it honestly.
+ai:
+  model: anthropic/claude-sonnet-5-6
+  thinking_level: high
+tools: [read, write, edit, bash]
+skills: [build-unreal-worlds]
+subagents: [scene-critic]

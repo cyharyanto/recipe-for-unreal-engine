@@ -1,0 +1,103 @@
+{
+ "_about": "How scanned models are treated on import. Names match by part, first match wins. wind = [sway, speed, flutter].",
+ "props": [
+  "barrel",
+  "crate",
+  "broom",
+  "bucket",
+  "basket",
+  "bench",
+  "pot_clay",
+  "watering"
+ ],
+ "wind": {
+  "rock": [
+   0,
+   0,
+   0
+  ],
+  "boulder": [
+   0,
+   0,
+   0
+  ],
+  "grass": [
+   0.05,
+   2.2,
+   0.003
+  ],
+  "tree": [
+   0.0016,
+   0.8,
+   0.012
+  ],
+  "searsia": [
+   0.02,
+   1.3,
+   0.006
+  ],
+  "shrub": [
+   0.02,
+   1.5,
+   0.005
+  ]
+ },
+ "tint": {
+  "grass_medium_01": [
+   1.5,
+   1.62,
+   1.75
+  ],
+  "grass_medium_02": [
+   1.3,
+   1.42,
+   1.6
+  ],
+  "searsia": [
+   1.05,
+   1.1,
+   0.9
+  ],
+  "island": [
+   1.25,
+   1.3,
+   1.1
+  ],
+  "jacaranda": [
+   0.85,
+   0.95,
+   0.85
+  ],
+  "rock_moss": [
+   0.75,
+   0.95,
+   1.35
+  ],
+  "boulder": [
+   0.75,
+   0.95,
+   1.35
+  ],
+  "fir": [
+   1.1,
+   1.2,
+   1.0
+  ]
+ },
+ "always_cut_out": [
+  "grass_bermuda_01"
+ ],
+ "trim": {
+  "fir_tree_lite": {
+   "from": "fir_tree_01",
+   "keep": [
+    "fir_tree_01_b_LOD0",
+    "fir_tree_01_c_LOD0"
+   ],
+   "leave_out": [
+    "fir_tree_01_dead_branches"
+   ]
+  },
+  "_why": "Only distant conifers are needed. Their dead branches come without a cut-out mask and would show as brown cards."
+ }
+}

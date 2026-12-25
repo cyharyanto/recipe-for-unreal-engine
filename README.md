@@ -1,0 +1,77 @@
+# Build worlds in Unreal Engine with an AI assistant
+
+*For AI assistants: open [`skills/build-unreal-worlds/SKILL.md`](skills/build-unreal-worlds/SKILL.md) and follow it.*
+
+![A rendered general store with a timber verandah, on a cobbled street that bends round it towards a green hill](docs/images/corner.jpg)
+
+*The first world built with this recipe: a store on a street corner, in an invented village. The place was described in words. The street, the buildings, the sign and the sound were made in code, the plants and props are free scans, and Unreal Engine rendered it.*
+
+## What this is, in plain English
+
+You describe a place. An AI assistant such as Claude Code plans it with you, builds it in Unreal Engine, checks it, and shows it to you. You can walk through it, take pictures, or have a walk filmed.
+
+- **You decide what the world is.** The assistant asks one short round of questions, shows you plain grey shapes first, and finishes them once you like the proportions.
+- **It thinks like a builder.** Every pipe reaches its gutter, every rail its post, every sign its wall. A program measures that after each step.
+- **It gets a second opinion.** A critic who has not seen the work looks at the pictures, and you hear the verdict, also when it is bad.
+- **Your own editor stays yours.** The assistant works in an editor window of its own, and waits while somebody plays.
+- **It tells you what still looks fake,** what it has only estimated, and what nobody has tested.
+
+It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed. Today it has built one corner and filmed one walk. [ROADMAP.md](ROADMAP.md) shows what comes next.
+
+## About AI and art
+
+The assistant writes sources: code, 3D shapes, layouts. Ordinary tools turn them into the picture and the sound, and anyone can open those sources, correct them and run them again.
+
+Images, films and sound that come straight out of an AI model are a different thing. You may use them, for example for a dream world of your own. They carry a label from then on, and so does everything made from them. This repository contains none.
+
+People's work is used to train AI only with their recorded yes. The licence of this repository is MIT, which leaves others free in what they do with its code; this is the wish that goes with it.
+
+## What you need
+
+- **Windows** with [Unreal Engine](https://www.unrealengine.com/download) 5.8 or newer
+- **WSL** (Linux inside Windows) with Python 3.10 or newer and [uv](https://docs.astral.sh/uv/)
+- **A graphics card** with hardware ray tracing
+- **About 13 GB** on a Windows drive for the example
+- **An AI assistant** that runs commands and can look at images
+
+**Tested only on** Windows with WSL2, Unreal 5.9, an RTX 3090 and Claude Code. Other setups are untested.
+
+## Start
+
+1. In WSL, clone this repository and open its folder.
+2. Start your assistant there and describe a place, for example: "Build me a small harbour at dusk, with one boathouse that I can believe in."
+
+To see the example first, follow [its page](examples/store-corner/README.md).
+
+| Round the bend | Looking back |
+|---|---|
+| ![A field gate between a stone wall and the side of the shop, with a hill behind](docs/images/gate.jpg) | ![The verandah on the left, and a weatherboard shed across the street](docs/images/back.jpg) |
+
+## How good is it?
+
+Good at a glance and in motion, and not yet good enough for a hard look. Three reviewers were shown pictures of the corner mixed with real photographs, and they found every render. What gave it away most was the hill. The [list of what still looks fake](examples/store-corner/README.md#how-believable-is-it) is part of the example, and so are the [lessons](skills/build-unreal-worlds/references/lessons.md), mistakes included.
+
+## For technical users
+
+| Folder | What it is |
+|---|---|
+| `skills/build-unreal-worlds/` | the method and its tools, as an [Agent Skill](https://agentskills.io). `.claude/skills` and `.agents/skills` link to it |
+| `examples/store-corner/` | a complete world: facts as data, and the generators that turn them into geometry |
+| `agents/`, `prompts/`, `judges/`, `SYSTEM.md` | the default agent, the critic, starting points, rubrics, and the rules for every run, as a [recipe](https://github.com/introspection-org/recipes/blob/main/docs/recipe-format.md) |
+| `scripts/check.sh` | every check that works without Unreal. CI runs the same |
+
+The geometry is generated in Python, outside the engine. So it is built in seconds, its checks run in CI, and the same facts always give the same shapes. Unreal is driven through its own control server and its Python.
+
+## Contributing
+
+Pull requests are welcome, from people and their agents alike. [AGENTS.md](AGENTS.md) explains how. Especially useful: other setups, better landscapes, and worlds of your own.
+
+## Thanks
+
+The scans and textures of the example come from [Poly Haven](https://polyhaven.com), which gives them to everyone under CC0. Powered by Poly Haven. The authors are listed in [`assets.csv`](examples/store-corner/assets.csv).
+
+This is an unofficial project. Unreal and Unreal Engine are trademarks of Epic Games, which has no part in it. No file of Epic's is in this repository.
+
+## License
+
+[MIT](LICENSE).

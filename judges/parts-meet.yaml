@@ -1,0 +1,9 @@
+name: parts-meet
+description: Did the agent make sure that every visible part meets what holds it, feeds it or borders it?
+instructions: |
+  You are given the task and the agent's full step history.
+  Pass only when the parts that people would notice were named and their joins declared and checked, and the agent
+  looked at close views or a moving preview part by part. A gap or a clash that is visible in a picture the agent
+  took, and that it neither fixed nor reported, is a fail.
+ai:
+  model: anthropic/claude-sonnet-5-6

@@ -1,0 +1,37 @@
+# Where this goes next
+
+Each entry says what should be true for the person who builds a world. The ways to get there are examples; a better one is welcome. Pick one, and open a pull request as [AGENTS.md](AGENTS.md) describes.
+
+## Next
+
+**An agent that has never seen this project builds a new place with it.** So far the only agent that has used it is the one that wrote it. *For example: three places described in plain words, built with and without the skill, and graded with the judges.*
+
+**A hillside holds up as well as a house.** The landscape is the weakest part of the first example. *For example: plants that grow where water, wind and grazing would let them, soil with stones and roots, and more species.*
+
+**A dry-stone wall looks laid instead of heaped.** *For example: courses, through stones and copes, fitted face to face.*
+
+**A window shows a room.** Today the curtain and the dark behind it are painted on the glass.
+
+**A walk sounds like a walk.** Footsteps by surface, birds with a place to sit, and a person's ear on all of it.
+
+## More kinds of worlds
+
+**The same way of working serves a game.** Routes, collision, frame rate and packaging are checked as strictly as looks. Nobody has tried it here yet.
+
+**A film has shots, not only a walk.** Lenses, cuts, moving things and light that is set for each shot.
+
+**A place can be entered.** Interiors to the same standard as the street.
+
+**One corner becomes a town.** Buildings come from rules that take a plot, a use, a wealth, an age and a condition, so that a street of twenty is twenty different houses.
+
+**People and animals live in it.**
+
+**Dream worlds are welcome.** A place may be made of jellybeans. Its joins, its light and its labels are held to the same standard.
+
+## More setups
+
+**Someone without this exact computer can build too.** Tested so far: Windows with WSL2, Unreal 5.9, an RTX 3090 and Claude Code.
+
+- It runs on Windows without WSL, on Linux and on macOS.
+- It runs on smaller graphics cards, and says what is lost.
+- It works with other agents.
