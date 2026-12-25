@@ -11,7 +11,8 @@
   uv run film.py check               size, length, sound, black or frozen frames, and things that pop in or out
 
 Add --project FOLDER. In film.json, "path" holds [seconds, x, y] and "look" holds [seconds, x, y, z], in metres.
-"tripod": true takes away the steps and the unsteadiness of the hand.
+"hand" says how much the camera moves by itself: 1 in the hand, 0.2 steadied, 0 on a tripod. "ease" is how many seconds a start,
+a stop or a turn is softened over. "shutter" is the part of each frame that the shutter is open: 0.5 as in films, more is softer.
 """
 
 import json
@@ -42,22 +43,22 @@ TO_VIDEO = (
 
 
 def camera_path(film):
-    """One camera pose per frame: smoothed, with soft footfalls and the slight unsteadiness of a hand, or as still as a tripod."""
+    """One camera pose per frame: smoothed, with soft footfalls and the slight unsteadiness of a hand, or none of it on a tripod."""
     from scipy.interpolate import PchipInterpolator as Curve
     from scipy.ndimage import gaussian_filter1d
 
-    fps, hand = film["fps"], 0.0 if film.get("tripod") else 1.0
+    fps, hand, ease = film["fps"], film.get("hand", 1.0), film.get("ease", 0.5)
     path, look = np.array(film["path"], float), np.array(film["look"], float)
     t = np.arange(int(path[-1, 0] * fps)) / fps
 
     def smooth(values, seconds):
         return gaussian_filter1d(values, seconds * fps, axis=0, mode="nearest")
 
-    place = smooth(Curve(path[:, 0], path[:, 1:])(t), 0.45)
+    place = smooth(Curve(path[:, 0], path[:, 1:])(t), 0.9 * ease)
     speed = np.hypot(*np.gradient(place, 1 / fps, axis=0).T)
     seen_from = np.c_[np.interp(look[:, 0], t, place[:, 0]), np.interp(look[:, 0], t, place[:, 1])]
     toward = look[:, 1:3] - seen_from
-    yaw = smooth(Curve(look[:, 0], np.degrees(np.unwrap(np.arctan2(toward[:, 1], toward[:, 0]))))(t), 0.5)
+    yaw = smooth(Curve(look[:, 0], np.degrees(np.unwrap(np.arctan2(toward[:, 1], toward[:, 0]))))(t), ease)
     steps = np.cumsum(speed) / fps / 0.68  # one step is about 0.68 m
     walking = hand * gaussian_filter1d(np.clip(speed / 1.2, 0, 1), 0.3 * fps)
     rng = np.random.default_rng(7)
@@ -73,8 +74,8 @@ def camera_path(film):
         y=place[:, 1] + side * np.cos(np.radians(yaw)),
         bob=-0.011 * walking * np.cos(2 * np.pi * steps),
         yaw=yaw + unsteady(0.5, 0.22) + 0.12 * sway,
-        target_z=smooth(Curve(look[:, 0], look[:, 3])(t), 0.5),
-        target_d=smooth(Curve(look[:, 0], np.hypot(*toward.T))(t), 0.5),
+        target_z=smooth(Curve(look[:, 0], look[:, 3])(t), ease),
+        target_d=smooth(Curve(look[:, 0], np.hypot(*toward.T))(t), ease),
         pitch_add=unsteady(0.45, 0.18) + 0.1 * walking * np.cos(2 * np.pi * steps + 0.6),
         roll=unsteady(0.7, 0.15) + 0.12 * sway,
     )
@@ -84,7 +85,13 @@ def camera_path(film):
         f"{len(t)} frames, {len(t) / fps:.1f} s, {speed.sum() / fps:.1f} m. Pace {pace} m/s, "
         f"at most {speed.max():.2f}. Fastest turn {turning.max():.0f} degrees a second, at {t[turning.argmax()]:.1f} s."
     )
-    return {**{k: v.tolist() for k, v in pose.items()}, "fps": fps, "eye": film["eye"], "fov": film["fov_deg"]}
+    return {
+        **{k: v.tolist() for k, v in pose.items()},
+        "fps": fps,
+        "eye": film["eye"],
+        "fov": film["fov_deg"],
+        "shutter": film.get("shutter", 0.5),
+    }
 
 
 def frames(project, name):

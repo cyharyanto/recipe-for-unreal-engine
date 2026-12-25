@@ -32,7 +32,7 @@ class Tripod(unittest.TestCase):
     PLAN = {"fps": 30, "eye": 1.5, "fov_deg": 70, "path": [[0, 4, 2], [5, 2, 2]], "look": [[0, 0, 2, 1.5], [5, 0, 2, 1.5]]}
 
     def test_on_a_tripod_the_camera_stays_square_to_what_it_faces(self):
-        p = film.camera_path({**self.PLAN, "tripod": True})
+        p = film.camera_path({**self.PLAN, "hand": 0})
         for still in ("bob", "roll", "pitch_add"):
             self.assertEqual(np.ptp(p[still]), 0, still)
         self.assertLess(np.ptp(p["yaw"]), 1e-9)

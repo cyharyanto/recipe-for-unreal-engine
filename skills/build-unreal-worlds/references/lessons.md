@@ -17,6 +17,8 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Colour can be measured. Photographs of grass had a saturation of 0.25 to 0.39; the first generated grass had 0.57. | Live |
 | A viewer's first words name what matters. A post behind somebody's head and a mood that had turned sad were named at once, after the builder had passed both. | Eye |
 | People cut out of a photograph look pasted in when the light differs. Moving them from hard sun into open shade did more than any correction of colour. | Live |
+| Two lights in one walk read as two places. A film that went from noon to evening was taken for a mix of two scenes. | Eye |
+| A camera that rests on each main thing, turns slowly and keeps its shutter open longer was asked for as soon as somebody watched the film as a film. | Eye |
 | Things that contradict each other are found by asking about sense, apart from realism: candles lit at noon, a print on the wall before it could be made. | Live, one review |
 
 ## Checks

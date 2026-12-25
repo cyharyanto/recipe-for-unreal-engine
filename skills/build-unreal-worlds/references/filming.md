@@ -19,6 +19,20 @@ uv run scripts/film.py check
 - **The film looks better than the live scene,** because every frame gets twelve samples. Say so when you show it.
 - The sound is the world's own. Add footsteps only when they are good.
 
+## Moving like a film
+
+A plan can say how the camera moves. Without these it walks like a person with a camera in the hand.
+
+| In the plan | Meaning | A calm film |
+|---|---|---|
+| `hand` | how much it moves by itself: 1 in the hand, 0 on a tripod | 0.2 |
+| `ease` | seconds over which a start, a stop or a turn is softened | 0.6 |
+| `shutter` | the part of each frame that the shutter is open; more is softer | 0.75 |
+
+- **Stop where there is something to see.** Give each main thing two to four seconds in which the place and the look both rest. The eye needs them more than it needs another view.
+- **Turn slowly.** Below about 50 degrees a second a turn reads as looking; at 97 it was only a blur. `path` prints the fastest one.
+- **Turn on the way.** A turn hides well in a walk, and a stop is for looking.
+
 ## A film of several shots
 
 Write one plan for each shot, beside `film.json`, and render each under its own name. A plus sign joins them with cuts.
@@ -30,8 +44,9 @@ uv run scripts/film.py encode a+b WORLD
 ```
 
 - **Set the scene for each shot.** What stands there, the light and the exposure may differ, so a small script in the world sets them before the path is made.
-- **Keep the story whole between shots.** What was there before the cut is still there after it, unless the story moved it. When something must have changed, let time pass: a later sun and a slow fade explain it.
-- **Put a formal picture on a tripod.** `"tripod": true` in the plan takes away the steps and the unsteadiness of the hand. A walk keeps them.
+- **Keep the story whole between shots.** What was there before the cut is still there after it, unless the story moved it. When something must have changed, let time pass: a slow fade can say so.
+- **Put a formal picture on a tripod.** `"hand": 0` in the plan takes away the steps and the unsteadiness of the hand.
+- **Keep one light for one walk.** Midday outside and evening at home felt like two different places, although only the sun had moved. When time has to pass, show that it does; otherwise light every shot alike.
 - **Choose the mood with care, and ask somebody how it feels.** Sepia, scratches and a slow tune were meant as old and tender; to a viewer they felt sad. Warm colour and a lively tune told the same story happily.
 
 ## People from a photograph

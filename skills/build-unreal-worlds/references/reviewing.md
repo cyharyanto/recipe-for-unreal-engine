@@ -29,7 +29,7 @@ A picture can look real and still be wrong. Tell the reviewer the place, the yea
 - What changed between two pictures, and who changed it?
 - What does it feel like? Ask somebody who does not know what was intended.
 
-A reason can be a better answer than a repair. Candles and a finished photograph on the wall made no sense at noon. Moving the last shot to the evening explained both.
+A reason can be a better answer than a repair. Candles and a finished photograph on the wall made no sense at noon. Moving the whole film to the evening explained both. Moving only the last shot had made it look like another place.
 
 ## Closing the findings
 
