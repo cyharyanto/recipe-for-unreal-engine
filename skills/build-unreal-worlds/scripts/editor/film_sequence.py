@@ -78,7 +78,9 @@ c.set_field_of_view(q["fov"])
 c.set_editor_property("aspect_ratio", 1.0)
 c.set_editor_property("constrain_aspect_ratio", False)
 S = c.get_editor_property("post_process_settings")
-for k, v in dict(vignette_intensity=0.0, scene_fringe_intensity=0.0, motion_blur_amount=0.5, film_grain_intensity=0.0).items():
+for k, v in dict(
+    vignette_intensity=0.0, scene_fringe_intensity=0.0, motion_blur_amount=q["shutter"], motion_blur_max=12.0, film_grain_intensity=0.0
+).items():
     S.set_editor_property("override_" + k, True)
     S.set_editor_property(k, v)  # lens effects are added after the crop, so each format gets its own
 c.set_editor_property("post_process_settings", S)

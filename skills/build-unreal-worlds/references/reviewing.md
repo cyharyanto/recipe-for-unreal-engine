@@ -19,6 +19,18 @@ Take each close view and each frame of the preview walk, and go from part to par
 - Is it repeated, evenly spaced, perfectly straight or perfectly clean?
 - Does it meet the ground?
 
+## Does it make sense?
+
+A picture can look real and still be wrong. Tell the reviewer the place, the year, the season and the hour, and nothing about how it was made. Then ask of every thing, and from one picture to the next:
+
+- Would people there and then have built it, owned it, put it here and hung it so?
+- Does it suit the hour and the weather? Candles that burn at noon and lush grass in a dry summer do not.
+- Is the sun where it stands at that hour, on that side of the world?
+- What changed between two pictures, and who changed it?
+- What does it feel like? Ask somebody who does not know what was intended.
+
+A reason can be a better answer than a repair. Candles and a finished photograph on the wall made no sense at noon. Moving the whole film to the evening explained both. Moving only the last shot had made it look like another place.
+
 ## Closing the findings
 
 Write each finding down with who saw it, and close it in one of three ways:

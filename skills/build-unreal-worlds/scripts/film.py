@@ -7,10 +7,12 @@
   uv run film.py path WORLD [PLAN]   turn film.json, or another plan, into a camera path, check its pace, and put it in the level
   uv run film.py render NAME [preview]   render every frame; a preview takes about a minute, the film about two frames a second
   uv run film.py sheet NAME          a contact sheet with both formats side by side
-  uv run film.py encode NAME WORLD   both films, copies under 30 MB for sending, and the credits
+  uv run film.py encode NAME WORLD   both films, copies under 30 MB for sending, and the credits; NAME+NAME joins shots with cuts
   uv run film.py check               size, length, sound, black or frozen frames, and things that pop in or out
 
 Add --project FOLDER. In film.json, "path" holds [seconds, x, y] and "look" holds [seconds, x, y, z], in metres.
+"hand" says how much the camera moves by itself: 1 in the hand, 0.2 steadied, 0 on a tripod. "ease" is how many seconds a start,
+a stop or a turn is softened over. "shutter" is the part of each frame that the shutter is open: 0.5 as in films, more is softer.
 """
 
 import json
@@ -41,29 +43,29 @@ TO_VIDEO = (
 
 
 def camera_path(film):
-    """One camera pose per frame: smoothed, with soft footfalls and the slight unsteadiness of a hand."""
+    """One camera pose per frame: smoothed, with soft footfalls and the slight unsteadiness of a hand, or none of it on a tripod."""
     from scipy.interpolate import PchipInterpolator as Curve
     from scipy.ndimage import gaussian_filter1d
 
-    fps = film["fps"]
+    fps, hand, ease = film["fps"], film.get("hand", 1.0), film.get("ease", 0.5)
     path, look = np.array(film["path"], float), np.array(film["look"], float)
     t = np.arange(int(path[-1, 0] * fps)) / fps
 
     def smooth(values, seconds):
         return gaussian_filter1d(values, seconds * fps, axis=0, mode="nearest")
 
-    place = smooth(Curve(path[:, 0], path[:, 1:])(t), 0.45)
+    place = smooth(Curve(path[:, 0], path[:, 1:])(t), 0.9 * ease)
     speed = np.hypot(*np.gradient(place, 1 / fps, axis=0).T)
     seen_from = np.c_[np.interp(look[:, 0], t, place[:, 0]), np.interp(look[:, 0], t, place[:, 1])]
     toward = look[:, 1:3] - seen_from
-    yaw = smooth(Curve(look[:, 0], np.degrees(np.unwrap(np.arctan2(toward[:, 1], toward[:, 0]))))(t), 0.5)
+    yaw = smooth(Curve(look[:, 0], np.degrees(np.unwrap(np.arctan2(toward[:, 1], toward[:, 0]))))(t), ease)
     steps = np.cumsum(speed) / fps / 0.68  # one step is about 0.68 m
-    walking = gaussian_filter1d(np.clip(speed / 1.2, 0, 1), 0.3 * fps)
+    walking = hand * gaussian_filter1d(np.clip(speed / 1.2, 0, 1), 0.3 * fps)
     rng = np.random.default_rng(7)
 
     def unsteady(seconds, degrees):
         n = gaussian_filter1d(rng.normal(size=len(t) + 400), seconds * fps)[200:-200]
-        return n / n.std() * degrees
+        return hand * n / n.std() * degrees
 
     sway = np.sin(np.pi * steps) * walking
     side = 0.009 * sway
@@ -72,17 +74,24 @@ def camera_path(film):
         y=place[:, 1] + side * np.cos(np.radians(yaw)),
         bob=-0.011 * walking * np.cos(2 * np.pi * steps),
         yaw=yaw + unsteady(0.5, 0.22) + 0.12 * sway,
-        target_z=smooth(Curve(look[:, 0], look[:, 3])(t), 0.5),
-        target_d=smooth(Curve(look[:, 0], np.hypot(*toward.T))(t), 0.5),
+        target_z=smooth(Curve(look[:, 0], look[:, 3])(t), ease),
+        target_d=smooth(Curve(look[:, 0], np.hypot(*toward.T))(t), ease),
         pitch_add=unsteady(0.45, 0.18) + 0.1 * walking * np.cos(2 * np.pi * steps + 0.6),
         roll=unsteady(0.7, 0.15) + 0.12 * sway,
     )
     turning = np.abs(np.gradient(yaw, 1 / fps))
+    pace = f"{np.median(speed[speed > 0.4]):.2f}" if (speed > 0.4).any() else "under 0.4"
     print(
-        f"{len(t)} frames, {len(t) / fps:.1f} s, {speed.sum() / fps:.1f} m. Pace {np.median(speed[speed > 0.4]):.2f} m/s, "
+        f"{len(t)} frames, {len(t) / fps:.1f} s, {speed.sum() / fps:.1f} m. Pace {pace} m/s, "
         f"at most {speed.max():.2f}. Fastest turn {turning.max():.0f} degrees a second, at {t[turning.argmax()]:.1f} s."
     )
-    return {**{k: v.tolist() for k, v in pose.items()}, "fps": fps, "eye": film["eye"], "fov": film["fov_deg"]}
+    return {
+        **{k: v.tolist() for k, v in pose.items()},
+        "fps": fps,
+        "eye": film["eye"],
+        "fov": film["fov_deg"],
+        "shutter": film.get("shutter", 0.5),
+    }
 
 
 def frames(project, name):
@@ -132,6 +141,22 @@ def sheet(project, name):
     print(target)
 
 
+def join(project, names):
+    """Several shots as one numbered row of frames. The files are hard links, so they take no extra space."""
+    shots = [frames(project, n) for n in names]
+    empty = [n for n, files in zip(names, shots) if not files]
+    if empty:
+        raise SystemExit(f"No frames for {', '.join(empty)}. Run: film.py render NAME")
+    name = "joined"
+    folder = project / "Intermediate/film" / name
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in frames(project, name):
+        old.unlink()
+    for i, file in enumerate(f for files in shots for f in files):
+        os.link(file, folder / f"{i:05d}.png")
+    return name
+
+
 def ffmpeg():
     import imageio_ffmpeg
 
@@ -144,6 +169,8 @@ def encode(project, name, world):
     if faults:
         raise SystemExit("\n".join(faults))
     label = asset_list.notice(rows)
+    if "+" in name:
+        name = join(project, name.split("+"))
     out, share = project / "Captures/film", project / "Captures/film/share"
     share.mkdir(parents=True, exist_ok=True)
     (out / "credits.txt").write_text(asset_list.credits(rows), encoding="utf-8")

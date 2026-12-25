@@ -71,7 +71,7 @@ As soon as the first detailed pieces stand, render a preview walk with `scripts/
 
 ### 6. Let fresh eyes judge
 
-Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list.
+Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then ask a second question: does it make sense for this place, this year and this hour, and how does it feel?
 
 ### 7. Show it honestly
 
@@ -89,7 +89,7 @@ Every tool explains itself with `--help`, or at the top of its file.
 | `scripts/asset_list.py` | checks origin, label and training consent of every asset |
 | `scripts/kit/` | meshes with named pieces, stones, timber, pipes, and the join check |
 | `scripts/look.py` | pictures of the views in `world.json`, side by side |
-| `scripts/film.py` | a walk filmed once and cut to 16:9 and 9:16 |
+| `scripts/film.py` | a walk or several shots, filmed once and cut to 16:9 and 9:16 |
 | `scripts/editor/light_check.py` | one view with global illumination on and off, to confirm that it works |
 | `scripts/editor/frame_rate.py` | frames per second at each eye-level view |
 
@@ -101,5 +101,5 @@ When you do a job by hand for the second time, make it a tool with a test.
 - `references/building.md`: before you generate geometry, plant or make materials.
 - `references/assets.md`: before you use anything you did not make, and before you make any media with AI.
 - `references/reviewing.md`: before you call a stage finished.
-- `references/filming.md`: before the first preview walk.
+- `references/filming.md`: before the first preview walk, and before you put people from a photograph into a scene.
 - `references/lessons.md`: at the start of a session. Add to it what surprises you.
