@@ -113,7 +113,7 @@ Every tool explains itself with `--help`, or at the top of its file.
 | `scripts/editor/light_check.py` | one view with global illumination on and off, to confirm that it works |
 | `scripts/editor/frame_rate.py` | frames per second at each eye-level view |
 
-When you do a job by hand for the second time, make it a tool with a test.
+When you do a job by hand for the second time, make it a tool with a test. **Before a long job starts,** know which question it answers, how long it takes, and that a cheaper look could not have answered it.
 
 ## What to read when
 
@@ -123,4 +123,5 @@ When you do a job by hand for the second time, make it a tool with a test.
 - `references/assets.md`: before you use anything you did not make, and before you make any media with AI.
 - `references/reviewing.md`: before you call a stage finished.
 - `references/filming.md`: before the first preview walk, and before you put people from a photograph into a scene.
+- `references/time-and-hardware.md`: before the first long render, and when something takes longer than it should.
 - `references/lessons.md`: at the start of a session. Add to it what surprises you.

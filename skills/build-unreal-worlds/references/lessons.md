@@ -46,6 +46,8 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Tilting a scanned plant can lift it off the ground, because the scan's origin may lie a metre or two from the plant. Measure where the foot ends up. | Live |
 | Leaves in a scan are often pictures on cards with empty corners. What is hung on such a corner floats. Hang things on the wood. | Live |
 | Close views at chosen moments leave the moments between them unseen. A cow lost pieces of her face for less than a second, at the end of a turn of her head. The close look had stopped one second earlier; the person saw it at first sight. | Eye |
+| Of about 62 minutes of rendering for one film, frames worth about 22 were still in it at the end. Some of the rest bought real improvements. The others were faults that a cheaper look would have shown. | Live, from the recordings |
+| The step after the render can be the slow one, and nobody looks at it. Finishing one 4K frame in two formats took 11 seconds on a busy computer, for 1,735 frames. One number of a larger kind had doubled the size of the whole picture, and masks that never change were made anew for each frame. A trial with one frame would have told. | Live |
 | Old frames that stay in a folder pass for new ones. Twice a finished take was judged by pictures of the one before. | Live |
 | Walk tests with real key presses find what traces miss, such as a walker who climbs loose stones. | Live |
 | A test must stop the job when it fails. A filtered log once hid a refused import, and the next test passed against the old wall. | Live |
