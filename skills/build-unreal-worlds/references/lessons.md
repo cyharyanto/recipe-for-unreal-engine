@@ -19,6 +19,9 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | A scene needs a far look and a near look. The far look found the wrong mood and the mixed light, the near look some hundred faults in a scene that had already passed. Neither found what the other did. | Eye, then live |
 | Stillness is a fault too. Flags that hung dead in a breeze and flames that stood like glass were named as soon as everything else was right. | Eye |
 | A real light in the scene convinces where a white fade does not: a flash threw shadows on the wall that nobody had planned. | Live |
+| A blue screen in a render left no reading of the card, so its cause stayed a guess. Renders now write a trace that outlives it. | Live |
+| A scanned animal may be a statue with its base. In deep grass nobody sees the plate, and on open ground it shows at once. Cut it off, and measure the hooves against the slope. | Live |
+| Somebody who stands and looks is never still. Without a shift of weight and a breath, every stop of the camera looked like a frozen picture. | Eye |
 | A viewer's first words name what matters. A post behind somebody's head and a mood that had turned sad were named at once, after the builder had passed both. | Eye |
 | People cut out of a photograph look pasted in when the light differs. Moving them from hard sun into open shade did more than any correction of colour. | Live |
 | Each format is a film of its own. A tree and a shelf of figures were made for the tall film, and the wide one cut both off. The square frames held them, so a crop that glides up and down between the rests was enough, and nothing was rendered again. | Eye |

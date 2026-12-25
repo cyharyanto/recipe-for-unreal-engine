@@ -31,6 +31,7 @@ import numpy as np
 
 import asset_list
 import project as projects
+from monitor import Watch
 from ue import Editor
 
 EDITOR = pathlib.Path(__file__).parent / "editor"
@@ -133,6 +134,11 @@ def frames(project, name):
 
 
 def spot(project, name, seconds, size=1920):
+    with Watch(project, f"close views of {name} at {size}"):
+        _spot(project, name, seconds, size)
+
+
+def _spot(project, name, seconds, size):
     """Single moments as the film will show them, cut into nine views each, so that small faults have nowhere to hide."""
     from PIL import Image
 
@@ -157,6 +163,11 @@ def spot(project, name, seconds, size=1920):
 
 
 def render(project, name, preview, large=1920):
+    with Watch(project, f"render {name} at {960 if preview else large}"):
+        _render(project, name, preview, large)
+
+
+def _render(project, name, preview, large):
     ready = project / "Intermediate/film/ready"
     if not ready.exists():
         raise SystemExit("The last camera path was refused or never made. Run: film.py path WORLD")

@@ -30,6 +30,23 @@ The first start compiles shaders and can take several minutes.
 
 To change the recipe itself, `doctor.py --contribute` also looks for git, gh, Node, ruff and the two format validators.
 
+## When something crashes
+
+A render can fill the graphics card, and a card that stops answering can take Windows with it. `film.py` therefore records every render and every close view: memory, load, temperature and power, about every second and a half, each on the disk before the next.
+
+```sh
+python3 $S/monitor.py report    # the peaks, how it ended, and the last seconds before a crash
+python3 $S/monitor.py           # record something else, until Ctrl+C
+```
+
+- **After a crash, read the report first.** A recording with no end shows the last readings. Compare its time with Windows' System log: the card's driver writes there (`nvlddmkm` is NVIDIA's, `amdkmdag` AMD's), and `BugCheck` or `WER-SystemErrorReporting` holds the stop code. Unreal's last words are in the project's `Saved/Logs`: after `GPU timeout` it lists the passes of the frame, and the first one that is `Active` and not `Finished` is where the card hung.
+- **Let the readings overrule the guess.** A stop code that said "insufficient resources" looked like a full card. The trace of the next crash showed half of the memory free.
+- **Leave room on the card.** Cards differ, so measure yours: make one still, and `monitor.py report` tells what it took. More pixels take more memory. The monitor warns at 92 per cent. Then close other editors, or render smaller.
+- **Go up in steps.** Finish the film at a size your card holds easily before you try a larger one, so that there is always a whole film.
+- **Keep work where it survives.** `/tmp` may live in memory and be empty after a restart. Scripts, notes and branches belong on the disk, and work on a branch belongs in a commit.
+- **A crash while the editor closes is another matter.** In 5.9 it twice stopped with `NumberOfLoadsInFlight` in `AudioStreamingCache.cpp`, right after a render had finished and everything was saved. Nothing was lost. Close the crash window without a restart: a restart opens the project a second time, and that second editor uses the card and the same files.
+- **An editor that starts after a crash may be silent for minutes.** One took three. Look at whether its log goes on before you stop it.
+
 ## What to know
 
 - **Two editors live side by side** when each has its own control port. 8000 is Unreal's default, so leave it to the person. `ue.py` asks the editor for its project name and runs nothing in another one.
