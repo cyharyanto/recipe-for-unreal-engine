@@ -36,7 +36,10 @@ A plan can say how the camera moves. Without these it walks like a person with a
 - **Turn slowly.** Below about 50 degrees a second a turn reads as looking; at 97 it was only a blur. `path` prints the fastest one.
 - **Turn on the way.** A turn hides well in a walk, and a stop is for looking.
 
-- **See that what can move does, and measure it.** A swing towards the camera hardly shows, so look for the change in the picture and not in the settings. Flags and leaves that hang dead still in a wind are noticed at once. Paint into the mesh how freely each point hangs, nothing where it is held and most at the tip, and let the wind of the plants move it. Scanned animals gain life from a slow breath in the flanks and a small nod, moved the same way. A candle flame leans, stretches and flickers, and so does the light it throws.
+- **What can move is seen to move.** Flags and leaves that hang dead still in a wind are noticed at once, and so are animals that only breathe. Judge it in the picture and not in the settings: take the camera's own movement out, and measure what is left. A nod of two centimetres was there in every frame, moved four pixels, and nobody saw it.
+- **It moves the way its body allows.** Something is held and something is free. *For example: paint into the mesh how freely each point hangs, nothing at the root and most at the tip, and let the wind move it. Give an animal a joint at the neck, so that it looks, holds, and looks elsewhere, each at its own pace. A flame leans and flickers, and so does its light.*
+- **It stays whole while it moves,** at the far end of the movement too. Unreal leaves out what it thinks is covered, and judges that by the place where a thing was before it moved. `film.py path` stops when a moving material does not say how far it goes.
+- **Look at the ends of every movement up close,** and not only at its middle. `film.py spot` takes the seconds at which things are turned or bent the most.
 - **Let a light in the picture be a light in the scene.** A camera flash made with a real point light threw the people's shadows on the wall behind them. A white fade over the picture had never convinced.
 
 ## Sound

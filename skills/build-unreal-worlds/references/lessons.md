@@ -26,6 +26,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | People cut out of a photograph look pasted in when the light differs. Moving them from hard sun into open shade did more than any correction of colour. | Live |
 | Each format is a film of its own. A tree and a shelf of figures were made for the tall film, and the wide one cut both off. The square frames held them, so a crop that glides up and down between the rests was enough, and nothing was rendered again. | Eye |
 | A transition holds when the eye keeps its place and the movement keeps its speed. A turn between two shots jerked while each half had a speed of its own, and gave itself away while its two middles differed. With both put right it carried the viewer across. | Eye, twice |
+| Movement that is switched on may still not be seen. Animals had breathed and nodded through three versions of a film; measured against the sway of the camera it was a few pixels, and a whole flock had no movement of the head at all. | Eye, then live |
 | Two lights in one walk read as two places. A film that went from noon to evening was taken for a mix of two scenes. | Eye |
 | A camera that rests on each main thing, turns slowly and keeps its shutter open longer was asked for as soon as somebody watched the film as a film. | Eye |
 | Things that contradict each other are found by asking about sense, apart from realism: candles lit at noon, a print on the wall before it could be made. | Live, one review |
@@ -44,6 +45,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | A new check has faults of its own. The microscope called a chimney and a whole eave loose, because it never looked where two large parts meet. Naming each loose part and measuring it told the tool's faults from the world's: of four, one was real, a scroll on a bracket that hung 13 mm free. | Live |
 | Tilting a scanned plant can lift it off the ground, because the scan's origin may lie a metre or two from the plant. Measure where the foot ends up. | Live |
 | Leaves in a scan are often pictures on cards with empty corners. What is hung on such a corner floats. Hang things on the wood. | Live |
+| Close views at chosen moments leave the moments between them unseen. A cow lost pieces of her face for less than a second, at the end of a turn of her head. The close look had stopped one second earlier; the person saw it at first sight. | Eye |
 | Old frames that stay in a folder pass for new ones. Twice a finished take was judged by pictures of the one before. | Live |
 | Walk tests with real key presses find what traces miss, such as a walker who climbs loose stones. | Live |
 | A test must stop the job when it fails. A filtered log once hid a refused import, and the next test passed against the old wall. | Live |
@@ -65,6 +67,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Global illumination deserves a measurement: the wall under a verandah read 0.069 with it and 0.040 without. | Live |
 | Template config files can hold generated security tokens. Write a small config of your own and leave the copied one in the project. | Live |
 | `git add -A` once took 1.9 GB of downloads into a commit. Ignore the heavy folders before the first commit. | Live |
+| Unreal hides pieces of a thing that its material has moved far, unless `max_world_position_offset_displacement` says how far that is. Its own source names this cure. With the limit set, 55 frames that had shown holes had none. | Read, then live |
 | The film renderer looks clearly better than the live view, at about two frames a second. | Live |
 
 ## Licences
