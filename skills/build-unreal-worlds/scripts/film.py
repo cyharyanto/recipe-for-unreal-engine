@@ -5,13 +5,17 @@
 """Films a walk through the world: one square camera, cut to 16:9 and 9:16 from the same frames.
 
   uv run film.py path WORLD [PLAN]   turn film.json, or another plan, into a camera path, check its pace, and put it in the level
-  uv run film.py render NAME [preview]   render every frame; a preview takes about a minute, the film about two frames a second
+  uv run film.py render NAME preview   a draft in game quality, nearly as fast as it plays: for movement, story and timing
+  uv run film.py spot NAME SECOND...   those moments in full quality and cut into close views: for every part
+  uv run film.py render NAME [SIZE]    the film itself, about two frames a second at 1920; 3840 gives 4K and takes some four times as long
   uv run film.py sheet NAME          a contact sheet with both formats side by side
   uv run film.py encode NAME WORLD   both films, copies under 30 MB for sending, and the credits; NAME+NAME joins shots with cuts
   uv run film.py check               size, length, sound, black or frozen frames, and things that pop in or out
 
 Add --project FOLDER. In film.json, "path" holds [seconds, x, y] and "look" holds [seconds, x, y, z], in metres.
-"hand" says how much the camera moves by itself: 1 in the hand, 0.2 steadied, 0 on a tripod. "ease" is how many seconds a start,
+In place of "look", "gaze" holds [from, until, x, y, z]: the eyes rest on that point while the feet walk, and turn to the next one in between.
+"hand" says how much the camera moves by itself: 1 in the hand, 0.2 steadied, 0 on a tripod. "rest" says how alive somebody is who
+stands and looks: 1 is a person, who shifts weight and breathes, and 0 is a post. It is 1 unless the camera is on a tripod. "ease" is how many seconds a start,
 a stop or a turn is softened over. "shutter" is the part of each frame that the shutter is open: 0.5 as in films, more is softer.
 """
 
@@ -48,7 +52,8 @@ def camera_path(film):
     from scipy.ndimage import gaussian_filter1d
 
     fps, hand, ease = film["fps"], film.get("hand", 1.0), film.get("ease", 0.5)
-    path, look = np.array(film["path"], float), np.array(film["look"], float)
+    rest = film.get("rest", 1.0 if hand else 0.0)
+    path = np.array(film["path"], float)
     t = np.arange(int(path[-1, 0] * fps)) / fps
 
     def smooth(values, seconds):
@@ -56,9 +61,15 @@ def camera_path(film):
 
     place = smooth(Curve(path[:, 0], path[:, 1:])(t), 0.9 * ease)
     speed = np.hypot(*np.gradient(place, 1 / fps, axis=0).T)
-    seen_from = np.c_[np.interp(look[:, 0], t, place[:, 0]), np.interp(look[:, 0], t, place[:, 1])]
-    toward = look[:, 1:3] - seen_from
-    yaw = smooth(Curve(look[:, 0], np.degrees(np.unwrap(np.arctan2(toward[:, 1], toward[:, 0]))))(t), ease)
+    if "gaze" in film:
+        yaw, target_z, target_d = gaze(np.array(film["gaze"], float), t, place)
+    else:
+        look = np.array(film["look"], float)
+        seen_from = np.c_[np.interp(look[:, 0], t, place[:, 0]), np.interp(look[:, 0], t, place[:, 1])]
+        toward = look[:, 1:3] - seen_from
+        yaw = smooth(Curve(look[:, 0], np.degrees(np.unwrap(np.arctan2(toward[:, 1], toward[:, 0]))))(t), ease)
+        target_z = smooth(Curve(look[:, 0], look[:, 3])(t), ease)
+        target_d = smooth(Curve(look[:, 0], np.hypot(*toward.T))(t), ease)
     steps = np.cumsum(speed) / fps / 0.68  # one step is about 0.68 m
     walking = hand * gaussian_filter1d(np.clip(speed / 1.2, 0, 1), 0.3 * fps)
     rng = np.random.default_rng(7)
@@ -67,17 +78,25 @@ def camera_path(film):
         n = gaussian_filter1d(rng.normal(size=len(t) + 400), seconds * fps)[200:-200]
         return hand * n / n.std() * degrees
 
+    def drift(seconds, size):
+        n = gaussian_filter1d(rng.normal(size=len(t) + 800), seconds * fps)[400:-400]
+        return standing * n / n.std() * size
+
     sway = np.sin(np.pi * steps) * walking
-    side = 0.009 * sway
+    standing = rest * gaussian_filter1d(1 - np.clip(speed / 0.8, 0, 1), 0.35 * fps)  # nobody stands like a post
+    weight, lean = drift(0.8, 0.010), drift(0.9, 0.006)  # metres: from one leg to the other, and to and fro
+    breath = 0.003 * standing * np.sin(2 * np.pi * t / 3.7)
+    side = 0.009 * sway + weight
+    ahead = np.radians(yaw)
     pose = dict(
-        x=place[:, 0] - side * np.sin(np.radians(yaw)),
-        y=place[:, 1] + side * np.cos(np.radians(yaw)),
-        bob=-0.011 * walking * np.cos(2 * np.pi * steps),
-        yaw=yaw + unsteady(0.5, 0.22) + 0.12 * sway,
-        target_z=smooth(Curve(look[:, 0], look[:, 3])(t), ease),
-        target_d=smooth(Curve(look[:, 0], np.hypot(*toward.T))(t), ease),
-        pitch_add=unsteady(0.45, 0.18) + 0.1 * walking * np.cos(2 * np.pi * steps + 0.6),
-        roll=unsteady(0.7, 0.15) + 0.12 * sway,
+        x=place[:, 0] - side * np.sin(ahead) + lean * np.cos(ahead),
+        y=place[:, 1] + side * np.cos(ahead) + lean * np.sin(ahead),
+        bob=-0.011 * walking * np.cos(2 * np.pi * steps) + breath,
+        yaw=yaw + unsteady(0.5, 0.22) + 0.12 * sway + drift(0.55, 0.32),
+        target_z=target_z,
+        target_d=target_d,
+        pitch_add=unsteady(0.45, 0.18) + 0.1 * walking * np.cos(2 * np.pi * steps + 0.6) + drift(0.6, 0.22),
+        roll=unsteady(0.7, 0.15) + 0.12 * sway + drift(0.9, 0.14),
     )
     turning = np.abs(np.gradient(yaw, 1 / fps))
     pace = f"{np.median(speed[speed > 0.4]):.2f}" if (speed > 0.4).any() else "under 0.4"
@@ -94,17 +113,56 @@ def camera_path(film):
     }
 
 
+def gaze(points, t, place):
+    """As people look about: the eyes hold one point while the body walks past it, then the head turns to the next."""
+    away = points[:, None, 2:4] - place[None]  # from every place on the way to every point
+    yaw, far, height = np.degrees(np.arctan2(away[..., 1], away[..., 0])), np.hypot(away[..., 0], away[..., 1]), points[:, 4]
+    out = [np.unwrap(np.radians(yaw[0])) * 180 / np.pi, far[0], np.full(len(t), height[0])]
+    for k in range(1, len(points)):
+        u = np.clip((t - points[k - 1, 1]) / max(points[k, 0] - points[k - 1, 1], 1e-6), 0, 1)
+        w = u**3 * (10 - 15 * u + 6 * u * u)  # a turn that starts and ends softly
+        start = np.searchsorted(t, points[k - 1, 1])
+        turn = np.unwrap(np.radians(yaw[k])) * 180 / np.pi
+        turn += 360 * np.round((out[0][min(start, len(t) - 1)] - turn[min(start, len(t) - 1)]) / 360)  # the short way round
+        out = [out[0] * (1 - w) + turn * w, out[1] * (1 - w) + far[k] * w, out[2] * (1 - w) + height[k] * w]
+    return out[0], out[2], out[1]
+
+
 def frames(project, name):
     return sorted((project / "Intermediate" / "film" / name).glob("[0-9]*.png"))
 
 
-def render(project, name, preview):
+def spot(project, name, seconds, size=1920):
+    """Single moments as the film will show them, cut into nine views each, so that small faults have nowhere to hide."""
+    from PIL import Image
+
+    fps = json.loads((project / "Intermediate/film/path.json").read_text())["fps"]
+    wanted = [round(float(s) * fps) for s in seconds]
+    folder = project / "Intermediate/film" / f"{name}_spot"
+    Editor(project).run(EDITOR / "film_render.py", folder.name, size, 8, 1, "tsr", "stills", *wanted)
+    until = time.time() + 120 + 40 * len(wanted)
+    while not (folder / "done.txt").exists():
+        if time.time() > until:
+            raise SystemExit("The close views did not arrive. Look at the editor.")
+        time.sleep(2)
+    out = project / "Captures/film" / folder.name
+    out.mkdir(parents=True, exist_ok=True)
+    for file in frames(project, folder.name):
+        m = Image.open(file).convert("RGB")
+        step = m.width // 3
+        for i in range(9):
+            x, y = i % 3 * step, i // 3 * step
+            m.crop((x, y, x + step, y + step)).save(out / f"{int(file.stem) / fps:05.1f}s_{i // 3 + 1}{'abc'[i % 3]}.jpg", quality=92)
+    print(f"{9 * len(wanted)} close views in {out}. Look at each one, and ask of every part what holds it and what it touches.")
+
+
+def render(project, name, preview, large=1920):
     ready = project / "Intermediate/film/ready"
     if not ready.exists():
         raise SystemExit("The last camera path was refused or never made. Run: film.py path WORLD")
     count = len(json.loads((project / "Intermediate/film/path.json").read_text())["x"])
     folder = project / "Intermediate" / "film" / name
-    size, samples = (960, 1) if preview else (1920, 12)
+    size, samples = (960, 1) if preview else (large, 12)
     Editor(project).run(EDITOR / "film_render.py", name, size, samples, 1, "tsr", 0, count)
     before, last, idle = time.time(), 0, 0
     while not (folder / "done.txt").exists():
@@ -225,6 +283,7 @@ def encode(project, name, world):
     jobs = []
     for shape in FORMATS:
         start = [ffmpeg(), "-v", "error", "-y", "-i", str(out / f"walk_{shape}.mp4"), "-c:v", "libx264", "-preset", "slow", "-b:v", rate]
+        start += ["-vf", f"scale='min(iw,{1920 if shape == '16x9' else 1080})':-2"]
         start += ["-pix_fmt", "yuv420p", "-threads", threads, "-passlogfile", str(project / "Intermediate/film" / f"pass_{shape}")]
         first = start + ["-pass", "1", "-an", "-f", "null", "/dev/null"]
         second = start + ["-pass", "2", "-c:a", "copy", "-movflags", "+faststart", str(share / f"walk_{shape}.mp4")]
@@ -245,8 +304,8 @@ def check(project):
         small = ["-vf", "scale=480:270:flags=area,format=gray", "-f", "rawvideo", "-"]
         raw = subprocess.run([ffmpeg(), "-v", "error", "-i", file, *small], capture_output=True).stdout
         a = np.frombuffer(raw, np.uint8).reshape(-1, 270, 480).astype(np.float32)
-        if f"{w}x{h}" not in report:
-            faults.append(f"{shape} is not {w} by {h}")
+        if not any(f"{w * k}x{h * k}" in report for k in (1, 2)):
+            faults.append(f"{shape} is not {w} by {h}, or twice that")
         faults += [f"{shape}: {line}" for line in re.findall(r"black_start.*|freeze_start.*", report)]
         if "mean_volume" not in report:
             faults.append(f"{shape} has no sound")
@@ -278,7 +337,16 @@ def main(argv):
         Editor(project).run(EDITOR / "film_sequence.py")
         ready.touch()  # only a path that passed its check may be rendered
     elif command == "render":
-        render(project, argv[1], "preview" in argv[2:])
+        size = next((int(a) for a in argv[2:] if a.isdigit()), 1920)
+        render(project, argv[1], "preview" in argv[2:], size)
+    elif command == "spot":
+        if len(argv) < 3:
+            raise SystemExit("Name the moments to look at, in seconds: film.py spot NAME 2 14.5 30")
+        size = 1920
+        if "--size" in argv:
+            i = argv.index("--size")
+            size, argv = int(argv[i + 1]), argv[:i] + argv[i + 2 :]
+        spot(project, argv[1], argv[2:], size)
     elif command == "sheet":
         sheet(project, argv[1])
     elif command == "encode":

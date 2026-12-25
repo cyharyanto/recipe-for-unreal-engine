@@ -775,7 +775,7 @@ def lamp(m, gl):
     tube(m, I, [o(0, 0.012 + (reach - 0.03) * t, -0.13 + 0.29 * t**2.2) for t in a], 0.0075, 12)
     v = np.linspace(0, 2.4 * math.pi, 34)
     r = 0.034 * (1 - v / v[-1] * 0.72)
-    tube(m, I, [o(0, 0.06 + rr * math.cos(p + 2.2), 0.115 + rr * math.sin(p + 2.2)) for p, rr in zip(v, r)], 0.0045, 9)
+    tube(m, I, [o(0, 0.047 + rr * math.cos(p + 2.2), 0.115 + rr * math.sin(p + 2.2)) for p, rr in zip(v, r)], 0.0045, 9)
     v = np.linspace(0, 2 * math.pi, 22)
     tube(m, I, [o(0.017 * math.cos(p), reach, 0.148 + 0.017 * math.sin(p)) for p in v], 0.0035, 8)
     c = o(0, reach, -0.045)

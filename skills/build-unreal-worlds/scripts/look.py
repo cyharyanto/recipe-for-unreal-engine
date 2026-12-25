@@ -29,6 +29,11 @@ def main(argv):
     step, views = argv[0], argv[1:]
     project = projects.find(folder)
     Editor(project).run(pathlib.Path(__file__).parent / "editor" / "capture.py", f"steps/{step}", *views)
+    absent = [v for v in views if not (project / "Captures" / "steps" / step / f"{v}.png").exists()]
+    if absent:
+        raise SystemExit(
+            f"No camera in the level is called {', '.join(absent)}. Add the view to world.json, and run the world's scene script again."
+        )
     shots = [Image.open(project / "Captures" / "steps" / step / f"{v}.png").convert("RGB") for v in views]
     w, h = 960, 540
     sheet = Image.new("RGB", (w * 2, h * -(-len(shots) // 2)))

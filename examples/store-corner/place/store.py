@@ -209,7 +209,7 @@ def store():
     tube(
         m,
         "Iron",
-        np.c_[np.full(20, q["xm"]), np.linspace(q["y0"] - 0.2, q["y1"] + 0.2, 20), np.full(20, q["ridge"] + 0.1)],
+        np.c_[np.full(20, q["xm"]), np.linspace(q["y0"] - 0.2, q["y1"] + 0.2, 20), np.full(20, q["ridge"] + 0.083)],
         0.03,
         10,
         g=0.4,

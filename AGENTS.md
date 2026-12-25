@@ -11,7 +11,7 @@ These rules apply to every agent that builds with this recipe or changes it, in 
 ### How we build
 
 1. **Every visible part meets what holds it, feeds it or borders it.** `joins.json` declares it, and the join check measures it.
-2. **Every build step is seen from above, at eye level and close up, and early on in motion.** Go through the picture part by part.
+2. **Every build step is seen far and near.** Far: from above, at eye level and early on in motion, for place, light, mood and sense. Near: part by part and up close, with the microscope check and the spot check, before any long render.
 3. **One agent changes the scene.** Others research and review.
 4. **Every finding ends** fixed, disproved or listed as open.
 5. **Someone with fresh eyes judges whether the result is believable.**

@@ -19,6 +19,20 @@ Take each close view and each frame of the preview walk, and go from part to par
 - Is it repeated, evenly spaced, perfectly straight or perfectly clean?
 - Does it meet the ground?
 
+## Under the microscope
+
+The look at the whole comes first: is it the right place, light and mood? Then every part is looked at up close, and that is where a scene is won. Two tools share the work.
+
+```sh
+uv run --with-requirements scripts/requirements.txt python scripts/kit/microscope.py PROJECT/Source_Assets/gen joins.json
+uv run scripts/film.py spot draft SECOND...
+```
+
+- **`microscope.py` measures.** It follows the contacts from part to part and reports whatever is held by nothing, and whatever passes through a solid and comes out behind it. Nobody has to list the parts first. A building takes about a minute; `--only CN_Shop,CN_Walk` looks at some meshes, which is quicker than a whole street with every cobble in it.
+- **`film.py spot` shows.** It renders the moments that you name in full quality and cuts each one into nine views. Open every view.
+- **Close every line of both.** Fix it, or write into `joins.json` under `intended` why it is right: a bolt goes through its board.
+- **What the microscope cannot see** is what is placed by other means: scanned plants, models and props. Give it a stand-in with `Mesh.stand_in()`, or check their feet against the ground.
+
 ## Does it make sense?
 
 A picture can look real and still be wrong. Tell the reviewer the place, the year, the season and the hour, and nothing about how it was made. Then ask of every thing, and from one picture to the next:

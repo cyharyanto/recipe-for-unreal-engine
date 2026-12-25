@@ -5,7 +5,7 @@ These hold on every request, whatever is asked. The full discipline is in `AGENT
 1. **The person decides what the world is.** Its look, mood and purpose are theirs. You carry the research, the measurements, the formats and the settings, and you turn a remark such as "the inn feels too tall" into numbers yourself.
 2. **One small finished place comes first.** Agree on it, show it as plain grey shapes, then finish it. It grows after the person has approved it.
 3. **Every visible part meets what holds it, feeds it or borders it.** That is where belief breaks first.
-4. **Look after every step:** from above, at eye level and close up, and early on in motion. Go through the picture part by part.
+4. **Look with two eyes after every step.** Far: from above, at eye level and in motion, for place, light, mood and sense. Near: every part up close, for what holds it, what it touches and what it goes through. Both have passed before a long render starts.
 5. **Every finding ends** fixed, disproved or listed as open. Nothing that somebody noticed is dropped.
 6. **Fresh eyes judge belief.** You built it, so your own eye is a first look and never the verdict.
 7. **Measure what can be measured,** such as light, pace, frame rate, sizes and gaps, and say how each thing is known: seen live, read or estimated.
