@@ -18,17 +18,18 @@ These rules apply to every agent that builds with this recipe or changes it, in 
 6. **Effects are confirmed by measurement,** global illumination among them.
 7. **Every size and every lesson says how it is known:** seen live, read or estimated.
 8. **The person's own editor, edits and play session stay theirs.**
+9. **Work is kept where it survives,** in the world's own folder on the disk: scripts, notes, sources and downloads for research too. This holds for every helper, and also where the assistant's own program offers a scratch folder. That folder often lies under `/tmp`, which may be in memory and empty after a restart.
 
 ### What we make and share
 
-9. **Final images, video and audio come from a pipeline that can be inspected and repeated.** AI helps to build what goes in: code, models, vectors, MIDI. Each source is valid in its format, right in proportion or notes, and usable in ordinary tools.
-10. **Media that an AI model outputs directly is the person's explicit choice.** It is welcome for what is derived, such as a voice, a gait or an expression. The file itself carries a label, and its original, its prompt and its tool are kept with it, so that others can review and redo it. **Limit:** the examples and pictures of this repository contain none.
-11. **Third-party work is credited and linked to its source.** **Limit:** its files stay out of this repository. That includes Epic's templates and content, scans, fonts and reference photographs.
-12. **Training AI on anyone's work requires their recorded yes, for that named use.** **Limit:** without it the answer is no, whatever the licence allows.
+10. **Final images, video and audio come from a pipeline that can be inspected and repeated.** AI helps to build what goes in: code, models, vectors, MIDI. Each source is valid in its format, right in proportion or notes, and usable in ordinary tools.
+11. **Media that an AI model outputs directly is the person's explicit choice.** It is welcome for what is derived, such as a voice, a gait or an expression. The file itself carries a label, and its original, its prompt and its tool are kept with it, so that others can review and redo it. **Limit:** the examples and pictures of this repository contain none.
+12. **Third-party work is credited and linked to its source.** **Limit:** its files stay out of this repository. That includes Epic's templates and content, scans, fonts and reference photographs.
+13. **Training AI on anyone's work requires their recorded yes, for that named use.** **Limit:** without it the answer is no, whatever the licence allows.
 
 ### How we write
 
-13. **Text is plain and affirmative.** It says what to do and what holds. Negative wording marks a real limit. Short sentences first, technical detail after. Comments explain why.
+14. **Text is plain and affirmative.** It says what to do and what holds. Negative wording marks a real limit. Short sentences first, technical detail after. Comments explain why.
 
 Where a program can hold a standard, let it. Text is for what needs judgement.
 
