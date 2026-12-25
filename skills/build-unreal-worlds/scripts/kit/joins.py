@@ -1,9 +1,15 @@
+#!/usr/bin/env python3
+# /// script
+# dependencies = ["numpy", "scipy"]
+# ///
 """Checks that visible parts really meet: a pipe its gutter, a rail its two posts, a lantern its wall.
 
 A generator names its parts with Mesh.piece(). A world lists what must meet what in joins.json:
 
   {"piece": "verandah downpipe", "meets": "verandah gutter"}
   {"piece": "* rail *", "meets": "* post *", "at_least": 2}
+
+  uv run joins.py PROJECT/Source_Assets/gen joins.json
 
 Names may hold * and ?. Every part that fits "piece" has to come within the tolerance of at least that many parts that
 fit "meets". The tolerance is 10 mm: wide enough for how the surfaces are sampled, and narrower than a gap anyone sees.
@@ -84,6 +90,8 @@ def check(pieces, joins, tolerance=TOLERANCE):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
     folder, rules = sys.argv[1:3]
     parts, joins = load(folder), json.load(open(rules, encoding="utf-8"))["joins"]
     faults = check(parts, joins)
