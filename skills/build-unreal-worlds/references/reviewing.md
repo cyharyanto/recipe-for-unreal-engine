@@ -33,6 +33,21 @@ uv run scripts/film.py spot draft SECOND...
 - **Close every line of both.** Fix it, or write into `joins.json` under `intended` why it is right: a bolt goes through its board.
 - **What the microscope cannot see** is what is placed by other means: scanned plants, models and props. Give it a stand-in with `Mesh.stand_in()`, or check their feet against the ground.
 
+## Along the way
+
+A thing that moves is in a different place at every moment, so a check of where it stands says little. What should hold: **whatever moves has a free way for its whole body, along its whole path, at every moment.**
+
+- **Past what stands still.** Planters, kerbs, posts, walls, branches overhead. The inside of a turn is the hard place, because the back of a long vehicle cuts the corner that its front went round.
+- **Past what else moves.** Two things that share a road, a crossing or a door are not in the same place at the same second.
+- **On the ground that belongs to it.** Wheels stay on the road and in their lane, feet on the pavement, and nothing hovers or sinks where the ground rises.
+- **Coming and going.** Nothing appears, vanishes or jumps back to its start where somebody can see it.
+
+How to tell: for every moving thing you can say how near it comes to anything else, when and where. A thing without such an answer has not been checked.
+
+*For example: take the outline of the vehicle, length and width included, and move it along its path in small steps, in the plan or with a sweep inside Unreal. Report the second, the place and the name of whatever it touches. `film_sequence.py` does this for the person who holds the camera. Then watch the busiest place for one whole round of the movement, from above and at eye level.*
+
+`microscope.py` sees things where they stand, so it cannot answer this.
+
 ## Does it make sense?
 
 A picture can look real and still be wrong. Tell the reviewer the place, the year, the season and the hour, and nothing about how it was made. Then ask of every thing, and from one picture to the next:

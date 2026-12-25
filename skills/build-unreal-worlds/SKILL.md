@@ -34,6 +34,8 @@ A scene needs both, in this order, at every stage and again before every long re
 | Tools | `film.py render ... preview`, `look.py`, fresh eyes | `microscope.py`, `film.py spot`, `joins.py` |
 | Has found | two lights that read as two places, a sad mood, a post behind a head | an arm through a board, a lantern held by nothing, candles beside their twigs |
 
+**What moves is looked at over time as well.** A car, a walker and an animal's head can be right in every picture that you took, and wrong between two of them. `references/reviewing.md` says what should hold, under "Along the way".
+
 **Far comes first,** because a new light or another path undoes work on details. **Near is not optional,** because a scene that passed from afar still had some hundred faults up close. Anyone can place models in an engine. The care for the last centimetre is what people see, often without knowing why.
 
 ## The way of working
