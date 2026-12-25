@@ -28,7 +28,8 @@ TOUCH = 0.006  # the size of a cell: parts closer than this touch, and from twic
 THIN = 0.004  # a solid thinner than this, such as a leaf or a sheet of paper, holds nothing inside
 CELL = 0.03  # metres: how near a small part has to be for a large one to be sampled there, and the largest distance that is measured
 BLOCK = 0.1  # metres: the blocks in which the points are kept, to find those near a solid quickly
-ALONE = 1.0  # square metres: a larger part is sampled only where a small one is near
+ALONE = 1.0  # square metres: a larger part is sampled only where a small one is near, or another large one
+MANY = 200_000  # cells
 
 
 def shells(tris):
@@ -127,9 +128,38 @@ def contacts(p, owner):
     return np.concatenate(links)
 
 
+def wide_contacts(parts, pair):
+    """Where two large parts meet far from any small one there are no points yet, so these pairs are looked at by themselves."""
+    boxes = np.array([(t.min((0, 1)), t.max((0, 1))) for _, t, _ in parts])
+    area = [np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1).sum() / 2 for _, t, _ in parts]
+    large = [i for i, a in enumerate(area) if a > ALONE]
+    links = coo_matrix((np.ones(len(pair), bool), (pair[:, 0], pair[:, 1])), (len(parts), len(parts)))
+    group = connected_components(links, directed=False)[1]
+    found = []
+    for k, i in enumerate(large):
+        for j in large[k + 1 :]:
+            lo, hi = np.maximum(boxes[i][0], boxes[j][0]) - TOUCH, np.minimum(boxes[i][1], boxes[j][1]) + TOUCH
+            if group[i] == group[j] or (lo > hi).any():
+                continue
+            cells = [np.arange(a, b + 1) for a, b in zip(np.floor(lo / CELL), np.floor(hi / CELL))]
+            if np.prod([float(len(c)) for c in cells]) > MANY:  # a room full of cells: only those that the thinner part passes
+                own = points(parts[i][1] if area[i] < area[j] else parts[j][1])[0]
+                near = np.unique(np.floor(own[((own >= lo) & (own <= hi)).all(1)] / CELL), axis=0)
+            else:
+                near = np.stack(np.meshgrid(*cells, indexing="ij"), -1).reshape(-1, 3)
+            if not len(near):
+                continue
+            one, other = points(parts[i][1], near)[0], points(parts[j][1], near)[0]
+            if len(one) and len(other) and np.isfinite(cKDTree(one).query(other, distance_upper_bound=TOUCH, workers=-1)[0]).any():
+                found.append((i, j))
+                group[group == group[j]] = group[i]
+    return np.array(found, int).reshape(-1, 2)
+
+
 def floating(parts, p, owner):
     """What no chain of contacts joins to the largest group: names, how many, the largest distance, and where that is."""
     pair = contacts(p, owner)
+    pair = np.r_[pair, wide_contacts(parts, pair)]
     group = connected_components(
         coo_matrix((np.ones(len(pair), bool), (pair[:, 0], pair[:, 1])), (len(parts), len(parts))), directed=False
     )[1]
@@ -240,7 +270,9 @@ def load(folder, only=()):
     wanted = only or [mesh for mesh in files if not mesh.startswith("GB_")]
     missing = [mesh for mesh in wanted if mesh not in files]
     if missing or not wanted:
-        raise SystemExit(f"No {', '.join(missing) or 'finished meshes'} in {folder}. It holds: {', '.join(files) or 'nothing; build the world first'}.")
+        raise SystemExit(
+            f"No {', '.join(missing) or 'finished meshes'} in {folder}. It holds: {', '.join(files) or 'nothing; build the world first'}."
+        )
     pieces = {}
     for mesh in wanted:
         for name, tris in joins.load(folder, files[mesh]).items():

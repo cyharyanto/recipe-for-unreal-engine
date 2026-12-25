@@ -1,5 +1,5 @@
 {
- "_about": "What must meet what. skills/build-unreal-worlds/scripts/kit/joins.py measures it after every build.",
+ "_about": "What must meet what: kit/joins.py measures it after every build. 'intended' names what kit/microscope.py finds and somebody has looked at and found right.",
  "joins": [
   {"piece": "verandah downpipe", "meets": "verandah gutter"},
   {"piece": "verandah downpipe straps", "meets": "verandah downpipe"},
@@ -22,5 +22,12 @@
   {"piece": "gate * pintle", "meets": "gate * post *"},
   {"piece": "gate * strap", "meets": "gate * pintle"},
   {"piece": "gate * strap", "meets": "gate * leaf"}
+ ],
+ "intended": [
+  {"piece": "verandah post *", "through": "rest of CN_Shop", "why": "a moulding runs round the top of each post"},
+  {"piece": "verandah downpipe", "through": "verandah downpipe straps", "why": "straps hold the pipe"},
+  {"piece": "shop walls", "through": "rest of CN_Shop", "why": "the ledger of the verandah roof is let in behind the corner stones"},
+  {"piece": "shop walls", "through": "window win_*", "why": "the sill is let into the wall"},
+  {"piece": "rest of CN_Walk", "through": "rest of CN_Shop", "why": "the walking surface is felt and never seen"}
  ]
 }

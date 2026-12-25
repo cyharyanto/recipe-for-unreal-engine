@@ -37,6 +37,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Rebuilding from nothing finds the steps that lived only in somebody's hands. The first rebuild brought back brown cards in the conifers, because removing them had been done by hand. | Live |
 | A second use of the tools finds what the first could not: a render that waited for ever when its path had been refused, and a template part that was only missed after the editor was started again. | Live |
 | A scene that looked right as a whole had an arm through a board, a lantern hung from nothing and a hundred leaves beside their cords. A person saw the arm. The check that follows contacts found all three by itself, in about 20 seconds. | Eye, then live |
+| A new check has faults of its own. The microscope called a chimney and a whole eave loose, because it never looked where two large parts meet. Naming each loose part and measuring it told the tool's faults from the world's: of four, one was real, a scroll on a bracket that hung 13 mm free. | Live |
 | Tilting a scanned plant can lift it off the ground, because the scan's origin may lie a metre or two from the plant. Measure where the foot ends up. | Live |
 | Leaves in a scan are often pictures on cards with empty corners. What is hung on such a corner floats. Hang things on the wood. | Live |
 | Old frames that stay in a folder pass for new ones. Twice a finished take was judged by pictures of the one before. | Live |

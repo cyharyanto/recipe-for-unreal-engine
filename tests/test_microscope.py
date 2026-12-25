@@ -52,6 +52,12 @@ class Microscope(unittest.TestCase):
         parts = {"floor": FLOOR, "board": BOARD, "bolt": arm}
         self.assertEqual(microscope.look(parts, [{"piece": "bolt", "through": "board"}]), [])
 
+    def test_two_large_parts_that_meet_hold_each_other(self):
+        ceiling, wall = box((-1, 1), (-1, 1), (2, 2.05)), box((-1, -0.9), (-1, 1), (0, 2))
+        self.assertEqual(microscope.look({"floor": FLOOR, "wall": wall, "ceiling": ceiling}), [])
+        found = microscope.look({"floor": FLOOR, "wall": wall, "ceiling": ceiling + np.float32([0, 0, 0.02])})
+        self.assertEqual(len(found), 1, found)
+
     def test_a_mesh_that_is_not_there_is_named(self):
         with tempfile.TemporaryDirectory() as folder:
             for only in (("CN_Shpo",), ()):
