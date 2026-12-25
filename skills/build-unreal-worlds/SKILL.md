@@ -23,6 +23,19 @@ Belief breaks where things join. Of the faults that people named in the first wo
 - **Give the landscape the care of the building.** Reviewers name a smooth hill with evenly spread plants before anything on the house.
 - **Prefer uneven, dirty and slightly wrong** over smooth, regular and clean.
 
+## Two eyes: far, then near
+
+A scene needs both, in this order, at every stage and again before every long render. Each one finds what the other cannot.
+
+| | Far: the whole | Near: every part |
+|---|---|---|
+| Asks | Is it the right place, hour and mood? Does it make sense, and does it feel as it was meant to? | What holds this? What does it touch? Does it go through something? Would it move? |
+| Looks at | the draft film, the overview, the eye-level views | each rest of the camera in full quality, cut into close views |
+| Tools | `film.py render ... preview`, `look.py`, fresh eyes | `kit/microscope.py`, `film.py spot`, `kit/joins.py` |
+| Has found | two lights that read as two places, a sad mood, a post behind a head | an arm through a board, a lantern held by nothing, candles beside their twigs |
+
+**Far comes first,** because a new light or another path undoes work on details. **Near is not optional,** because a scene that passed from afar still had some hundred faults up close. Anyone can place models in an engine. The care for the last centimetre is what people see, often without knowing why.
+
 ## The way of working
 
 ### 1. Agree on the place
@@ -34,7 +47,7 @@ Settle what "finished" means, because it decides what you check:
 | Purpose | Finished means | Known so far |
 |---|---|---|
 | Architecture | the space, its light and its materials read as real at walking pace | built once |
-| Film or stills | the frames that will be shown hold up, also in motion | filmed once |
+| Film or stills | the frames that will be shown hold up, far and near, also in motion | filmed twice |
 | Game | it plays well at its frame rate, with clear routes and solid ground | open: ask more, promise less |
 
 Reference pictures set the mood. Invent an original place, unless the person owns or asks for a real one.
@@ -64,8 +77,9 @@ Work through ground, buildings, boundaries, planting, props, light and sound. Af
 
 1. **Check** the geometry: the world's own checks, then `scripts/kit/joins.py`.
 2. **Import** it, and look with `scripts/look.py`: from above, at eye level and close up.
-3. **Go through the picture part by part.** For each visible thing: what holds it, what feeds it, does its material belong to it? Judging the picture as a whole hides faults that are in plain sight.
-4. **Write down** each finding, and close it: fixed, disproved or open.
+3. **Put it under the microscope.** `scripts/kit/microscope.py` finds what floats and what pokes through, without being told where to look.
+4. **Go through the picture part by part.** For each visible thing: what holds it, what feeds it, does its material belong to it? Judging the picture as a whole hides faults that are in plain sight.
+5. **Write down** each finding, and close it: fixed, disproved or open.
 
 As soon as the first detailed pieces stand, render a preview walk with `scripts/film.py`. It takes about a minute and passes close to nearly everything.
 
@@ -91,6 +105,7 @@ Every tool explains itself with `--help`, or at the top of its file.
 | `scripts/fetch_assets.py` | downloads the Poly Haven assets in `assets.csv` and checks them |
 | `scripts/asset_list.py` | checks origin, label, training consent, and the original and prompt behind AI media |
 | `scripts/kit/` | meshes with named pieces, stones, timber, pipes, and the join check |
+| `scripts/kit/microscope.py` | finds parts that nothing holds and parts that go through others |
 | `scripts/look.py` | pictures of the views in `world.json`, side by side |
 | `scripts/film.py` | a walk or several shots, filmed once and cut to 16:9 and 9:16 |
 | `scripts/editor/light_check.py` | one view with global illumination on and off, to confirm that it works |

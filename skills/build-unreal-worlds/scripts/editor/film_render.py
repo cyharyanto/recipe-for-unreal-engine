@@ -1,5 +1,5 @@
 """Runs in the editor and returns at once. ARGS: folder, size, temporal samples, spatial samples, aa (tsr|none), then START END, or 'stills' and a list of frames.
-Frames land in Intermediate/film/FOLDER; done.txt appears there at the end."""
+Frames land in Intermediate/film/FOLDER, in place of older ones; done.txt appears there at the end."""
 
 import builtins
 import os
@@ -8,8 +8,9 @@ import unreal
 out, size, ts, ss, aa = ARGS[0], int(ARGS[1]), int(ARGS[2]), int(ARGS[3]), ARGS[4]
 d = PROJECT + f"Intermediate/film/{out}"
 os.makedirs(d, exist_ok=True)
-if os.path.exists(d + "/done.txt"):
-    os.remove(d + "/done.txt")
+for old in os.listdir(d):  # a shorter take must not keep the end of a longer one
+    if old == "done.txt" or old.endswith(".png"):
+        os.remove(d + "/" + old)
 rng = [(int(f), int(f) + 1) for f in ARGS[6:]] if ARGS[5] == "stills" else [(int(ARGS[5]), int(ARGS[6]))]
 sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
 Q = sub.get_queue()

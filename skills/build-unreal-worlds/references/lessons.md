@@ -15,6 +15,10 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Motion shows what stills hide. The first preview walk brought two faults to light within minutes. | Eye |
 | A 4.2 m street felt like a plaza at eye level, and 3.5 m like a street. | Live |
 | Colour can be measured. Photographs of grass had a saturation of 0.25 to 0.39; the first generated grass had 0.57. | Live |
+| A flat picture of people holds while the camera rests. Even a push straight in shifts what stands before them, and it shows. | Eye |
+| A scene needs a far look and a near look. The far look found the wrong mood and the mixed light, the near look some hundred faults in a scene that had already passed. Neither found what the other did. | Eye, then live |
+| Stillness is a fault too. Flags that hung dead in a breeze and flames that stood like glass were named as soon as everything else was right. | Eye |
+| A real light in the scene convinces where a white fade does not: a flash threw shadows on the wall that nobody had planned. | Live |
 | A viewer's first words name what matters. A post behind somebody's head and a mood that had turned sad were named at once, after the builder had passed both. | Eye |
 | People cut out of a photograph look pasted in when the light differs. Moving them from hard sun into open shade did more than any correction of colour. | Live |
 | Two lights in one walk read as two places. A film that went from noon to evening was taken for a mix of two scenes. | Eye |
@@ -31,6 +35,10 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | The same facts give the same bytes, so a rewrite can be proven to change nothing. | Live, 18 files compared |
 | Rebuilding from nothing finds the steps that lived only in somebody's hands. The first rebuild brought back brown cards in the conifers, because removing them had been done by hand. | Live |
 | A second use of the tools finds what the first could not: a render that waited for ever when its path had been refused, and a template part that was only missed after the editor was started again. | Live |
+| A scene that looked right as a whole had an arm through a board, a lantern hung from nothing and a hundred leaves beside their cords. A person saw the arm. The check that follows contacts found all three by itself, in about 20 seconds. | Eye, then live |
+| Tilting a scanned plant can lift it off the ground, because the scan's origin may lie a metre or two from the plant. Measure where the foot ends up. | Live |
+| Leaves in a scan are often pictures on cards with empty corners. What is hung on such a corner floats. Hang things on the wood. | Live |
+| Old frames that stay in a folder pass for new ones. Twice a finished take was judged by pictures of the one before. | Live |
 | Walk tests with real key presses find what traces miss, such as a walker who climbs loose stones. | Live |
 | A test must stop the job when it fails. A filtered log once hid a refused import, and the next test passed against the old wall. | Live |
 | One walk test read an eye height of 1.36 m. It has not come back, and the cause is unknown. | Live, open |

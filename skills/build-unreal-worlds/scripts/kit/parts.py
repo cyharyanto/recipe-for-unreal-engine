@@ -232,6 +232,7 @@ def beam(
             f,
             uv=np.c_[R[e][:, 1].tolist() + [0], R[e][:, 0].tolist() + [0]] * 0.5 + sh[:2],
             col=col(k + 1, tn, min(dirt + 0.25, 1), moss),
+            nrm=np.tile(d * sg_, (k + 1, 1)),  # a sawn end is one face; shaded flat, its triangles showed as a star
         )
 
 

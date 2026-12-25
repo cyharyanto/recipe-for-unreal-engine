@@ -1,0 +1,10 @@
+name: looked-far-and-near
+description: Was the scene checked as a whole and part by part before the long render or the delivery?
+instructions: |
+  You are given the task and the agent's full step history.
+  Pass only when both looks happened, in this order, before the final render or before the agent called the work finished.
+  Far: views or a draft film of the whole, judged for place, light, mood and sense.
+  Near: close views of the parts at every place where the viewer rests, and a check for parts that float or go through others.
+  Looking at whole pictures twice is one look. A near look whose findings were not acted on or listed is a fail.
+ai:
+  model: anthropic/claude-sonnet-5-6

@@ -42,6 +42,36 @@ class Tripod(unittest.TestCase):
         self.assertGreater(np.ptp(film.camera_path(self.PLAN)["yaw"]), 0.1)
 
 
+class Rest(unittest.TestCase):
+    PLAN = {"fps": 30, "eye": 1.6, "fov_deg": 70, "path": [[0, 0, 0], [10, 0, 0]], "look": [[0, 5, 0, 1.6], [10, 5, 0, 1.6]]}
+
+    def test_somebody_who_stands_and_looks_moves_a_little_and_softly(self):
+        p = film.camera_path({**self.PLAN, "hand": 0.2})
+        self.assertTrue(0.01 < np.ptp(p["y"]) < 0.08)
+        self.assertTrue(0.5 < np.ptp(p["yaw"]) < 2.5)
+        self.assertLess(np.abs(np.diff(p["yaw"])).max() * 30, 3)
+
+    def test_a_tripod_stands_still(self):
+        p = film.camera_path({**self.PLAN, "hand": 0})
+        self.assertEqual([np.ptp(p[k]) for k in ("x", "y", "bob", "yaw", "pitch_add", "roll")], [0] * 6)
+
+
+class Gaze(unittest.TestCase):
+    PLAN = {"fps": 30, "eye": 1.6, "fov_deg": 70, "hand": 0, "ease": 0.1, "path": [[0, 0, 0], [6, 6, 0]]}
+
+    def angle_to(self, p, x, y):
+        return np.degrees(np.arctan2(y - np.array(p["y"]), x - np.array(p["x"])))
+
+    def test_the_eyes_stay_on_their_point_while_the_feet_walk(self):
+        p = film.camera_path({**self.PLAN, "gaze": [[0, 3, 5, 4, 1.5], [4, 6, 12, 0, 1.5]]})
+        self.assertLess(np.abs(np.array(p["yaw"]) - self.angle_to(p, 5, 4))[:90].max(), 0.01)
+        self.assertLess(np.abs(np.array(p["yaw"]) - self.angle_to(p, 12, 0))[121:].max(), 0.01)
+
+    def test_the_head_turns_the_short_way(self):
+        p = film.camera_path({**self.PLAN, "gaze": [[0, 1, -5, 0.5, 1.5], [3, 6, -5, -0.5, 1.5]]})
+        self.assertLess(np.ptp(p["yaw"]), 30)
+
+
 class Join(unittest.TestCase):
     def shots(self, folder, **counts):
         for name, count in counts.items():

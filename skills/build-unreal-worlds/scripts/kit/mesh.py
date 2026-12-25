@@ -55,8 +55,11 @@ class Mesh:
         if c is None:
             c = np.ones((len(p), 4))
         s.parts.setdefault(mat, []).append((p, n, u, np.asarray(c, float), f))
-        if s._piece:
-            s.pieces.setdefault(s._piece, []).append((p, f))
+        s.pieces.setdefault(s._piece or f"rest of {s.name}", []).append((p, f))
+
+    def stand_in(s, name, v, f):
+        """A thing that is placed by other means, such as a scanned bush. The checks see it, and it is not drawn."""
+        s.pieces.setdefault(name, []).append((np.asarray(v, float), np.asarray(f, int)))
 
     def tm(s, mat, t, **k):
         s.tris(mat, t.vertices, t.faces, **k)

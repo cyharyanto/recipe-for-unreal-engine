@@ -23,10 +23,10 @@ SPACING = 0.003
 MOST_POINTS = 400_000
 
 
-def load(folder):
-    """{piece name: triangles [n, 3, 3]} from everything the generators wrote."""
+def load(folder, files="*.pieces.npz"):
+    """{piece name: triangles [n, 3, 3]} from everything the generators wrote, or from some of the files."""
     pieces = {}
-    for file in sorted(glob.glob(os.path.join(folder, "*.pieces.npz"))):
+    for file in sorted(glob.glob(os.path.join(folder, files))):
         with np.load(file) as z:
             for key in z.files:
                 pieces.setdefault(key.split("|", 1)[1], []).append(z[key])
