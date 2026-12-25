@@ -44,7 +44,7 @@ A thing that moves is in a different place at every moment, so a check of where 
 
 How to tell: for every moving thing you can say how near it comes to anything else, when and where. A thing without such an answer has not been checked.
 
-*For example: take the outline of the vehicle, length and width included, and move it along its path in small steps, in the plan or with a sweep inside Unreal. Report the second, the place and the name of whatever it touches. `film_sequence.py` does this for the person who holds the camera. Then watch the busiest place for one whole round of the movement, from above and at eye level.*
+*For example: take the outline of the vehicle, length and width included, and move it along its path, in the plan or with a sweep inside Unreal. A sweep leaves nothing out. Steps have to be shorter than the thinnest thing in the way, because in half a second a car is past a post. Report the second, the place and the name of whatever it touches. `film_sequence.py` sweeps the way of the person who holds the camera, and tells what they would touch and when. Then watch the busiest place for one whole round of the movement, from above and at eye level.*
 
 `microscope.py` sees things where they stand, so it cannot answer this.
 
