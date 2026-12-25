@@ -24,7 +24,7 @@ Take each close view and each frame of the preview walk, and go from part to par
 The look at the whole comes first: is it the right place, light and mood? Then every part is looked at up close, and that is where a scene is won. Two tools share the work.
 
 ```sh
-uv run --with-requirements scripts/requirements.txt python scripts/kit/microscope.py PROJECT/Source_Assets/gen joins.json
+uv run --with-requirements scripts/requirements.txt python scripts/microscope.py PROJECT/Source_Assets/gen joins.json
 uv run scripts/film.py spot draft SECOND...
 ```
 

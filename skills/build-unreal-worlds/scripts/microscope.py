@@ -17,11 +17,14 @@ import json
 import pathlib
 import sys
 
-import joins
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
+
+from command_line import take_option
+from joins import load_pieces
+from kit.surfaces import bounds, scatter_points, triangle_areas
 
 STEP = 0.005  # metres between sampled points
 TOUCH = 0.006  # the size of a cell: parts closer than this touch, and from twice this on they do not
@@ -32,7 +35,7 @@ ALONE = 1.0  # square metres: a larger part is sampled only where a small one is
 MANY = 200_000  # cells
 
 
-def shells(tris):
+def split_into_shells(tris):
     """Splits a piece into the shells that hang together: a candle, its dish and its flame are three."""
     corners = np.unique(np.round(tris.reshape(-1, 3) * 1e5).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1, 3)
     n = corners.max() + 1
@@ -42,34 +45,26 @@ def shells(tris):
     return [(tris[part], corners[part]) for part in np.split(order, np.flatnonzero(np.diff(label[order])) + 1)]
 
 
-def solid(tris, corners):
+def is_solid(tris, corners):
     """Is this shell closed, and thick enough for something to be inside it?"""
     edges = np.sort(np.r_[corners[:, :2], corners[:, 1:], corners[:, [2, 0]]], axis=1)
     if (np.unique(edges, axis=0, return_counts=True)[1] % 2).any():
         return False
-    a, b, c = (tris[:, i].astype(float) - tris[0, 0] for i in range(3))
-    cross = np.cross(b - a, c - a)
-    return 2 * abs((a * np.cross(b, c)).sum() / 6) / max(np.linalg.norm(cross, axis=1).sum() / 2, 1e-12) > THIN
+    thickness = 2 * abs(signed_volume(tris)) / max(triangle_areas(tris.astype(float)).sum(), 1e-12)
+    return thickness > THIN
 
 
-def points(tris, near=None):
+def sample_points(tris, near=None):
     """Points on a surface with the direction that it faces, and only within the cells of `near` when that is given."""
     if near is not None:
         lo, hi = np.floor(tris.min(1) / CELL), np.floor(tris.max(1) / CELL)
         tris = tris[((hi >= near.min(0)) & (lo <= near.max(0))).all(1)]
-    a, b, c = (tris[:, i].astype(float) for i in range(3))
-    cross = np.cross(b - a, c - a)
-    area = np.linalg.norm(cross, axis=1) / 2
-    count = np.ceil(area / STEP**2).astype(int)
-    i = np.repeat(np.arange(len(tris)), count)
-    u, v = np.random.default_rng(1).random((2, len(i)))
-    flip = u + v > 1
-    u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
-    unit = cross / np.maximum(2 * area, 1e-12)[:, None]
-    p = np.r_[a[i] + u[:, None] * (b - a)[i] + v[:, None] * (c - a)[i], a, b, c]
-    n = np.r_[unit[i], unit, unit, unit]
+    tris = tris.astype(float)
+    area = triangle_areas(tris)
+    p, on = scatter_points(tris, np.ceil(area / STEP**2).astype(int))
+    n = (np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]) / np.maximum(2 * area, 1e-12)[:, None])[on]
     if near is not None:
-        keep = np.isin(cell(p, CELL), cell((near + 0.5) * CELL, CELL))
+        keep = np.isin(cell_number(p, CELL), cell_number((near + 0.5) * CELL, CELL))
         p, n = p[keep], n[keep]
     if len(p) > 200:  # a finely modelled part needs no more points than a plain one: one for each small patch and direction
         facing = np.abs(n).argmax(1) * 2 + (n[np.arange(len(n)), np.abs(n).argmax(1)] > 0)
@@ -80,17 +75,18 @@ def points(tris, near=None):
     return p, n
 
 
-def cell(p, size):
+def cell_number(p, size):
+    """One whole number for the cell of space in which each point lies."""
     q = np.floor(p / size).astype(np.int64) + (1 << 20)
     return (q[:, 0] << 42) + (q[:, 1] << 21) + q[:, 2]
 
 
-def survey(pieces):
+def survey_shells(pieces):
     """All shells with their points: names, triangles, corners, and for each point its place, direction and shell."""
-    parts = [(name, *s) for name, tris in pieces.items() for s in shells(tris)]
-    area = [np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1).sum() / 2 for _, t, _ in parts]
+    parts = [(name, *s) for name, tris in pieces.items() for s in split_into_shells(tris)]
+    area = [triangle_areas(t).sum() for _, t, _ in parts]
     small = [i for i, a in enumerate(area) if a <= ALONE]
-    got = {i: points(parts[i][1]) for i in small}
+    got = {i: sample_points(parts[i][1]) for i in small}
     if small:
         occupied = np.unique(np.floor(np.concatenate([got[i][0] for i in small]) / CELL), axis=0)
         around = np.unique(
@@ -98,7 +94,7 @@ def survey(pieces):
         )
     for i, a in enumerate(area):
         if a > ALONE:
-            got[i] = points(parts[i][1], around if small else None)
+            got[i] = sample_points(parts[i][1], around if small else None)
     order = range(len(parts))
     return (
         parts,
@@ -107,7 +103,7 @@ def survey(pieces):
     )
 
 
-def contacts(p, owner):
+def find_contacts(p, owner):
     """Which shells share a small cell of space, or lie in neighbouring ones."""
     c = np.floor(p / TOUCH).astype(np.int64)
     c -= c.min(0) - 1
@@ -128,10 +124,10 @@ def contacts(p, owner):
     return np.concatenate(links)
 
 
-def wide_contacts(parts, pair):
+def find_wide_contacts(parts, pair):
     """Where two large parts meet far from any small one there are no points yet, so these pairs are looked at by themselves."""
-    boxes = np.array([(t.min((0, 1)), t.max((0, 1))) for _, t, _ in parts])
-    area = [np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1).sum() / 2 for _, t, _ in parts]
+    boxes = np.array([bounds(t) for _, t, _ in parts])
+    area = [triangle_areas(t).sum() for _, t, _ in parts]
     large = [i for i, a in enumerate(area) if a > ALONE]
     links = coo_matrix((np.ones(len(pair), bool), (pair[:, 0], pair[:, 1])), (len(parts), len(parts)))
     group = connected_components(links, directed=False)[1]
@@ -143,23 +139,23 @@ def wide_contacts(parts, pair):
                 continue
             cells = [np.arange(a, b + 1) for a, b in zip(np.floor(lo / CELL), np.floor(hi / CELL))]
             if np.prod([float(len(c)) for c in cells]) > MANY:  # a room full of cells: only those that the thinner part passes
-                own = points(parts[i][1] if area[i] < area[j] else parts[j][1])[0]
+                own = sample_points(parts[i][1] if area[i] < area[j] else parts[j][1])[0]
                 near = np.unique(np.floor(own[((own >= lo) & (own <= hi)).all(1)] / CELL), axis=0)
             else:
                 near = np.stack(np.meshgrid(*cells, indexing="ij"), -1).reshape(-1, 3)
             if not len(near):
                 continue
-            one, other = points(parts[i][1], near)[0], points(parts[j][1], near)[0]
+            one, other = sample_points(parts[i][1], near)[0], sample_points(parts[j][1], near)[0]
             if len(one) and len(other) and np.isfinite(cKDTree(one).query(other, distance_upper_bound=TOUCH, workers=-1)[0]).any():
                 found.append((i, j))
                 group[group == group[j]] = group[i]
     return np.array(found, int).reshape(-1, 2)
 
 
-def floating(parts, p, owner):
+def find_floating(parts, p, owner):
     """What no chain of contacts joins to the largest group: names, how many, the largest distance, and where that is."""
-    pair = contacts(p, owner)
-    pair = np.r_[pair, wide_contacts(parts, pair)]
+    pair = find_contacts(p, owner)
+    pair = np.r_[pair, find_wide_contacts(parts, pair)]
     group = connected_components(
         coo_matrix((np.ones(len(pair), bool), (pair[:, 0], pair[:, 1])), (len(parts), len(parts))), directed=False
     )[1]
@@ -181,7 +177,7 @@ def floating(parts, p, owner):
     return sorted(((who, len(every), *max(every, key=lambda x: x[0])) for who, every in kinds.items()), key=lambda x: -x[2])
 
 
-def through(parts, p, n, owner):
+def find_passing_through(parts, p, n, owner):
     """Pairs in which a part of one piece enters a solid of another piece and comes out on the other side."""
     c = np.floor(p / BLOCK).astype(np.int64)
     c -= c.min(0)
@@ -193,8 +189,8 @@ def through(parts, p, n, owner):
     found = {}
     start = np.r_[0, np.cumsum(np.bincount(owner, minlength=len(parts)))]
     for i, (name, tris, corners) in enumerate(parts):
-        lo, hi = tris.min((0, 1)), tris.max((0, 1))
-        if not solid(tris, corners):
+        lo, hi = bounds(tris)
+        if not is_solid(tris, corners):
             continue
         mine = slice(start[i], start[i + 1])
         if start[i] == start[i + 1]:
@@ -211,60 +207,66 @@ def through(parts, p, n, owner):
         away, k = tree.query(p[near], distance_upper_bound=0.2, workers=-1)
         ok = np.isfinite(away)
         near, k = near[ok], k[ok]
-        sign = 1 if volume(tris) > 0 else -1
+        sign = 1 if signed_volume(tris) > 0 else -1
         depth = -sign * ((p[near] - p[mine][k]) * n[mine][k]).sum(1)
         inside = near[depth > 0.002]
         if not len(inside):
             continue
-        solid_points = tris.reshape(-1, 3).astype(float)
-        middle = (solid_points.min(0) + solid_points.max(0)) / 2
-        axis = np.linalg.svd(solid_points[:: max(1, len(solid_points) // 4000)] - middle, full_matrices=False)[2][
-            2
-        ]  # through its thickness
-        reach = np.abs((solid_points - middle) @ axis).max()
+        plate = thickness_of(tris)
         for j in np.unique(owner[inside]):
             if parts[j][0] == name:
                 continue
-            its = p[start[j] : start[j + 1]]
-            side = (its - middle) @ axis
-            where = p[inside[owner[inside] == j]]
-            close = np.linalg.norm(its - where.mean(0), axis=1) < 2 * reach + 0.06
-            across = close & (np.abs(side) < max(0.004, reach / 2))  # where it crosses the middle of the solid
-            hidden = np.isin(np.flatnonzero(across) + start[j], inside).mean() if across.any() else 0
-            both = (side[close] > reach + 0.002).any() and (side[close] < -reach - 0.002).any()
-            if both and hidden > 0.8:  # a shelf let into a board is not surrounded by it, and an arm through it is
+            its, where = p[start[j] : start[j + 1]], p[inside[owner[inside] == j]]
+            if comes_out_again(its, np.isin(np.arange(start[j], start[j + 1]), inside), where.mean(0), *plate):
                 found.setdefault((parts[j][0], name), []).append(where.mean(0))
     size = {name: 0.0 for name, _, _ in parts}
     for name, tris, _ in parts:
-        size[name] += float(np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1).sum())
-    return {
-        (a, b): at for (a, b), at in found.items() if (b, a) not in found or (size[a], a) < (size[b], b)
-    }  # the small one goes through the large
+        size[name] += float(triangle_areas(tris).sum())
+    # When two parts are found in each other, the small one goes through the large.
+    return {(a, b): at for (a, b), at in found.items() if (b, a) not in found or (size[a], a) < (size[b], b)}
 
 
-def volume(tris):
+def thickness_of(tris):
+    """The middle of a solid, the direction through its thickness, and how far it reaches that way from the middle."""
+    corners = tris.reshape(-1, 3).astype(float)
+    middle = (corners.min(0) + corners.max(0)) / 2
+    through = np.linalg.svd(corners[:: max(1, len(corners) // 4000)] - middle, full_matrices=False)[2][2]
+    return middle, through, np.abs((corners - middle) @ through).max()
+
+
+def comes_out_again(its, inside, entry, middle, through, reach):
+    """Does a part, given by its points and by which of them are inside a solid, stand out on both sides of it? A shelf that is let
+    into a board is not surrounded by the board in the middle, and an arm that passes through it is."""
+    side = (its - middle) @ through
+    close = np.linalg.norm(its - entry, axis=1) < 2 * reach + 0.06
+    crossing = close & (np.abs(side) < max(0.004, reach / 2))
+    surrounded = inside[crossing].mean() if crossing.any() else 0
+    return surrounded > 0.8 and (side[close] > reach + 0.002).any() and (side[close] < -reach - 0.002).any()
+
+
+def signed_volume(tris):
+    """Negative when the triangles face inwards."""
     a, b, c = (tris[:, i].astype(float) - tris[0, 0] for i in range(3))
     return (a * np.cross(b, c)).sum() / 6
 
 
-def look(pieces, intended=()):
+def look_closely(pieces, intended=()):
     """The findings as text, without those that the world calls intended."""
-    parts, p, n, owner = survey(pieces)
-    fits = lambda name, pattern: fnmatch.fnmatch(name, pattern)
+    parts, p, n, owner = survey_shells(pieces)
     out = []
-    for names, count, away, at in floating(parts, p, owner):
-        if not all(any("floats" in r and fits(name, r["piece"]) for r in intended) for name in names):
+    for names, count, away, at in find_floating(parts, p, owner):
+        if not all(any("floats" in r and fnmatch.fnmatch(name, r["piece"]) for r in intended) for name in names):
             how = f"{'at most ' if count > 1 else ''}{away * 1000:.0f} mm" if away < CELL else f"more than {CELL * 1000:.0f} mm"
             places = f" in {count} places," if count > 1 else ","
             out.append(f"{', '.join(names)} floats{places} {how} from anything that is held, at {np.round(at, 2).tolist()}")
-    for (one, other), where in through(parts, p, n, owner).items():
-        if not any("through" in r and fits(one, r["piece"]) and fits(other, r["through"]) for r in intended):
+    for (one, other), where in find_passing_through(parts, p, n, owner).items():
+        if not any("through" in r and fnmatch.fnmatch(one, r["piece"]) and fnmatch.fnmatch(other, r["through"]) for r in intended):
             times = f" in {len(where)} places, first" if len(where) > 1 else ""
             out.append(f"{one} goes through {other}{times} at {np.round(where[0], 2).tolist()}")
     return out
 
 
-def load(folder, only=()):
+def load_meshes(folder, only=()):
     """The pieces of the finished meshes, or of those that are named."""
     files = {file.name.split(".")[0]: file.name for file in sorted(pathlib.Path(folder).glob("*.pieces.npz"))}
     wanted = only or [mesh for mesh in files if not mesh.startswith("GB_")]
@@ -275,19 +277,17 @@ def load(folder, only=()):
         )
     pieces = {}
     for mesh in wanted:
-        for name, tris in joins.load(folder, files[mesh]).items():
+        for name, tris in load_pieces(folder, files[mesh]).items():
             pieces[name] = np.concatenate([pieces[name], tris]) if name in pieces else tris
     return pieces
 
 
 if __name__ == "__main__":
-    arguments, chosen = sys.argv[1:], ()
-    if "--only" in arguments:
-        at = arguments.index("--only")
-        chosen = arguments[at + 1].split(",")
-        del arguments[at : at + 2]
+    only, arguments = take_option(sys.argv[1:], "--only")
+    if not arguments or "--help" in arguments:
+        sys.exit(__doc__)
     rules = json.load(open(arguments[1], encoding="utf-8")).get("intended", []) if len(arguments) > 1 else []
-    all_pieces = load(arguments[0], chosen)
-    faults = look(all_pieces, rules)
+    all_pieces = load_meshes(arguments[0], only.split(",") if only else ())
+    faults = look_closely(all_pieces, rules)
     print("\n".join("LOOK " + f for f in faults) or f"{len(all_pieces)} pieces: nothing floats and nothing goes through")
     sys.exit(bool(faults))

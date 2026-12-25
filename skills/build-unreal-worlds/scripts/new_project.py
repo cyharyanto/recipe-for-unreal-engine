@@ -14,7 +14,7 @@ import re
 import shutil
 import subprocess
 
-import project as projects
+from project import SETTINGS_FILE, Project, unreal_folder, wsl_path
 
 OLDEST = (5, 8)  # the first version with the control server
 PLUGINS = [
@@ -62,23 +62,20 @@ Installed=(ProjectPak, InstalledProjectPak, EnginePak=InstalledEnginePak, Enterp
 """
 
 
-def version_of(engine):
+def engine_version(engine):
     """(5, 9) for a folder that holds Unreal 5.9, read from the engine's own version file."""
-    file = projects_path(engine) / "Engine/Build/Build.version"
+    file = wsl_path(engine) / "Engine/Build/Build.version"
     if not file.exists():
         return None
     v = json.loads(file.read_text(encoding="utf-8-sig"))
     return v["MajorVersion"], v["MinorVersion"]
 
 
-def projects_path(windows_path):
-    return pathlib.Path(subprocess.check_output(["wslpath", "-u", str(windows_path)], text=True).strip())
-
-
-def find_engine():
+def newest_engine():
+    """The folder of the newest Unreal Engine that this computer has installed."""
     out = subprocess.run(["powershell.exe", "-NoProfile", "-Command", FIND_ENGINES], capture_output=True, text=True, cwd="/mnt/c").stdout
     found = {line.strip().replace("/", "\\").rstrip("\\") for line in out.splitlines() if line.strip()}
-    usable = sorted((version_of(e), e) for e in found if version_of(e))
+    usable = sorted((engine_version(e), e) for e in found if engine_version(e))
     if not usable:
         raise SystemExit("No installed Unreal Engine was found. Name its folder with --engine.")
     return usable[-1][1]
@@ -105,25 +102,26 @@ def main():
     folder, name = a.folder.resolve(), re.sub(r"\W", "", a.folder.name)
     if not str(folder).startswith("/mnt/"):
         raise SystemExit("Unreal needs the project on a Windows drive, such as /mnt/e/MyWorld.")
-    if (folder / projects.SETTINGS).exists():
+    if (folder / SETTINGS_FILE).exists():
         print(f"{folder} is already a project. Nothing was changed.")
         return
     if folder.exists() and any(folder.iterdir()):
         raise SystemExit(f"{folder} already holds other files. Choose an empty folder.")
-    engine = a.engine or find_engine()
-    version = version_of(engine)
+    engine = a.engine or newest_engine()
+    version = engine_version(engine)
     if not version or version < OLDEST:
         raise SystemExit(f"Unreal {OLDEST[0]}.{OLDEST[1]} or newer is needed. Found {version} in {engine}.")
 
-    copy_template(projects_path(engine) / "Templates", folder)
-    (folder / "Config/DefaultEngine.ini").write_text(ENGINE_INI.format(project=projects.for_unreal(folder)), encoding="utf-8")
+    copy_template(wsl_path(engine) / "Templates", folder)
+    (folder / "Config/DefaultEngine.ini").write_text(ENGINE_INI.format(project=unreal_folder(folder)), encoding="utf-8")
     uproject = {
         "FileVersion": 3,
         "EngineAssociation": "%d.%d" % version,
         "Plugins": [{"Name": n, "Enabled": True} for n in PLUGINS],
     }
-    (folder / f"{name}.uproject").write_text(json.dumps(uproject, indent=1), encoding="utf-8")
-    (folder / projects.SETTINGS).write_text(json.dumps({"name": name, "port": a.port, "engine": engine}, indent=1), encoding="utf-8")
+    project = Project(folder, name, a.port, engine)
+    project.unreal_file.write_text(json.dumps(uproject, indent=1), encoding="utf-8")
+    project.save_settings()
     print(f"Made {folder} for Unreal {version[0]}.{version[1]}, control port {a.port}.")
 
 

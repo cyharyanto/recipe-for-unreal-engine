@@ -1,43 +1,37 @@
-"""Proves global illumination is working: renders one view with it on and off. ARGS: view."""
+"""Shows whether global illumination works: one view with it on, and the same view with it off. ARGS: view name."""
 
 import asyncio
 import os
 import unreal
+import in_editor
 
-SL = unreal.SystemLibrary
-g = SL.get_console_variable_int_value
-print(
-    {
-        k: g(k)
-        for k in (
-            "r.DynamicGlobalIlluminationMethod",
-            "r.ReflectionMethod",
-            "r.Lumen.HardwareRayTracing",
-            "r.Lumen.DiffuseIndirect.Allow",
-            "r.Shadow.Virtual.Enable",
-            "sg.GlobalIlluminationQuality",
-            "sg.ReflectionQuality",
-            "sg.ShadowQuality",
-            "r.RayTracing",
-        )
-    }
+SWITCH = "r.Lumen.DiffuseIndirect.Allow"
+SETTINGS = (
+    "r.DynamicGlobalIlluminationMethod",
+    "r.ReflectionMethod",
+    "r.Lumen.HardwareRayTracing",
+    SWITCH,
+    "r.Shadow.Virtual.Enable",
+    "sg.GlobalIlluminationQuality",
+    "sg.ReflectionQuality",
+    "sg.ShadowQuality",
+    "r.RayTracing",
 )
-cam = next(
-    a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if a.get_actor_label() == "View_" + ARGS[0]
-)
-os.makedirs(PROJECT + "Captures/gi", exist_ok=True)
-was = g("r.Lumen.DiffuseIndirect.Allow")
+
+
+def switch_indirect_light(value):
+    unreal.SystemLibrary.execute_console_command(None, f"{SWITCH} {value}")
+
+
+setting = unreal.SystemLibrary.get_console_variable_int_value
+print({name: setting(name) for name in SETTINGS})
+folder = PROJECT + "Captures/gi/"
+os.makedirs(folder, exist_ok=True)
+before = setting(SWITCH)
 try:
-    for n, v in (("on", 1), ("off", 0)):
-        SL.execute_console_command(None, f"r.Lumen.DiffuseIndirect.Allow {v}")
+    for name, value in (("on", 1), ("off", 0)):
+        switch_indirect_light(value)
         await asyncio.sleep(2)
-        f = PROJECT + f"Captures/gi/{n}.png"
-        if os.path.exists(f):
-            os.remove(f)
-        t = unreal.AutomationLibrary.take_high_res_screenshot(1280, 720, f, cam, delay=1.0, force_game_view=True)
-        for _ in range(200):
-            await asyncio.sleep(0.1)
-            if t.is_task_done() and os.path.exists(f):
-                break
+        await in_editor.take_picture(folder + name + ".png", in_editor.view_cameras()[ARGS[0]], 1280, 720)
 finally:
-    SL.execute_console_command(None, f"r.Lumen.DiffuseIndirect.Allow {was}")
+    switch_indirect_light(before)

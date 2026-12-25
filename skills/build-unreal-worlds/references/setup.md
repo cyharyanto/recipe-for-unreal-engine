@@ -49,11 +49,12 @@ python3 $S/monitor.py           # record something else, until Ctrl+C
 
 ## What to know
 
-- **Two editors live side by side** when each has its own control port. 8000 is Unreal's default, so leave it to the person. `ue.py` asks the editor for its project name and runs nothing in another one.
+- **Two editors live side by side** when each has its own control port. 8000 is Unreal's default, so leave it to the person. `ue.py` compares the whole path of the project file, and runs nothing in another project, even one with the same name.
 - **The control port listens on this computer only** and has no password. Keep it that way.
 - **WSL's 127.0.0.1 is usually another machine's.** `ue.py` therefore goes through Windows' own `curl.exe`. If a direct request from WSL fails, the server may still be fine.
 - **Caches** go into the project's `DerivedDataCache`, set in its `DefaultEngine.ini`. Expect about 13 GB in all for a small corner.
-- **Scripts in the editor** receive `PROJECT`, `WORLD` and `ARGS`, and may use `await`. What they print comes back to you.
+- **Scripts in the editor** receive `PROJECT`, `WORLD` and `ARGS`, and may use `await`. What they print comes back to you. `import in_editor` brings what many of them need: finding an actor, the height of the ground, a picture from a camera, importing a file, a node in a material.
+- **The editor's own tools** are listed by `ue.py tools`, and `ue.py tools TOOLSET` says what each one takes. `ue.py tool NAME '{json}'` calls one, with the same check for play as a script.
 - **Long imports** keep the editor busy. Wait for the reply; a second request meanwhile is refused or delayed.
 - **A pop-up window in the editor blocks every tool.** `ue.py` reports it. Ask the person to answer it, or, in the project's own editor, find its cause in `Saved/Logs`.
 - **`ue.py quit`** saves everything before it closes the editor.

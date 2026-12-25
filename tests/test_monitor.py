@@ -30,12 +30,12 @@ class Monitor(unittest.TestCase):
         self.said = []
 
     def watch(self, text):
-        return monitor.Watch(self.temp.name, "a render", source=lambda: Program(text), say=self.said.append)
+        return monitor.CardWatch(self.temp.name, "a render", source=lambda: Program(text), say=self.said.append)
 
     def test_a_finished_job_has_its_peaks_and_its_end(self):
         with self.watch(CALM + CALM):
             pass
-        text = monitor.report(self.temp.name)
+        text = monitor.describe_last_recording(self.temp.name)
         self.assertIn("most card memory, MB: 9000", text)
         self.assertIn("ended: finished", text)
         self.assertEqual(self.said, ["The card used at most 8.8 GB and reached 70 degrees."])
@@ -44,8 +44,8 @@ class Monitor(unittest.TestCase):
         w = self.watch(CALM + FULL)
         w.__enter__()
         w.thread.join(5)  # and here the computer stops: nobody closes anything
-        self.assertIn("still running", monitor.report(self.temp.name))
-        text = monitor.report(self.temp.name, now=datetime.datetime.now() + datetime.timedelta(minutes=3))
+        self.assertIn("still running", monitor.describe_last_recording(self.temp.name))
+        text = monitor.describe_last_recording(self.temp.name, now=datetime.datetime.now() + datetime.timedelta(minutes=3))
         w.out.close()
         self.assertIn("NO END", text)
         self.assertIn("card_mb=23500", text)
@@ -59,7 +59,7 @@ class Monitor(unittest.TestCase):
     def test_a_lock_of_the_screen_is_noted_with_its_time(self):
         with self.watch(CALM + CALM.replace(",0\n", ",1\n") + CALM):
             pass
-        text = monitor.report(self.temp.name)
+        text = monitor.describe_last_recording(self.temp.name)
         self.assertIn("screen locked at", text)
         self.assertIn("screen unlocked at", text)
 
@@ -69,23 +69,23 @@ class Monitor(unittest.TestCase):
         self.assertEqual(self.said, ["The card used at most 8.8 GB."])
 
     def test_a_card_that_falls_silent_is_reported(self):
-        with monitor.Watch(self.temp.name, "a render", source=lambda: Program(CALM), say=self.said.append, silent=0.1):
+        with monitor.CardWatch(self.temp.name, "a render", source=lambda: Program(CALM), say=self.said.append, silent=0.1):
             time.sleep(0.4)
-        self.assertIn("warning: The card stopped answering", monitor.report(self.temp.name))
+        self.assertIn("warning: The card stopped answering", monitor.describe_last_recording(self.temp.name))
 
     def test_a_failed_job_names_its_error(self):
         with self.assertRaises(ValueError), self.watch(CALM):
             raise ValueError("no frames")
-        self.assertIn("ended: ValueError: no frames", monitor.report(self.temp.name))
+        self.assertIn("ended: ValueError: no frames", monitor.describe_last_recording(self.temp.name))
 
     def test_the_job_goes_on_where_nothing_can_be_read(self):
         def missing():
             raise FileNotFoundError("powershell.exe")
 
-        with monitor.Watch(self.temp.name, "a render", source=missing, say=self.said.append):
+        with monitor.CardWatch(self.temp.name, "a render", source=missing, say=self.said.append):
             done = True
         self.assertTrue(done)
-        self.assertIn("no readings", monitor.report(self.temp.name))
+        self.assertIn("no readings", monitor.describe_last_recording(self.temp.name))
 
 
 if __name__ == "__main__":

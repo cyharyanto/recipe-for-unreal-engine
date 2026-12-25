@@ -1,40 +1,41 @@
-"""Frame rate while standing at the four eye-level views in play mode, in the editor window. Not a packaged build."""
+"""Frames per second while a visitor stands at each eye-level view, in play mode in the editor window. Not a packaged build."""
 
 import asyncio
-import math
-import time
 import unreal
+import in_editor
 
-unreal.load_object(None, "/Script/UnrealEd.Default__EditorPerformanceSettings").set_editor_property("bThrottleCPUWhenNotForeground", False)
-eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-V = [
-    (a.get_actor_label(), a.get_actor_location(), a.get_actor_rotation())
-    for a in eas.get_all_level_actors()
-    if a.get_actor_label().startswith("View_") and a.get_actor_label()[5].isdigit() and "overview" not in a.get_actor_label()
-]
+STANDS = 5  # seconds that are measured at each view, after 3 to settle
+
+
+async def frame_times(seconds):
+    """How long each frame took, in seconds, from the shortest to the longest."""
+    times = []
+    listener = unreal.register_slate_post_tick_callback(times.append)
+    await asyncio.sleep(seconds)
+    unreal.unregister_slate_post_tick_callback(listener)
+    return sorted(times)
+
+
+in_editor.keep_speed_in_background()
+# Eye-level views start with a number in world.json, and close-ups with a letter. An overview hangs in the air.
+stands = {
+    name: (camera.get_actor_location(), camera.get_actor_rotation())
+    for name, camera in in_editor.view_cameras().items()
+    if name[0].isdigit() and "overview" not in name
+}
 await call_tool("EditorToolset.EditorAppToolset.StartPIE")
 try:
-    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
-    pc = unreal.GameplayStatics.get_player_controller(w, 0)
-    p = pc.get_controlled_pawn()
-    print("viewport", pc.get_viewport_size())
-    for n, l, r in sorted(V):
-        p.set_actor_location(unreal.Vector(l.x, l.y, l.z - 60), False, True)
-        pc.set_control_rotation(r)
+    game = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+    player = unreal.GameplayStatics.get_player_controller(game, 0)
+    print("viewport", player.get_viewport_size())
+    for name, (place, direction) in stands.items():
+        player.get_controlled_pawn().set_actor_location(unreal.Vector(place.x, place.y, place.z - 60), False, True)
+        player.set_control_rotation(direction)
         await asyncio.sleep(3)
-        dt = []
-        h = unreal.register_slate_post_tick_callback(lambda d: dt.append(d))
-        await asyncio.sleep(5)
-        unreal.unregister_slate_post_tick_callback(h)
-        dt.sort()
-        print(
-            n,
-            "fps %.0f" % (len(dt) / sum(dt)),
-            "slowest 1%% %.0f fps" % (1 / dt[int(len(dt) * 0.99) - 1]),
-            "frames",
-            len(dt),
-        )
-    au = [a for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.AmbientSound)]
-    print("sound playing", [a.audio_component.is_playing() for a in au])
+        times = await frame_times(STANDS)
+        slowest = times[int(len(times) * 0.99) - 1]
+        print(f"{name} fps {len(times) / sum(times):.0f}, slowest 1% {1 / slowest:.0f} fps, frames {len(times)}")
+    sounds = unreal.GameplayStatics.get_all_actors_of_class(game, unreal.AmbientSound)
+    print("sound playing", [sound.audio_component.is_playing() for sound in sounds])
 finally:
     await call_tool("EditorToolset.EditorAppToolset.StopPIE")

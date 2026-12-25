@@ -1,16 +1,13 @@
-"""ARGS: manifest name, then optional mesh names. Imports generated GLBs to /Game/World/Meshes. Safe to run twice."""
+"""Imports generated meshes to /Game/World/Meshes. Safe to run twice. ARGS: manifest names joined by commas, then optional mesh names."""
 
 import json
-import os
 import unreal
+import in_editor
 
-ROOT = PROJECT  # given by ue.py, like WORLD and ARGS
-DST = "/Game/World/Meshes"
-eal = unreal.EditorAssetLibrary
-at = unreal.AssetToolsHelpers.get_asset_tools()
-infos = [j for q in ARGS[0].split(",") for j in json.load(open(ROOT + "Source_Assets/gen/" + q))]
-only = set(ARGS[1:])
-FINE = "greybox" not in ARGS[0]
+GENERATED = PROJECT + "Source_Assets/gen/"
+MESHES, SURFACES, GREYS = "/Game/World/Meshes", "/Game/World/Materials", "/Game/World/Grey"
+DETAILED = 2000  # triangles: from here on a mesh is worth Nanite
+HEAVY = 60_000  # triangles: from here on the version for ray tracing and collision keeps only a part of them
 GREY = {
     "Grass": (0.17, 0.2, 0.13),
     "Street": (0.2, 0.2, 0.21),
@@ -26,75 +23,77 @@ GREY = {
 }
 
 
-def grey(slot):
-    p = "/Game/World/Grey/M_" + slot
-    if eal.does_asset_exist(p):
-        return unreal.load_asset(p)
-    m = at.create_asset("M_" + slot, "/Game/World/Grey", unreal.Material, unreal.MaterialFactoryNew())
-    L = unreal.MaterialEditingLibrary
-    c = L.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -300, 0)
-    c.set_editor_property("constant", unreal.LinearColor(*GREY.get(slot, (0.5, 0.5, 0.5)), 1))
-    r = L.create_material_expression(m, unreal.MaterialExpressionConstant, -300, 200)
-    r.set_editor_property("r", 0.25 if slot == "Glass" else 0.85)
-    L.connect_material_property(c, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    L.connect_material_property(r, "", unreal.MaterialProperty.MP_ROUGHNESS)
-    L.recompile_material(m)
-    eal.save_loaded_asset(m)
-    return m
+def grey_material(surface):
+    """A plain colour, for the first look at the proportions and for a surface that has no material yet."""
+    path = f"{GREYS}/M_{surface}"
+    if in_editor.assets.does_asset_exist(path):
+        return unreal.load_asset(path)
+    material = in_editor.load_or_create(path, unreal.Material, unreal.MaterialFactoryNew)
+    colour = in_editor.add_node(material, "Constant3Vector", -300, 0, constant=unreal.LinearColor(*GREY.get(surface, (0.5, 0.5, 0.5)), 1))
+    roughness = in_editor.add_node(material, "Constant", -300, 200, r=0.25 if surface == "Glass" else 0.85)
+    in_editor.materials.connect_material_property(colour, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    in_editor.materials.connect_material_property(roughness, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    in_editor.materials.recompile_material(material)
+    in_editor.assets.save_loaded_asset(material)
+    return material
 
 
-def surf(slot):
-    p = "/Game/World/Materials/MI_" + slot
-    return unreal.load_asset(p) if FINE and eal.does_asset_exist(p) else grey(slot)
+def material_for(surface):
+    path = f"{SURFACES}/MI_{surface}"
+    return unreal.load_asset(path) if finished and in_editor.assets.does_asset_exist(path) else grey_material(surface)
 
 
-for i in infos:
-    n = i["name"]
-    if only and n not in only:
-        continue
-    pl = unreal.InterchangeGenericAssetsPipeline()
-    pl.material_pipeline.set_editor_property("import_materials", False)
-    pl.mesh_pipeline.set_editor_property("build_nanite", i["tris"] > 2000)
-    pl.mesh_pipeline.set_editor_property("collision", False)
-    pl.common_meshes_properties.set_editor_property("recompute_normals", False)
-    ov = unreal.InterchangePipelineStackOverride()
-    ov.add_pipeline(pl)
-    t = unreal.AssetImportTask()
-    t.filename = ROOT + "Source_Assets/gen/" + n + ".glb"
-    t.destination_path = DST
-    t.destination_name = n
-    t.automated = True
-    t.replace_existing = True
-    t.save = False
-    t.options = ov
-    at.import_asset_tasks([t])
-    sm = next(
-        (unreal.load_asset(p) for p in t.imported_object_paths if isinstance(unreal.load_asset(p), unreal.StaticMesh)),
-        None,
-    )
-    if not sm:
-        print("IMPORT FAILED", n, list(t.imported_object_paths))
-        continue
-    mats = sm.get_editor_property("static_materials")
-    for k, s in enumerate(mats):
-        m = surf(str(s.get_editor_property("imported_material_slot_name")))
-        (sm.get_material(k) == m) or sm.set_material(k, m)
-    sm.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-    if FINE and i["tris"] > 2000 and n not in ("CN_Walk",):
-        ns = sm.get_editor_property("nanite_settings")
-        want = 1.0 if i["tris"] < 60000 else 0.12
-        if abs(ns.get_editor_property("fallback_percent_triangles") - want) > 1e-3:
-            ns.set_editor_property("fallback_percent_triangles", want)
-            sm.set_editor_property("nanite_settings", ns)  # each change rebuilds the mesh
-    eal.save_loaded_asset(sm)
-    b = sm.get_bounding_box()
-    lo = [b.min.x, b.min.y, b.min.z]
-    hi = [b.max.x, b.max.y, b.max.z]
-    err = max(abs(p / 100 - q) for p, q in zip(lo + hi, i["min"] + i["max"]))
-    print(
-        n,
-        sm.get_path_name(),
-        "slots",
-        [str(s.get_editor_property("imported_material_slot_name")) for s in mats],
-        "worst size error m %.4f" % err,
-    )
+def import_mesh(name, triangles):
+    options = in_editor.model_import(with_materials=False, nanite=triangles > DETAILED, recompute_normals=False)
+    came_in = in_editor.import_file(f"{GENERATED}{name}.glb", MESHES, name, options)
+    mesh = next((asset for asset in map(unreal.load_asset, came_in) if isinstance(asset, unreal.StaticMesh)), None)
+    if not mesh:
+        raise RuntimeError(f"{name} was not imported. What came in: {came_in}")
+    return mesh
+
+
+def surfaces_of(mesh):
+    return [str(slot.get_editor_property("imported_material_slot_name")) for slot in mesh.get_editor_property("static_materials")]
+
+
+def dress(mesh):
+    for slot, surface in enumerate(surfaces_of(mesh)):
+        material = material_for(surface)
+        if mesh.get_material(slot) != material:
+            mesh.set_material(slot, material)
+
+
+def set_fallback(mesh, triangles):
+    """How much of the mesh is kept for ray tracing and for what feet touch. Each change rebuilds the mesh, so only when needed."""
+    settings, share = mesh.get_editor_property("nanite_settings"), 1.0 if triangles < HEAVY else 0.12
+    if abs(settings.get_editor_property("fallback_percent_triangles") - share) > 1e-3:
+        settings.set_editor_property("fallback_percent_triangles", share)
+        mesh.set_editor_property("nanite_settings", settings)
+
+
+def size_error(mesh, lowest, highest):
+    """The largest difference in metres between the corners that were generated and those that arrived."""
+    box = mesh.get_bounding_box()
+    arrived = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z]
+    return max(abs(a / 100 - b) for a, b in zip(arrived, lowest + highest))
+
+
+manifests, *only = ARGS
+finished = "greybox" not in manifests
+for manifest in manifests.split(","):
+    with open(GENERATED + manifest) as file:
+        entries = json.load(file)
+    for entry in entries:
+        name, triangles = entry["name"], entry["tris"]
+        if only and name not in only:
+            continue
+        mesh = import_mesh(name, triangles)
+        dress(mesh)
+        mesh.get_editor_property("body_setup").set_editor_property(
+            "collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+        )
+        if finished and triangles > DETAILED and name != "CN_Walk":
+            set_fallback(mesh, triangles)
+        in_editor.assets.save_loaded_asset(mesh)
+        error = size_error(mesh, entry["min"], entry["max"])
+        print(name, mesh.get_path_name(), "slots", surfaces_of(mesh), f"worst size error m {error:.4f}")

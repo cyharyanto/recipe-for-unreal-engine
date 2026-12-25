@@ -61,6 +61,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | What holds | How it is known |
 |---|---|
 | The editor refuses imports while somebody plays, and a test can end their session. `ue.py` checks for play before every script. | Live |
+| A rule that can be reached in two ways may be checked in only one of them. Scripts were refused while somebody played, and a direct call to one of the editor's tools was not, though it could end the session. A reader of the code found it. Now there is one way in, and the test gives every command to a stand-in for the editor. | Read, then live |
 | Installed engines are listed in the Windows registry, wherever they were put. | Live |
 | In 5.9 the cache settings are called `DerivedDataCacheStores` and `DerivedDataCacheGraphs`. | Read, then live |
 | An editor in the background slows itself down. The capture script turns that off for the session. | Read |

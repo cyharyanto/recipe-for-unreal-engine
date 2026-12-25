@@ -67,6 +67,8 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 - **Facts are data with one home.** Sizes in `dimensions.json`, layout in `world.json`, joins in `joins.json`, sources in `assets.csv`. Meshes and levels are made from them.
 - **State what must hold apart from how it is reached.** Rules live in data and tests, and generators may change freely underneath.
 - **A failure stops the job and says what to do next.**
+- **One way into the editor.** Whatever changes it goes through `Editor.run_script`, where the project and the play session are checked. A new command goes the same way.
+- **A name says what the thing does or holds,** so that a reader knows it without opening it: `find_broken_joins`, `measure_gap`, `ground_height`.
 - **Test properties of the place,** such as "the pipe reaches its gutter", over steps of the code.
 - **The same facts give the same geometry.** Keep seeds fixed. When you tidy a generator, show that its output is unchanged.
 
@@ -82,9 +84,11 @@ Read the current standard before you change the parts it covers. `scripts/check.
 | To change | Look in |
 |---|---|
 | The method | `skills/build-unreal-worlds/SKILL.md` and its `references/` |
-| How the editor is driven | `ue.py` in the skill's `scripts/`, and `scripts/editor/` for what runs inside |
-| Building blocks and the join check | `scripts/kit/` in the skill |
-| Filming | `film.py` in the skill's `scripts/` |
+| How the editor is driven | `ue.py` in the skill's `scripts/`, and `scripts/editor/` for what runs inside. What those scripts share is in `editor/in_editor.py` |
+| Where things lie in a project | `project.py` in the skill's `scripts/` |
+| Building blocks | `scripts/kit/` in the skill |
+| Checks of the geometry | `joins.py` and `microscope.py` in the skill's `scripts/` |
+| Filming | `film.py` in the skill's `scripts/`, and `scripts/filming/` for its parts |
 | Rules on assets, AI media and training | `asset_list.py` in the skill's `scripts/`, and `references/assets.md` |
 | The first example | `examples/store-corner/` |
 | What CI enforces | `scripts/check.sh` |

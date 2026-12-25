@@ -31,7 +31,7 @@ A scene needs both, in this order, at every stage and again before every long re
 |---|---|---|
 | Asks | Is it the right place, hour and mood? Does it make sense, and does it feel as it was meant to? | What holds this? What does it touch? Does it go through something? Would it move? |
 | Looks at | the draft film, the overview, the eye-level views | each rest of the camera in full quality, cut into close views |
-| Tools | `film.py render ... preview`, `look.py`, fresh eyes | `kit/microscope.py`, `film.py spot`, `kit/joins.py` |
+| Tools | `film.py render ... preview`, `look.py`, fresh eyes | `microscope.py`, `film.py spot`, `joins.py` |
 | Has found | two lights that read as two places, a sad mood, a post behind a head | an arm through a board, a lantern held by nothing, candles beside their twigs |
 
 **Far comes first,** because a new light or another path undoes work on details. **Near is not optional,** because a scene that passed from afar still had some hundred faults up close. Anyone can place models in an engine. The care for the last centimetre is what people see, often without knowing why.
@@ -75,9 +75,9 @@ Generate plain shapes at true size and walk through them at eye level, 1.65 m. L
 
 Work through ground, buildings, boundaries, planting, props, light and sound. After each step:
 
-1. **Check** the geometry: the world's own checks, then `scripts/kit/joins.py`.
+1. **Check** the geometry: the world's own checks, then `scripts/joins.py`.
 2. **Import** it, and look with `scripts/look.py`: from above, at eye level and close up.
-3. **Put it under the microscope.** `scripts/kit/microscope.py` finds what floats and what pokes through, without being told where to look.
+3. **Put it under the microscope.** `scripts/microscope.py` finds what floats and what pokes through, without being told where to look.
 4. **Go through the picture part by part.** For each visible thing: what holds it, what feeds it, does its material belong to it? Judging the picture as a whole hides faults that are in plain sight.
 5. **Write down** each finding, and close it: fixed, disproved or open.
 
@@ -101,15 +101,16 @@ Every tool explains itself with `--help`, or at the top of its file.
 |---|---|
 | `scripts/doctor.py` | checks what the computer has and says how to get what is missing |
 | `scripts/new_project.py` | makes an Unreal project, with the walking template copied from the user's own engine |
-| `scripts/ue.py` | starts the editor and runs Python inside it; refuses a wrong project or a running play session |
+| `scripts/ue.py` | starts the editor, runs Python inside it and calls its tools; a command that changes the editor is refused in another project, and does not start while somebody plays |
 | `scripts/fetch_assets.py` | downloads the Poly Haven assets in `assets.csv` and checks them |
 | `scripts/asset_list.py` | checks origin, label, training consent, and the original and prompt behind AI media |
-| `scripts/kit/` | meshes with named pieces, stones, timber, pipes, and the join check |
-| `scripts/kit/microscope.py` | finds parts that nothing holds and parts that go through others |
+| `scripts/kit/` | meshes with named pieces, stones, timber and pipes |
+| `scripts/joins.py` | measures whether the parts that belong together meet |
+| `scripts/microscope.py` | finds parts that nothing holds and parts that go through others |
 | `scripts/monitor.py` | records the card and the memory during renders, and `report` tells how the last one went |
 | `scripts/look.py` | pictures of the views in `world.json`, side by side |
 | `scripts/film.py` | a walk or several shots, filmed once and cut to 16:9 and 9:16 |
-| `scripts/editor/whole.py` | finds what moves without saying how far, before pieces of it vanish; runs before every film |
+| `scripts/editor/check_moving_materials.py` | finds what moves without saying how far, before pieces of it vanish; runs before every film |
 | `scripts/editor/light_check.py` | one view with global illumination on and off, to confirm that it works |
 | `scripts/editor/frame_rate.py` | frames per second at each eye-level view |
 
