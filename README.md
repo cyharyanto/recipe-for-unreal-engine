@@ -29,10 +29,17 @@ People's work is used to train AI only with their recorded yes. The licence of t
 ## What you need
 
 - **Windows** with [Unreal Engine](https://www.unrealengine.com/download) 5.8 or newer
-- **WSL** (Linux inside Windows) with Python 3.10 or newer and [uv](https://docs.astral.sh/uv/)
-- **A graphics card** with hardware ray tracing
-- **About 13 GB** on a Windows drive for the example
+- **Templates and Feature Packs**, an option of the engine in the Epic Games Launcher; the walking person comes from there
+- **WSL2** (Linux inside Windows) with Python 3.10 or newer and [uv](https://docs.astral.sh/uv/), which fetches everything else
+- **A graphics card** of any maker with hardware ray tracing. 8 GB of memory or more is our advice; with less, start small
+- **20 GB** free on a Windows drive for the example
 - **An AI assistant** that runs commands and can look at images
+
+Let the recipe look for itself. This checks your computer, says how to get what is missing, and changes nothing:
+
+```sh
+python3 skills/build-unreal-worlds/scripts/doctor.py
+```
 
 **Tested only on** Windows with WSL2, Unreal 5.9, an RTX 3090 and Claude Code. Other setups are untested.
 

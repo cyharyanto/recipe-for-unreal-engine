@@ -85,6 +85,7 @@ Every tool explains itself with `--help`, or at the top of its file.
 
 | Tool | What it does |
 |---|---|
+| `scripts/doctor.py` | checks what the computer has and says how to get what is missing |
 | `scripts/new_project.py` | makes an Unreal project, with the walking template copied from the user's own engine |
 | `scripts/ue.py` | starts the editor and runs Python inside it; refuses a wrong project or a running play session |
 | `scripts/fetch_assets.py` | downloads the Poly Haven assets in `assets.csv` and checks them |

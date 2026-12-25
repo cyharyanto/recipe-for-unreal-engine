@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -30,7 +31,7 @@ STEPS = ["fetch", "generate", "check", "start", "surfaces", "meshes", "scans", "
 def python(folder, *args, wait=True):
     """Runs a generator with its libraries. With uv they stay out of your system; without it, install requirements.txt."""
     env = {**os.environ, "WORLD_DIR": str(HERE), "WORLD_PROJECT": str(folder), "PYTHONPATH": f"{TOOLS}{os.pathsep}{HERE / 'place'}"}
-    have_uv = subprocess.run(["which", "uv"], capture_output=True).returncode == 0
+    have_uv = shutil.which("uv") is not None
     runner = ["uv", "run", "-q", *(w for lib in LIBRARIES for w in ("--with", lib)), "python"] if have_uv else [sys.executable]
     job = subprocess.Popen(
         [*runner, *map(str, args)], env=env, cwd=HERE / "place", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
