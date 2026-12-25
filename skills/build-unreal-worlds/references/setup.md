@@ -21,5 +21,6 @@ The first start compiles shaders and can take several minutes.
 - **Caches** go into the project's `DerivedDataCache`, set in its `DefaultEngine.ini`. Expect about 13 GB in all for a small corner.
 - **Scripts in the editor** receive `PROJECT`, `WORLD` and `ARGS`, and may use `await`. What they print comes back to you.
 - **Long imports** keep the editor busy. Wait for the reply; a second request meanwhile is refused or delayed.
+- **A pop-up window in the editor blocks every tool.** `ue.py` reports it. Ask the person to answer it, or, in the project's own editor, find its cause in `Saved/Logs`.
 - **`ue.py quit`** saves everything before it closes the editor.
 - **Epic's files belong to Epic.** `new_project.py` copies the first-person template from the installed engine into the project. It stays there and out of any repository.

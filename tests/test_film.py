@@ -3,6 +3,7 @@
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
 
 import numpy as np
@@ -25,6 +26,12 @@ class Path(unittest.TestCase):
     def test_the_same_plan_gives_the_same_walk(self):
         plan = json.loads((ROOT / "examples/store-corner/film.json").read_text())
         self.assertEqual(film.camera_path(plan), film.camera_path(plan))
+
+
+class Render(unittest.TestCase):
+    def test_a_path_that_was_refused_is_not_filmed(self):
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(SystemExit, "path"):
+            film.render(pathlib.Path(folder), "take", True)
 
 
 if __name__ == "__main__":

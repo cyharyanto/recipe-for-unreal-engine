@@ -25,6 +25,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | A finding without an ending comes back. A reviewer had described the lamp's missing glass; it was neither fixed nor listed. | Eye |
 | The same facts give the same bytes, so a rewrite can be proven to change nothing. | Live, 18 files compared |
 | Rebuilding from nothing finds the steps that lived only in somebody's hands. The first rebuild brought back brown cards in the conifers, because removing them had been done by hand. | Live |
+| A second use of the tools finds what the first could not: a render that waited for ever when its path had been refused, and a template part that was only missed after the editor was started again. | Live |
 | Walk tests with real key presses find what traces miss, such as a walker who climbs loose stones. | Live |
 | A test must stop the job when it fails. A filtered log once hid a refused import, and the next test passed against the old wall. | Live |
 | One walk test read an eye height of 1.36 m. It has not come back, and the cause is unknown. | Live, open |

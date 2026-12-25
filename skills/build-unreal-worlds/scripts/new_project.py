@@ -84,6 +84,18 @@ def find_engine():
     return usable[-1][1]
 
 
+def copy_template(templates, folder):
+    """The walking template with everything it refers to. Without the mannequin, Unreal asks about a broken Blueprint
+    each time somebody presses Play, and the question blocks every tool."""
+    first_person, resources, content = templates / "TP_FirstPersonBP", templates / "TemplateResources/High", folder / "Content"
+    for part in ("Blueprints", "Anims"):
+        shutil.copytree(first_person / "Content/FirstPerson" / part, content / "FirstPerson" / part)
+    for part in ("Input", "Characters"):
+        shutil.copytree(resources / part / "Content", content / part)
+    (folder / "Config").mkdir()
+    shutil.copy(first_person / "Config/DefaultInput.ini", folder / "Config")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("folder", type=pathlib.Path)
@@ -103,13 +115,7 @@ def main():
     if not version or version < OLDEST:
         raise SystemExit(f"Unreal {OLDEST[0]}.{OLDEST[1]} or newer is needed. Found {version} in {engine}.")
 
-    templates = projects_path(engine) / "Templates"
-    first_person, content = templates / "TP_FirstPersonBP", folder / "Content"
-    for part in ("Blueprints", "Anims"):
-        shutil.copytree(first_person / "Content/FirstPerson" / part, content / "FirstPerson" / part)
-    shutil.copytree(templates / "TemplateResources/High/Input/Content", content / "Input")
-    (folder / "Config").mkdir()
-    shutil.copy(first_person / "Config/DefaultInput.ini", folder / "Config")
+    copy_template(projects_path(engine) / "Templates", folder)
     (folder / "Config/DefaultEngine.ini").write_text(ENGINE_INI.format(project=projects.for_unreal(folder)), encoding="utf-8")
     uproject = {
         "FileVersion": 3,

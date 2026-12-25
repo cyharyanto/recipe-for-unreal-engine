@@ -90,18 +90,22 @@ def frames(project, name):
 
 
 def render(project, name, preview):
+    ready = project / "Intermediate/film/ready"
+    if not ready.exists():
+        raise SystemExit("The last camera path was refused or never made. Run: film.py path WORLD")
     count = len(json.loads((project / "Intermediate/film/path.json").read_text())["x"])
     folder = project / "Intermediate" / "film" / name
     size, samples = (960, 1) if preview else (1920, 12)
     Editor(project).run(EDITOR / "film_render.py", name, size, samples, 1, "tsr", 0, count)
-    before, last = time.time(), 0
+    before, last, idle = time.time(), 0, 0
     while not (folder / "done.txt").exists():
         time.sleep(2)
         if time.time() - before > 60:
             now = len(frames(project, name))
             print(f"{now} of {count} frames", flush=True)
-            if now == last and now:
-                raise SystemExit("No new frame for a minute. Look at the editor.")
+            idle = 0 if now > last else idle + 1
+            if idle >= (1 if now else 4):  # the first frame waits for shaders, so it gets longer
+                raise SystemExit("No new frame arrives. Look at the editor: it may still be in play mode, or the path was not made.")
             before, last = time.time(), now
     if (folder / "done.txt").read_text() != "True" or len(frames(project, name)) != count:
         raise SystemExit("The render ended without all its frames.")
@@ -242,8 +246,11 @@ def main(argv):
         pose = camera_path(json.loads((pathlib.Path(argv[1]) / (argv[2] if len(argv) > 2 else "film.json")).read_text()))
         target = project / "Intermediate/film/path.json"
         target.parent.mkdir(parents=True, exist_ok=True)
+        ready = target.with_name("ready")
+        ready.unlink(missing_ok=True)
         target.write_text(json.dumps(pose))
         Editor(project).run(EDITOR / "film_sequence.py")
+        ready.touch()  # only a path that passed its check may be rendered
     elif command == "render":
         render(project, argv[1], "preview" in argv[2:])
     elif command == "sheet":
