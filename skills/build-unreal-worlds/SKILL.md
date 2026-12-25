@@ -50,9 +50,9 @@ Settle what "finished" means, because it decides what you check:
 | Film or stills | the frames that will be shown hold up, far and near, also in motion | filmed twice |
 | Game | it plays well at its frame rate, with clear routes and solid ground | open: ask more, promise less |
 
-Reference pictures set the mood. Invent an original place, unless the person owns or asks for a real one.
+Reference pictures set the mood. Invent an original place, unless the person owns or asks for a real one. A real place keeps the names and landmarks that people know it by, and what the world is for decides whose permission is needed first.
 
-For an imagined world, a place from history, or one that may grow into a living city, `references/kinds-of-worlds.md` has advice worth a look at this point. It recommends and does not require.
+For a real place, an imagined world, a place from history, or one that may grow into a living city, `references/kinds-of-worlds.md` has advice worth a look at this point. It recommends and does not require.
 
 ### 2. Make the project
 
@@ -119,7 +119,7 @@ When you do a job by hand for the second time, make it a tool with a test. **Bef
 ## What to read when
 
 - `references/setup.md`: before the first command, and when the editor does not answer.
-- `references/kinds-of-worlds.md`: when the place is imagined, historical or meant to grow. Advice, to use as it fits.
+- `references/kinds-of-worlds.md`: when the place is real, imagined, historical or meant to grow. Advice, to use as it fits.
 - `references/building.md`: before you generate geometry, plant or make materials.
 - `references/assets.md`: before you use anything you did not make, and before you make any media with AI.
 - `references/reviewing.md`: before you call a stage finished.

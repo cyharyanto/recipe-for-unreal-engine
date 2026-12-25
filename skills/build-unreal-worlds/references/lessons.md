@@ -29,6 +29,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Movement that is switched on may still not be seen. Animals had breathed and nodded through three versions of a film; measured against the sway of the camera it was a few pixels, and a whole flock had no movement of the head at all. | Eye, then live |
 | Two lights in one walk read as two places. A film that went from noon to evening was taken for a mix of two scenes. | Eye |
 | A camera that rests on each main thing, turns slowly and keeps its shutter open longer was asked for as soon as somebody watched the film as a film. | Eye |
+| A real place is known by its names and its landmarks. An agent gave well-known buildings invented names and put figures of its own on a famous monument, out of care for the rights of others. To the person who knew the place well, it was no longer that place. | Eye, by the person |
 | Things that contradict each other are found by asking about sense, apart from realism: candles lit at noon, a print on the wall before it could be made. | Live, one review |
 
 ## Checks

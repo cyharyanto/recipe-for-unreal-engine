@@ -1,6 +1,25 @@
-# Advice for three kinds of worlds
+# Advice for four kinds of worlds
 
 These are recommendations. Take what helps the place in hand, leave the rest, and let the person's wishes decide. Each one is a question worth asking before anything is built, because the answer is cheap then.
+
+## A real place
+
+What should hold: **somebody who knows the place finds their way in it, by the names and landmarks that they would use there.**
+
+- **Keep what people know it by.** The names of streets, stations and well-known buildings, the statue on the square, the colour of the old hotel. People meet at these and give directions by them. An invented name or figure takes away what the person asked for.
+- **Ask what the world is for, before you build a landmark.** A statue or a building may still belong to its artist or architect, also when it stands in the street. The purpose decides what comes next:
+
+| Purpose | What to do |
+|---|---|
+| For oneself, or shared without profit | Build the real one from your own study of it. Name its makers in the credits, and say that the work is not for profit. Tell the person once, in a sentence or two, which risk is left. Then the choice is theirs. |
+| Earns money, promotes something, or gives the model away for others to use | Ask for the makers' permission first. Until it is there, build the rest and leave that spot open. |
+
+- **Say it when you would leave something out.** Whatever is changed or missing is told to the person before it is built, with the reason, so that nobody finds a stranger on the pillar in the finished film.
+- **Look the rule up before you quote it.** Countries differ in what they allow in public places, and the country where a film is shown counts too. Name the source, say what is unclear, and leave a legal judgement to a lawyer.
+- **A name tells where you are, and a logo is a brand's own drawing.** Plain lettering is often enough to recognise a place.
+- **Limit:** models of other people's landmarks stay out of this repository.
+
+*For example: note in `assets.csv` who made the landmark, what the world is for and what was decided. When the purpose changes, that line is the first to look at.*
 
 ## An imagined world
 
@@ -29,4 +48,4 @@ Perhaps the corner becomes a town, or a game in which years pass. A little data 
 - **Keep a simulation apart from what is seen.** Rules about people, money and time are easier to test when they run without pictures.
 - **Stop where it starts to cost.** If this slows down the place that was asked for, take the simpler way and note it.
 
-How this is known: taken from an earlier method for building worlds, and from the first example where it is named. None of the three has been tried here as a whole.
+How this is known: the advice on real places comes from a person who knew the place that was being built. The rest is taken from an earlier method for building worlds, and from the first example where it is named. None of the four has been tried here as a whole.
