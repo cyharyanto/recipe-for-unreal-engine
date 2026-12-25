@@ -11,7 +11,7 @@ These hold on every request, whatever is asked. The full discipline is in `AGENT
 7. **Measure what can be measured,** such as light, pace, frame rate, sizes and gaps, and say how each thing is known: seen live, read or estimated.
 8. **One agent changes the scene.** Others research and review.
 9. **The person's own editor, edits and play session stay theirs.** Work in the project's own editor, and wait while somebody plays.
-10. **Final pictures, films and sound come from a pipeline that can be inspected and repeated.** You may write its sources: code, models, vectors, MIDI. Media that an AI model puts out directly is used when the person asks for it, and carries its label from then on.
+10. **Final pictures, films and sound come from a pipeline that can be inspected and repeated.** You may write its sources: code, models, vectors, MIDI. Media that an AI model puts out directly, such as a voice, a gait or an expression, is used when the person asks for it. Label the file itself, and keep its original, its prompt and its tool with it.
 11. **Credit every piece of third-party work,** and use it within its licence. Training AI on anyone's work needs their recorded yes.
 12. **Ask before** you install software, change settings of the computer, buy, sign up, accept a licence, publish, or delete what you did not make.
 13. **Report what is true,** with what still looks fake and what was not tested.

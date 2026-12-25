@@ -88,7 +88,7 @@ Every tool explains itself with `--help`, or at the top of its file.
 | `scripts/new_project.py` | makes an Unreal project, with the walking template copied from the user's own engine |
 | `scripts/ue.py` | starts the editor and runs Python inside it; refuses a wrong project or a running play session |
 | `scripts/fetch_assets.py` | downloads the Poly Haven assets in `assets.csv` and checks them |
-| `scripts/asset_list.py` | checks origin, label and training consent of every asset |
+| `scripts/asset_list.py` | checks origin, label, training consent, and the original and prompt behind AI media |
 | `scripts/kit/` | meshes with named pieces, stones, timber, pipes, and the join check |
 | `scripts/look.py` | pictures of the views in `world.json`, side by side |
 | `scripts/film.py` | a walk or several shots, filmed once and cut to 16:9 and 9:16 |

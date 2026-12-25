@@ -22,7 +22,7 @@ It is meant to grow into a recipe for any world: architecture, films and games, 
 
 The assistant writes sources: code, 3D shapes, layouts. Ordinary tools turn them into the picture and the sound, and anyone can open those sources, correct them and run them again.
 
-Images, films and sound that come straight out of an AI model are a different thing. You may use them, for example for a dream world of your own. They carry a label from then on, and so does everything made from them. This repository contains none.
+Images, films and sound that come straight out of an AI model are a different thing. You may use them, for example for a dream world of your own. Generative AI is also welcome for what is derived, such as a voice from your text, or the way an animal walks from your footage. The file itself carries a label, and its original, its prompt and its tool are kept beside it, so anyone can review it or make it again. This repository contains none.
 
 People's work is used to train AI only with their recorded yes. The licence of this repository is MIT, which leaves others free in what they do with its code; this is the wish that goes with it.
 
