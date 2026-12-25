@@ -15,6 +15,9 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Motion shows what stills hide. The first preview walk brought two faults to light within minutes. | Eye |
 | A 4.2 m street felt like a plaza at eye level, and 3.5 m like a street. | Live |
 | Colour can be measured. Photographs of grass had a saturation of 0.25 to 0.39; the first generated grass had 0.57. | Live |
+| A viewer's first words name what matters. A post behind somebody's head and a mood that had turned sad were named at once, after the builder had passed both. | Eye |
+| People cut out of a photograph look pasted in when the light differs. Moving them from hard sun into open shade did more than any correction of colour. | Live |
+| Things that contradict each other are found by asking about sense, apart from realism: candles lit at noon, a print on the wall before it could be made. | Live, one review |
 
 ## Checks
 
@@ -29,6 +32,9 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Walk tests with real key presses find what traces miss, such as a walker who climbs loose stones. | Live |
 | A test must stop the job when it fails. A filtered log once hid a refused import, and the next test passed against the old wall. | Live |
 | One walk test read an eye height of 1.36 m. It has not come back, and the cause is unknown. | Live, open |
+| Hidden pieces still count. A hidden tripod stopped the camera's path until its collision was off for the whole actor. | Live |
+| Leaving folders out of a copy by name also leaves out others of the same name. Skipping the downloaded `cutouts` lost the leaf textures in `Content`. | Live |
+| A guess about a broken model costs more than a close look. Dark holes in a scanned animal looked like faces turned inside out; they were small gaps, and a two-sided material closed them. | Live |
 
 ## Unreal and its surroundings
 
@@ -51,3 +57,4 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 |---|---|
 | Epic removed its limits on using the engine with generative AI on 30 October 2026, according to its change log. The current licence text has not been read here. | Read in search summaries only, open |
 | Poly Haven assets are CC0, and its API asks for a named client and a visible credit. | Read |
+| A model can carry an open licence and still be a scan of somebody's toy or sculpture. The licence of the scan does not settle the rights in the thing. Keep such models out of anything you publish. | Read, on the pages of the models |

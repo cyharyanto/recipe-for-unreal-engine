@@ -18,13 +18,13 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 **The same way of working serves a game.** Routes, collision, frame rate and packaging are checked as strictly as looks. Nobody has tried it here yet.
 
-**A film has shots, not only a walk.** Lenses, cuts, moving things and light that is set for each shot.
+**A film moves like a film.** Shots can be joined with cuts today. Still open: fades and music in the film tool, lenses for each shot, light that a plan sets for each shot, and things that move.
 
 **A place can be entered.** Interiors to the same standard as the street.
 
 **One corner becomes a town.** Buildings come from rules that take a plot, a use, a wealth, an age and a condition, so that a street of twenty is twenty different houses.
 
-**People and animals live in it.**
+**People and animals live in it.** A cut-out photograph works for one shot from the front. People who can be seen from all sides, animals that move, and models that may be published are still open.
 
 **Dream worlds are welcome.** A place may be made of jellybeans. Its joins, its light and its labels are held to the same standard.
 
