@@ -42,6 +42,25 @@ class Tripod(unittest.TestCase):
         self.assertGreater(np.ptp(film.camera_path(self.PLAN)["yaw"]), 0.1)
 
 
+class Spin(unittest.TestCase):
+    INTO = {"into": [0, 0, 1], "from": 0.8, "fastest": 1.3, "until": 2.1, "turn": 270}
+    OUT = {"out_of": [0, 0, 1], "from": -0.5, "fastest": 0, "until": 0.8, "turn": 270}
+
+    def test_two_shots_make_one_movement(self):
+        t = np.arange(0, 1.3, 0.001)
+        a, b = film.spin(self.INTO, t), film.spin(self.OUT, np.arange(0, 1, 0.001))
+        speed = np.diff(np.r_[a["spin_turn"], b["spin_turn"] + 270]) / 0.001
+        self.assertLess(np.abs(np.diff(speed)).max(), 6)  # no jump at the cut
+        self.assertAlmostEqual(t[np.argmax(speed[:1299])], 1.3, delta=0.01)
+        self.assertEqual((a["spin_turn"][0], b["spin_turn"][-1]), (0, 0))
+
+    def test_it_is_close_and_looks_straight_at_the_thing_at_the_cut(self):
+        a, b = film.spin(self.INTO, np.array([1.3])), film.spin(self.OUT, np.array([0.0]))
+        for p in (a, b):
+            self.assertAlmostEqual(p["spin_near_part"][0], 1, places=3)
+            self.assertAlmostEqual(p["spin_look"][0], 1, places=3)
+
+
 class Rest(unittest.TestCase):
     PLAN = {"fps": 30, "eye": 1.6, "fov_deg": 70, "path": [[0, 0, 0], [10, 0, 0]], "look": [[0, 5, 0, 1.6], [10, 5, 0, 1.6]]}
 

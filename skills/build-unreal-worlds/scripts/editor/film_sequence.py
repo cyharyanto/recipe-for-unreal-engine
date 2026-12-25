@@ -63,6 +63,25 @@ for i in range(0, N - 3, 3):  # shoulders and head against everything solid; 0.2
 print("ground", round(min(z), 2), round(max(z), 2), "bumped into", hits or "nothing")
 if hits:
     raise RuntimeError(f"The camera would touch something, at these seconds: {hits}. Move the path in film.json.")
+pitch = [math.degrees(math.atan2(q["target_z"][i] - (e[i] + q["eye"]), q["target_d"][i])) + q["pitch_add"][i] for i in range(N)]
+yaw, roll = list(q["yaw"]), list(q["roll"])
+if q.get("spin_at"):  # a flight into a thing or out of it, from the place where the camera would stand; it may pass through what it films
+    F = V(*(100 * k for k in q["spin_at"]))
+    for i in range(N):
+        away, look = pts[i] - F, q["spin_look"][i]
+        far = away.length()
+        part = q["spin_near_part"][i]
+        way = away / far
+        if q.get("spin_along"):  # the last of the way is straight on, so that the thing is met square and not from the side
+            on = V(*q["spin_along"])
+            way = way * (1 - part) + on / on.length() * part
+            way = way / way.length()
+        pts[i] = F + way * (far * math.exp(-math.log(far / (100 * q["spin_near"])) * part))
+        to = F - pts[i]
+        dy = (math.degrees(math.atan2(to.y, to.x)) - yaw[i] + 180) % 360 - 180
+        yaw[i] += dy * look
+        pitch[i] += (math.degrees(math.atan2(to.z, math.hypot(to.x, to.y))) - pitch[i]) * look
+        roll[i] += q["spin_turn"][i]
 A = "/Game/World/Film"
 n = "Walk"
 if unreal.EditorAssetLibrary.does_asset_exist(f"{A}/{n}"):
@@ -91,8 +110,7 @@ sec.set_start_frame_bounded(False)
 sec.set_end_frame_bounded(False)
 ch = sec.get_all_channels()
 for i in range(N):
-    p = math.degrees(math.atan2(q["target_z"][i] - (e[i] + q["eye"]), q["target_d"][i])) + q["pitch_add"][i]
-    for k, v in enumerate((pts[i].x, pts[i].y, pts[i].z, q["roll"][i], p, q["yaw"][i])):
+    for k, v in enumerate((pts[i].x, pts[i].y, pts[i].z, roll[i], pitch[i], yaw[i])):
         ch[k].add_key(unreal.FrameNumber(i), v, interpolation=unreal.MovieSceneKeyInterpolation.LINEAR)
 cut = s.add_track(unreal.MovieSceneCameraCutTrack).add_section()
 cut.set_range(-1, N + 1)

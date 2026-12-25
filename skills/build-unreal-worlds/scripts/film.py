@@ -17,6 +17,9 @@ In place of "look", "gaze" holds [from, until, x, y, z]: the eyes rest on that p
 "hand" says how much the camera moves by itself: 1 in the hand, 0.2 steadied, 0 on a tripod. "rest" says how alive somebody is who
 stands and looks: 1 is a person, who shifts weight and breathes, and 0 is a post. It is 1 unless the camera is on a tripod. "ease" is how many seconds a start,
 a stop or a turn is softened over. "shutter" is the part of each frame that the shutter is open: 0.5 as in films, more is softer.
+"spin" is one way to carry the viewer from one shot into the next: the camera flies into a thing or out of it while it turns: {"into": [x, y, z]} or {"out_of": [x, y, z]},
+with "from", "fastest" and "until" in seconds of this shot, "turn" in degrees and "near" in metres; "along" [x, y, z] is the side from which the thing is met head-on. Give both shots the same times, as seen
+from their cut, with "fastest" on the cut: then it is one movement, and nothing jumps.
 """
 
 import json
@@ -105,13 +108,44 @@ def camera_path(film):
         f"{len(t)} frames, {len(t) / fps:.1f} s, {speed.sum() / fps:.1f} m. Pace {pace} m/s, "
         f"at most {speed.max():.2f}. Fastest turn {turning.max():.0f} degrees a second, at {t[turning.argmax()]:.1f} s."
     )
+    if "spin" in film:
+        pose |= spin(film["spin"], t)
     return {
         **{k: v.tolist() for k, v in pose.items()},
+        "spin_at": (film.get("spin") or {}).get("into") or (film.get("spin") or {}).get("out_of"),
+        "spin_near": (film.get("spin") or {}).get("near", 0.3),
+        "spin_along": (film.get("spin") or {}).get("along"),
         "fps": fps,
         "eye": film["eye"],
         "fov": film["fov_deg"],
         "shutter": film.get("shutter", 0.5),
     }
+
+
+def spin(plan, t):
+    """How far the turn, the approach and the look have come in every frame. One curve from rest to rest, fastest at the cut."""
+    start, peak, end = plan["from"], plan["fastest"], plan["until"]
+    part = (peak - start) / (end - start)
+    if not 0.2 <= part <= 0.8:
+        raise SystemExit("The spin is fastest too close to one of its ends. Keep 'fastest' between a fifth and four fifths of the way.")
+    a = 2.0
+    b = a * (1 - part) / part  # u^a (1-u)^b is highest at a / (a + b)
+    u = np.linspace(0, 1, 4001)
+    speed = u**a * (1 - u) ** b
+    done = np.r_[0, np.cumsum((speed[1:] + speed[:-1]) / 2)]
+    done /= done[-1]
+    at = lambda x: np.interp((x - start) / (end - start), u, done)
+    s, middle = at(t), float(at(np.array(peak)))
+    soft = lambda x: np.clip(x, 0, 1) ** 3 * (10 - 15 * np.clip(x, 0, 1) + 6 * np.clip(x, 0, 1) ** 2)
+    if "into" in plan:
+        return dict(
+            spin_turn=plan["turn"] * s, spin_near_part=np.clip(s / middle, 0, 1), spin_look=soft((t - start) / (0.75 * (peak - start)))
+        )
+    return dict(
+        spin_turn=plan["turn"] * (s - 1),
+        spin_near_part=np.clip((1 - s) / (1 - middle), 0, 1),
+        spin_look=soft((end - t) / (0.6 * (end - peak))),
+    )
 
 
 def gaze(points, t, place):
