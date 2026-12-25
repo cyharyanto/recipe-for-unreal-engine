@@ -39,6 +39,8 @@ Settle what "finished" means, because it decides what you check:
 
 Reference pictures set the mood. Invent an original place, unless the person owns or asks for a real one.
 
+For an imagined world, a place from history, or one that may grow into a living city, `references/kinds-of-worlds.md` has advice worth a look at this point. It recommends and does not require.
+
 ### 2. Make the project
 
 `references/setup.md` has the commands. The world's facts stay in a world folder, and the heavy Unreal project lies elsewhere. Use the project's own editor, on its own control port, so that an editor the person has open stays untouched.
@@ -98,6 +100,7 @@ When you do a job by hand for the second time, make it a tool with a test.
 ## What to read when
 
 - `references/setup.md`: before the first command, and when the editor does not answer.
+- `references/kinds-of-worlds.md`: when the place is imagined, historical or meant to grow. Advice, to use as it fits.
 - `references/building.md`: before you generate geometry, plant or make materials.
 - `references/assets.md`: before you use anything you did not make, and before you make any media with AI.
 - `references/reviewing.md`: before you call a stage finished.
