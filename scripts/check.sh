@@ -62,7 +62,7 @@ files="$(git ls-files --cached --others --exclude-standard)"
 # Engine files, models, textures, sound, film, fonts and archives stay out. The pictures in docs/images are our own renders.
 found="$(grep -iE '\.(uasset|umap|uproject|pak|ini|glb|gltf|bin|fbx|obj|blend|usd[acz]?|png|jpe?g|tga|exr|hdr|tiff?|webp|gif|psd|wav|mp3|ogg|flac|mp4|mov|webm|avi|ttf|otf|dll|exe|zip|7z|npz)$' <<<"$files" | grep -vE '^docs/images/[a-z0-9-]+\.jpg$' || true)"
 [ -z "$found" ] || bad "files that do not belong in public:" "$found"
-R='/ro''ot/'; G='generated with'' \['; C='co-author''ed-by:'; T='Security''Token='   # in parts, so that this file does not match itself
+R='/ro''ot/'; G='generated with'' \[?(claude|codex|chatgpt|copilot|cursor|gemini)|claude\.ai/code/''session'; C='co-author''ed-by:'; T='Security''Token='   # in parts, so that this file does not match itself
 search() { git grep --untracked -nIiE "$1" -- . || true; }
 found="$(git grep --untracked -nIE "(/home/[a-z][a-z0-9_-]*/|/Users/[A-Za-z][A-Za-z0-9_-]*/|[A-Z]:[\\\\/]+Users[\\\\/]+[A-Za-z]|$R)" || true)"
 [ -z "$found" ] || bad "personal paths:" "$found"

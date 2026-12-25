@@ -18,6 +18,23 @@ You describe a place. An AI assistant such as Claude Code plans it with you, bui
 
 It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed. Today it has built one corner and filmed one walk. [ROADMAP.md](ROADMAP.md) shows what comes next.
 
+## What this adds to Unreal
+
+**Unreal gives an agent the tools. This recipe adds the discipline.**
+
+Since version 5.9, Unreal can connect agents such as Claude Code directly to the editor. They can build levels, run renders and look at screenshots there ([Epic's announcement](https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274)). This recipe stands on that work and drives Unreal through the engine's own control server. The two complement each other:
+
+| With Unreal, an agent can | The discipline says |
+|---|---|
+| build almost anything | agree first on what the place is, and find out how such things are really built |
+| look at the scene | look after every step, from above, at eye level and close up, part by part |
+| place and change objects | measure that every part meets what holds it, and stop when it does not |
+| keep a project | keep the facts as data, so that the world can be checked, changed and built again |
+| generate images and models | label what an AI model made, and keep its original and its prompt |
+| finish quickly | let fresh eyes judge it, and say what still looks fake |
+
+As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is still to be shown. That test comes first on the [roadmap](ROADMAP.md).
+
 ## About AI and art
 
 The assistant writes sources: code, 3D shapes, layouts. Ordinary tools turn them into the picture and the sound, and anyone can open those sources, correct them and run them again.
@@ -31,6 +48,7 @@ People's work is used to train AI only with their recorded yes. The licence of t
 - **Windows** with [Unreal Engine](https://www.unrealengine.com/download) 5.8 or newer
 - **Templates and Feature Packs**, an option of the engine in the Epic Games Launcher; the walking person comes from there
 - **WSL2** (Linux inside Windows) with Python 3.10 or newer and [uv](https://docs.astral.sh/uv/), which fetches everything else
+- **git 2.42 or newer** in WSL, to clone this repository; it uses the newer SHA-256 format
 - **A graphics card** of any maker with hardware ray tracing. 8 GB of memory or more is our advice; with less, start small
 - **20 GB** free on a Windows drive for the example
 - **An AI assistant** that runs commands and can look at images

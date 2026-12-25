@@ -68,6 +68,8 @@ def credits(rows):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2 or "--help" in sys.argv:
+        sys.exit(__doc__)
     found = problems(read(sys.argv[1]), ai_media="--no-ai-media" not in sys.argv)
     print("\n".join(found) or "Every asset is declared.")
     sys.exit(bool(found))

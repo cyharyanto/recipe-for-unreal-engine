@@ -2,6 +2,7 @@ name: checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]  # an edited title or text becomes the commit too, so it is checked again
   push:
     branches: [main]
 
