@@ -5,19 +5,26 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
-import film
+from filming import camera, cutting, rendering
+from project import Project
+from ue import ScriptFailed
+
+
+def a_project(folder):
+    return Project(pathlib.Path(folder), "Mine", 8020, "C:\\UE")
 
 
 class Path(unittest.TestCase):
     def test_every_example_walks_at_a_human_pace(self):
         for file in (ROOT / "examples").glob("*/film.json"):
             plan = json.loads(file.read_text())
-            p = film.camera_path(plan)
+            p = camera.plan_camera(plan)
             speed = np.hypot(np.gradient(p["x"]), np.gradient(p["y"])) * p["fps"]
             self.assertLess(speed.max(), 1.6, file)
             self.assertTrue(30 <= len(p["x"]) / p["fps"] <= 60, file)
@@ -25,21 +32,21 @@ class Path(unittest.TestCase):
 
     def test_the_same_plan_gives_the_same_walk(self):
         plan = json.loads((ROOT / "examples/store-corner/film.json").read_text())
-        self.assertEqual(film.camera_path(plan), film.camera_path(plan))
+        self.assertEqual(camera.plan_camera(plan), camera.plan_camera(plan))
 
 
 class Tripod(unittest.TestCase):
     PLAN = {"fps": 30, "eye": 1.5, "fov_deg": 70, "path": [[0, 4, 2], [5, 2, 2]], "look": [[0, 0, 2, 1.5], [5, 0, 2, 1.5]]}
 
     def test_on_a_tripod_the_camera_stays_square_to_what_it_faces(self):
-        p = film.camera_path({**self.PLAN, "hand": 0})
+        p = camera.plan_camera({**self.PLAN, "hand": 0})
         for still in ("bob", "roll", "pitch_add"):
             self.assertEqual(np.ptp(p[still]), 0, still)
         self.assertLess(np.ptp(p["yaw"]), 1e-9)
         self.assertLess(np.ptp(p["y"]), 1e-9)
 
     def test_in_the_hand_it_moves_a_little(self):
-        self.assertGreater(np.ptp(film.camera_path(self.PLAN)["yaw"]), 0.1)
+        self.assertGreater(np.ptp(camera.plan_camera(self.PLAN)["yaw"]), 0.1)
 
 
 class Spin(unittest.TestCase):
@@ -48,14 +55,14 @@ class Spin(unittest.TestCase):
 
     def test_two_shots_make_one_movement(self):
         t = np.arange(0, 1.3, 0.001)
-        a, b = film.spin(self.INTO, t), film.spin(self.OUT, np.arange(0, 1, 0.001))
+        a, b = camera.spin_progress(self.INTO, t), camera.spin_progress(self.OUT, np.arange(0, 1, 0.001))
         speed = np.diff(np.r_[a["spin_turn"], b["spin_turn"] + 270]) / 0.001
         self.assertLess(np.abs(np.diff(speed)).max(), 6)  # no jump at the cut
         self.assertAlmostEqual(t[np.argmax(speed[:1299])], 1.3, delta=0.01)
         self.assertEqual((a["spin_turn"][0], b["spin_turn"][-1]), (0, 0))
 
     def test_it_is_close_and_looks_straight_at_the_thing_at_the_cut(self):
-        a, b = film.spin(self.INTO, np.array([1.3])), film.spin(self.OUT, np.array([0.0]))
+        a, b = camera.spin_progress(self.INTO, np.array([1.3])), camera.spin_progress(self.OUT, np.array([0.0]))
         for p in (a, b):
             self.assertAlmostEqual(p["spin_near_part"][0], 1, places=3)
             self.assertAlmostEqual(p["spin_look"][0], 1, places=3)
@@ -65,13 +72,13 @@ class Rest(unittest.TestCase):
     PLAN = {"fps": 30, "eye": 1.6, "fov_deg": 70, "path": [[0, 0, 0], [10, 0, 0]], "look": [[0, 5, 0, 1.6], [10, 5, 0, 1.6]]}
 
     def test_somebody_who_stands_and_looks_moves_a_little_and_softly(self):
-        p = film.camera_path({**self.PLAN, "hand": 0.2})
+        p = camera.plan_camera({**self.PLAN, "hand": 0.2})
         self.assertTrue(0.01 < np.ptp(p["y"]) < 0.08)
         self.assertTrue(0.5 < np.ptp(p["yaw"]) < 2.5)
         self.assertLess(np.abs(np.diff(p["yaw"])).max() * 30, 3)
 
     def test_a_tripod_stands_still(self):
-        p = film.camera_path({**self.PLAN, "hand": 0})
+        p = camera.plan_camera({**self.PLAN, "hand": 0})
         self.assertEqual([np.ptp(p[k]) for k in ("x", "y", "bob", "yaw", "pitch_add", "roll")], [0] * 6)
 
 
@@ -82,41 +89,71 @@ class Gaze(unittest.TestCase):
         return np.degrees(np.arctan2(y - np.array(p["y"]), x - np.array(p["x"])))
 
     def test_the_eyes_stay_on_their_point_while_the_feet_walk(self):
-        p = film.camera_path({**self.PLAN, "gaze": [[0, 3, 5, 4, 1.5], [4, 6, 12, 0, 1.5]]})
+        p = camera.plan_camera({**self.PLAN, "gaze": [[0, 3, 5, 4, 1.5], [4, 6, 12, 0, 1.5]]})
         self.assertLess(np.abs(np.array(p["yaw"]) - self.angle_to(p, 5, 4))[:90].max(), 0.01)
         self.assertLess(np.abs(np.array(p["yaw"]) - self.angle_to(p, 12, 0))[121:].max(), 0.01)
 
     def test_the_head_turns_the_short_way(self):
-        p = film.camera_path({**self.PLAN, "gaze": [[0, 1, -5, 0.5, 1.5], [3, 6, -5, -0.5, 1.5]]})
+        p = camera.plan_camera({**self.PLAN, "gaze": [[0, 1, -5, 0.5, 1.5], [3, 6, -5, -0.5, 1.5]]})
         self.assertLess(np.ptp(p["yaw"]), 30)
 
 
 class Join(unittest.TestCase):
-    def shots(self, folder, **counts):
+    def shots(self, project, **counts):
         for name, count in counts.items():
-            (folder / "Intermediate/film" / name).mkdir(parents=True)
+            (project.film_work / name).mkdir(parents=True)
             for i in range(count):
-                (folder / "Intermediate/film" / name / f"{i:05d}.png").write_text(f"{name}{i}")
+                (project.film_work / name / f"{i:05d}.png").write_text(f"{name}{i}")
 
     def test_shots_follow_each_other_in_the_order_given(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder = pathlib.Path(tmp)
-            self.shots(folder, a=2, b=3)
-            film.join(folder, ["a", "b"])
-            joined = film.frames(folder, film.join(folder, ["b", "a"]))  # a second, shorter or other film replaces the first
+            project = a_project(tmp)
+            self.shots(project, a=2, b=3)
+            cutting.join_shots(project, ["a", "b"])
+            joined = rendering.frame_files(
+                project, cutting.join_shots(project, ["b", "a"])
+            )  # a second, shorter or other film replaces the first
             self.assertEqual([f.read_text() for f in joined], ["b0", "b1", "b2", "a0", "a1"])
             self.assertEqual(joined[-1].name, "00004.png")
 
     def test_a_shot_without_frames_is_named(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, "missing"):
-            self.shots(pathlib.Path(tmp), a=1)
-            film.join(pathlib.Path(tmp), ["a", "missing"])
+            self.shots(a_project(tmp), a=1)
+            cutting.join_shots(a_project(tmp), ["a", "missing"])
 
 
 class Render(unittest.TestCase):
+    def test_a_path_that_touches_something_is_not_filmed_even_after_a_good_one(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(rendering, "unreal_path", str):
+            path = rendering.CameraPath(a_project(folder))
+            path.editor = mock.Mock()
+            path.put_in_level({"x": [0, 1]})
+            self.assertEqual(path.read(), {"x": [0, 1]})
+            path.editor.run_file.side_effect = lambda file, *_: self.refuse(file)
+            with self.assertRaises(ScriptFailed):
+                path.put_in_level({"x": [2]})
+            with self.assertRaisesRegex(SystemExit, "refused"):
+                path.read()
+
+    def refuse(self, file):
+        if file.name == "film_sequence.py":
+            raise ScriptFailed("The camera would touch something")
+
+    def test_a_render_that_failed_or_lost_frames_is_no_success(self):
+        for said, frames in (("False", 2), ("True", 1)):
+            with tempfile.TemporaryDirectory() as tmp:
+                project = a_project(tmp)
+                shot = project.film_work / "take"
+                shot.mkdir(parents=True)
+                for i in range(frames):
+                    (shot / f"{i:05d}.png").touch()
+                (shot / "done.txt").write_text(said)
+                with self.assertRaisesRegex(SystemExit, "without all its frames"):
+                    rendering.wait_for_render(project, "take", 2, shot / "done.txt")
+
     def test_a_path_that_was_refused_is_not_filmed(self):
         with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(SystemExit, "path"):
-            film.render(pathlib.Path(folder), "take", True)
+            rendering.render_shot(a_project(folder), "take", 960, 1)
 
 
 if __name__ == "__main__":

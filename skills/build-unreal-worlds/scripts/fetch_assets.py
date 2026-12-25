@@ -24,46 +24,54 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 import asset_list
-import project as projects
+from project import Project
 
 AGENT = {"User-Agent": "recipe-for-unreal-engine/0.0 (https://github.com/cyharyanto/recipe-for-unreal-engine)"}
 MAPS = (("Diffuse", "jpg"), ("nor_dx", "png"), ("Rough", "png"), ("AO", "png"))
 
 
-def get(url):
+def download(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=180) as r:
         return r.read()
 
 
-def files_of(name):
-    return json.loads(get(f"https://api.polyhaven.com/files/{name}"))
+def download_checked(url, md5):
+    data = download(url)
+    if hashlib.md5(data).hexdigest() != md5:
+        raise RuntimeError(f"The checksum of {url} is wrong.")
+    return data
 
 
-def inside(folder, relative):
+def list_files(name):
+    """What Poly Haven offers for one asset: {map: {size: {format: address and checksum}}}."""
+    return json.loads(download(f"https://api.polyhaven.com/files/{name}"))
+
+
+def path_inside(folder, relative):
+    """The path, when it stays inside the folder. A list from the internet must not write anywhere else."""
     path = (folder / relative).resolve()
     if folder.resolve() not in path.parents:
         raise ValueError(f"{relative} points outside {folder}")
     return path
 
 
-def fetch(job):
+def fetch_file(job):
+    """Downloads one file, unless it is there already and whole. Returns how many bytes came."""
     url, md5, path = job
     if path.exists() and hashlib.md5(path.read_bytes()).hexdigest() == md5:
         return 0
-    data = get(url)
-    if hashlib.md5(data).hexdigest() != md5:
-        raise RuntimeError(f"The checksum of {url} is wrong.")
+    data = download_checked(url, md5)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     return len(data)
 
 
-def blur(channel, radius):
+def blur_channel(channel, radius):
     image = Image.fromarray(np.clip(channel, 0, 255).astype("u1"))
     return np.asarray(image.filter(ImageFilter.GaussianBlur(radius))).astype(np.float32)
 
 
-def join_mask(colour_file, mask, out):
+def save_cut_out(colour_file, mask, out):
     """Colour and mask in one picture. Leaf colour is spread past the cut edge first, or the edges turn dark."""
     colour = np.asarray(Image.open(colour_file).convert("RGB")).astype(np.float32)
     if mask.mode.startswith("I"):
@@ -73,8 +81,8 @@ def join_mask(colour_file, mask, out):
     leaf = colour * alpha[..., None]
     filled, known = leaf.copy(), alpha.copy()
     for radius in (2, 6, 18, 60):
-        weight = blur(alpha * 255, radius) / 255
-        spread = np.stack([blur(leaf[..., i], radius) for i in range(3)], -1)
+        weight = blur_channel(alpha * 255, radius) / 255
+        spread = np.stack([blur_channel(leaf[..., i], radius) for i in range(3)], -1)
         here = (known < 0.5) & (weight > 0.012)
         filled[here] = spread[here] / weight[here][:, None]
         known[here] = 1
@@ -85,7 +93,7 @@ def join_mask(colour_file, mask, out):
     Image.fromarray(np.dstack([np.clip(filled, 0, 255), alpha * 255]).astype("u1"), "RGBA").save(out)
 
 
-def cut_outs(name, files, models, folder):
+def make_cut_outs(name, files, models, folder):
     """Makes NAME_rgba.png for each published mask of a model. Returns what it made."""
     made = []
     masks = [k for k in files if any(w in k.lower() for w in ("alpha", "opacity"))] or [k for k in files if "mask" in k.lower()]
@@ -101,15 +109,12 @@ def cut_outs(name, files, models, folder):
         out = folder / f"{stem}_rgba.png"
         if not colour or out.exists():
             continue
-        data = get(entry["url"])
-        if hashlib.md5(data).hexdigest() != entry["md5"]:
-            raise RuntimeError(f"The checksum of {entry['url']} is wrong.")
-        join_mask(colour[0], Image.open(io.BytesIO(data)), out)
+        save_cut_out(colour[0], Image.open(io.BytesIO(download_checked(entry["url"], entry["md5"]))), out)
         made.append(stem)
     return made
 
 
-def trim(models, name, source, keep, leave_out=()):
+def make_lighter_model(models, name, source, keep, leave_out=()):
     """A lighter model with only some of the source's objects, and without the surfaces in leave_out.
     Its files are hard links, so they take no extra space."""
     folder, original = models / name, models / source
@@ -125,11 +130,22 @@ def trim(models, name, source, keep, leave_out=()):
         n.update(mesh=i, name=n["name"].replace(source, name))
     g.update(nodes=nodes, scenes=[{"nodes": list(range(len(nodes)))}], scene=0)
     for item in g["buffers"] + g["images"]:
-        link = inside(folder, item["uri"])
+        link = path_inside(folder, item["uri"])
         link.parent.mkdir(parents=True, exist_ok=True)
         if not link.exists():
-            os.link(inside(original, item["uri"]), link)
+            os.link(path_inside(original, item["uri"]), link)
     (folder / f"{name}.gltf").write_text(json.dumps(g))
+
+
+def downloads_for(asset, files, store):
+    """(address, checksum, where it goes) for every file of one line in assets.csv."""
+    name, size = asset["name"], asset["size"]
+    if asset["kind"] == "texture":
+        maps = [(key, ending, files[key][size][ending]) for key, ending in MAPS if key in files]
+        return [(e["url"], e["md5"], store / "textures" / f"{name}_{key}.{ending}") for key, ending, e in maps]
+    model, folder = files["gltf"][size]["gltf"], store / "models" / name
+    parts = [(e["url"], e["md5"], path_inside(folder, path)) for path, e in model["include"].items()]
+    return [(model["url"], model["md5"], folder / f"{name}.gltf"), *parts]
 
 
 def main():
@@ -137,31 +153,20 @@ def main():
     p.add_argument("world", type=pathlib.Path)
     p.add_argument("--project")
     a = p.parse_args()
-    store = projects.find(a.project) / "Source_Assets"
+    store = Project.find(a.project).source_assets
     models = store / "models"
-    rows = asset_list.read(a.world / "assets.csv")
-    faults = asset_list.problems(rows)
+    rows = asset_list.read_assets(a.world / "assets.csv")
+    faults = asset_list.find_problems(rows)
     if faults:
         raise SystemExit("\n".join(faults))
     rows = [r for r in rows if r["source"].startswith("https://polyhaven.com/a/")]
     print(f"Fetching {len(rows)} assets. Powered by Poly Haven, https://polyhaven.com")
     with cf.ThreadPoolExecutor(8) as pool:
-        listed = dict(zip([r["name"] for r in rows], pool.map(lambda r: files_of(r["name"]), rows)))
-        jobs = []
-        for r in rows:
-            name, size, files = r["name"], r["size"], listed[r["name"]]
-            if r["kind"] == "texture":
-                for key, kind in MAPS:
-                    if key in files:
-                        e = files[key][size][kind]
-                        jobs.append((e["url"], e["md5"], store / "textures" / f"{name}_{key}.{kind}"))
-            else:
-                e = files["gltf"][size]["gltf"]
-                jobs.append((e["url"], e["md5"], models / name / f"{name}.gltf"))
-                jobs += [(i["url"], i["md5"], inside(models / name, path)) for path, i in e["include"].items()]
-        print(len(jobs), "files checked,", round(sum(pool.map(fetch, jobs)) / 1e6), "MB downloaded")
+        listed = dict(zip([r["name"] for r in rows], pool.map(lambda r: list_files(r["name"]), rows)))
+        jobs = [job for r in rows for job in downloads_for(r, listed[r["name"]], store)]
+        print(len(jobs), "files checked,", round(sum(pool.map(fetch_file, jobs)) / 1e6), "MB downloaded")
         plants = [r["name"] for r in rows if r["kind"] == "model"]
-        for made in pool.map(lambda n: cut_outs(n, listed[n], models, store / "cutouts"), plants):
+        for made in pool.map(lambda n: make_cut_outs(n, listed[n], models, store / "cutouts"), plants):
             if made:
                 print("cut-outs made:", *made)
     rules = a.world / "scans.json"
@@ -169,7 +174,7 @@ def main():
         for name, t in json.loads(rules.read_text()).get("trim", {}).items():
             if name.startswith("_"):
                 continue
-            trim(models, name, t["from"], t["keep"], t.get("leave_out", ()))
+            make_lighter_model(models, name, t["from"], t["keep"], t.get("leave_out", ()))
 
 
 if __name__ == "__main__":

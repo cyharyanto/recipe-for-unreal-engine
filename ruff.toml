@@ -1,5 +1,5 @@
 line-length = 140
-builtins = ["PROJECT", "WORLD", "ARGS", "call_tool"]
+builtins = ["PROJECT", "WORLD", "ARGS", "call_tool", "REQUEST"]
 
 [lint]
 # Mistakes only. Names in the generators are short on purpose, because they are formulas.

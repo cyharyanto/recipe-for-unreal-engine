@@ -23,12 +23,12 @@ ORIGINS = {
 }
 
 
-def read(path):
+def read_assets(path):
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
-def problems(rows, ai_media=True):
+def find_problems(rows, ai_media=True):
     """Every fault as one sentence. An empty list means the declaration is complete."""
     out, seen = [], set()
     for i, r in enumerate(rows, 2):
@@ -56,20 +56,21 @@ def problems(rows, ai_media=True):
     return out
 
 
-def notice(rows):
+def ai_media_notice(rows):
     """One line for the credits that names the AI media among these assets, or an empty string when there is none."""
     used = [f"{r['name']} ({r['ai_tool']})" for r in rows if r["origin"] == "ai-media"]
     return "AI-generated assets used: " + ", ".join(used) if used else ""
 
 
-def credits(rows):
+def write_credits(rows):
+    """The text that goes with a film or a picture: every asset with its author, licence and source."""
     lines = [f"{r['name']} by {r['author']}, {r['licence']}, {r['source']}" for r in rows]
-    return "\n".join(([notice(rows), ""] if notice(rows) else []) + lines) + "\n"
+    return "\n".join(([ai_media_notice(rows), ""] if ai_media_notice(rows) else []) + lines) + "\n"
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or "--help" in sys.argv:
         sys.exit(__doc__)
-    found = problems(read(sys.argv[1]), ai_media="--no-ai-media" not in sys.argv)
+    found = find_problems(read_assets(sys.argv[1]), ai_media="--no-ai-media" not in sys.argv)
     print("\n".join(found) or "Every asset is declared.")
     sys.exit(bool(found))

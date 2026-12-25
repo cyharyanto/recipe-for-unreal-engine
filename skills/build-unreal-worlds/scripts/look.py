@@ -9,39 +9,45 @@
 The names are views from the world's world.json. The single pictures lie beside the sheet, in full size.
 """
 
-import pathlib
 import sys
 
 from PIL import Image
 
-import project as projects
-from ue import Editor
+from command_line import take_option, take_project
+from ue import INSIDE, Editor
+
+SIZE = (960, 540)  # of one picture on the sheet
 
 
-def main(argv):
-    folder = None
-    if "--project" in argv:
-        i = argv.index("--project")
-        folder = argv[i + 1]
-        argv = argv[:i] + argv[i + 2 :]
-    if len(argv) < 4:
-        raise SystemExit(__doc__)
-    step, views = argv[0], argv[1:]
-    project = projects.find(folder)
-    Editor(project).run(pathlib.Path(__file__).parent / "editor" / "capture.py", f"steps/{step}", *views)
-    absent = [v for v in views if not (project / "Captures" / "steps" / step / f"{v}.png").exists()]
+def take_pictures(project, step, views):
+    """Returns the files, in the order of the views."""
+    files = [project.step_pictures / step / f"{view}.png" for view in views]
+    for old in files:
+        old.unlink(missing_ok=True)  # an old picture must not pass for a new one
+    Editor(project).run_file(INSIDE / "capture.py", f"steps/{step}", *views)
+    absent = [file.stem for file in files if not file.exists()]
     if absent:
         raise SystemExit(
             f"No camera in the level is called {', '.join(absent)}. Add the view to world.json, and run the world's scene script again."
         )
-    shots = [Image.open(project / "Captures" / "steps" / step / f"{v}.png").convert("RGB") for v in views]
-    w, h = 960, 540
-    sheet = Image.new("RGB", (w * 2, h * -(-len(shots) // 2)))
-    for i, shot in enumerate(shots):
-        sheet.paste(shot.resize((w, h), Image.LANCZOS), (i % 2 * w, i // 2 * h))
-    out = project / "Captures" / "steps" / f"{step}.jpg"
-    sheet.save(out, quality=90)
-    print(out)
+    return files
+
+
+def side_by_side(files):
+    width, height = SIZE
+    sheet = Image.new("RGB", (width * 2, height * -(-len(files) // 2)))
+    for i, file in enumerate(files):
+        sheet.paste(Image.open(file).convert("RGB").resize(SIZE, Image.LANCZOS), (i % 2 * width, i // 2 * height))
+    return sheet
+
+
+def main(arguments):
+    if len(take_option(arguments, "--project")[1]) < 4:
+        raise SystemExit(__doc__)
+    project, (step, *views) = take_project(arguments)
+    sheet = project.step_pictures / f"{step}.jpg"
+    side_by_side(take_pictures(project, step, views)).save(sheet, quality=90)
+    print(sheet)
 
 
 if __name__ == "__main__":

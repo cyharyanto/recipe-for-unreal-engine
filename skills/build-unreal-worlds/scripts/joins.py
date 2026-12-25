@@ -24,12 +24,14 @@ import sys
 import numpy as np
 from scipy.spatial import cKDTree
 
+from kit.surfaces import bounds, scatter_points, triangle_areas
+
 TOLERANCE = 0.010
 SPACING = 0.003
 MOST_POINTS = 400_000
 
 
-def load(folder, files="*.pieces.npz"):
+def load_pieces(folder, files="*.pieces.npz"):
     """{piece name: triangles [n, 3, 3]} from everything the generators wrote, or from some of the files."""
     pieces = {}
     for file in sorted(glob.glob(os.path.join(folder, files))):
@@ -39,40 +41,30 @@ def load(folder, files="*.pieces.npz"):
     return {name: np.concatenate(t) for name, t in pieces.items()}
 
 
-def box(tris):
-    return tris.min((0, 1)), tris.max((0, 1))
-
-
-def sample(tris, lo, hi):
+def sample_surface(tris, lo, hi):
     """Points spread over the part of a surface that lies inside a box."""
     tris = tris[((tris.max(1) >= lo) & (tris.min(1) <= hi)).all(1)].astype(float)
     if not len(tris):
         return np.empty((0, 3))
-    a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
-    area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
-    count = np.ceil(area / SPACING**2)
+    count = np.ceil(triangle_areas(tris) / SPACING**2)
     count = np.ceil(count * min(1.0, MOST_POINTS / count.sum())).astype(int)
-    i = np.repeat(np.arange(len(tris)), count)
-    u, v = np.random.default_rng(1).random((2, len(i)))
-    flip = u + v > 1
-    u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
-    p = np.r_[a[i] + u[:, None] * (b - a)[i] + v[:, None] * (c - a)[i], a, b, c]
+    p, _ = scatter_points(tris, count)
     return p[((p >= lo) & (p <= hi)).all(1)]
 
 
-def gap(one, other, reach=0.05):
+def measure_gap(one, other, reach=0.05):
     """Distance between two surfaces in metres, or infinity when it is more than the reach."""
-    (lo1, hi1), (lo2, hi2) = box(one), box(other)
+    (lo1, hi1), (lo2, hi2) = bounds(one), bounds(other)
     lo, hi = np.maximum(lo1, lo2) - reach, np.minimum(hi1, hi2) + reach
     if (lo > hi).any():
         return np.inf
-    p, q = sample(one, lo, hi), sample(other, lo, hi)
+    p, q = sample_surface(one, lo, hi), sample_surface(other, lo, hi)
     if not len(p) or not len(q):
         return np.inf
     return float(cKDTree(q).query(p, distance_upper_bound=reach)[0].min())
 
 
-def check(pieces, joins, tolerance=TOLERANCE):
+def find_broken_joins(pieces, joins, tolerance=TOLERANCE):
     """One line per broken join. A rule that fits no part is broken too, because it checks nothing."""
     broken = []
     for rule in joins:
@@ -80,9 +72,9 @@ def check(pieces, joins, tolerance=TOLERANCE):
         if not ones or not others:
             broken.append(f"no part is called {rule['piece'] if not ones else rule['meets']!r}")
         for name in ones:
-            gaps = sorted(gap(pieces[name], pieces[o]) for o in others if o != name)
+            gaps = sorted(measure_gap(pieces[name], pieces[o]) for o in others if o != name)
             need = rule.get("at_least", 1)
-            if sum(g <= tolerance for g in gaps) < need:
+            if sum(gap <= tolerance for gap in gaps) < need:
                 worst = gaps[need - 1] if len(gaps) >= need else np.inf
                 size = f"{worst * 1000:.0f} mm away" if np.isfinite(worst) else "more than 50 mm away"
                 broken.append(f"{name} does not meet {rule['meets']}: {size}")
@@ -93,7 +85,7 @@ if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     folder, rules = sys.argv[1:3]
-    parts, joins = load(folder), json.load(open(rules, encoding="utf-8"))["joins"]
-    faults = check(parts, joins)
+    parts, joins = load_pieces(folder), json.load(open(rules, encoding="utf-8"))["joins"]
+    faults = find_broken_joins(parts, joins)
     print("\n".join("FAIL " + f for f in faults) or f"pass {len(joins)} kinds of join hold across {len(parts)} parts")
     sys.exit(bool(faults))

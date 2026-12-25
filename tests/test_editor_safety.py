@@ -1,50 +1,162 @@
-"""The person's own editor and play session stay theirs, whatever a script asks for."""
+"""The person's own editor and play session stay theirs, whatever a command asks for.
+
+The stand-in below runs what ue.py really sends, with a pretended Unreal around it. So these tests see what would happen in an
+editor, and hold for every way of asking."""
 
 import ast
+import asyncio
+import contextlib
+import io
 import json
 import pathlib
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+import control_server
 import ue
+from project import Project
+
+OURS = "E:/Worlds/Mine/Mine.uproject"
 
 
-class Safety(unittest.TestCase):
+class PretendedEditor:
+    """Answers like Unreal's control server, and remembers what was done in it."""
+
+    def __init__(self, project_file=OURS, playing=False, can_save=True):
+        self.project_file, self.playing, self.can_save, self.done = project_file, playing, can_save, []
+
+    def open_session(self):
+        return "session", {"projectFile": self.project_file, "projectName": "Mine"}
+
+    def call(self, session, tool, arguments, timeout):
+        if tool != "call_tool":
+            return "described", False
+        source = arguments["arguments"]["script"]["content"]
+        return json.dumps({"returnValue": asyncio.run(self.execute(source))}), False
+
+    async def execute(self, source):
+        async def call_tool(name, /, **values):
+            self.done.append((name, values))
+            return True
+
+        unreal = mock.MagicMock()
+        unreal.get_editor_subsystem.return_value.is_in_play_in_editor.return_value = self.playing
+        unreal.touch = self.done.append
+        unreal.EditorLoadingAndSavingUtils.save_dirty_packages = lambda *_: self.done.append("save") or self.can_save
+        unreal.SystemLibrary.quit_editor = lambda: self.done.append("quit")
+        tree = ast.parse(source)
+        names = {"call_tool": call_tool}
+        body, last = ast.Module(tree.body[:-1], []), ast.Expression(tree.body[-1].value)
+        with mock.patch.dict(sys.modules, {"unreal": unreal}):
+            running = eval(compile(body, "sent", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT), names)
+            if isinstance(running, types.CoroutineType):
+                await running
+            return eval(compile(last, "sent", "eval"), names)
+
+
+class InAProject(unittest.TestCase):
     def setUp(self):
-        self.folder = tempfile.TemporaryDirectory()
-        settings = {"name": "Mine", "port": 8020, "engine": "C:\\UE"}
-        (pathlib.Path(self.folder.name) / "world.local.json").write_text(json.dumps(settings))
-        self.editor = ue.Editor(self.folder.name)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.project = Project(pathlib.Path(folder.name), "Mine", 8020, "C:\\UE")
+        self.project.save_settings()
+        self.script = self.project.folder / "step.py"
+        self.script.write_text("import unreal\nunreal.touch('step')\nprint('done', ARGS)")
+        as_windows = lambda path: "E:\\Worlds\\Mine" + str(path).removeprefix(folder.name).replace("/", "\\")
+        mock.patch("project.windows_path", as_windows).start()
+        self.addCleanup(mock.patch.stopall)
 
-    def tearDown(self):
-        self.folder.cleanup()
+    def ask(self, there, *words):
+        """What a person or an agent types, sent to a pretended editor. Returns the message or code with which it stopped, if it did."""
+        with mock.patch("ue.ControlServer", lambda *_: there), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                ue.main([*words, "--project", str(self.project.folder)])
+            except SystemExit as stop:
+                return stop.code
 
-    def answer(self, project):
-        meta = {"com.epicgames.unrealengine/instance": {"projectName": project}}
-        return mock.Mock(return_value=("s", {"result": {"_meta": meta}}))
 
-    def test_an_editor_with_another_project_is_refused(self):
-        self.editor.post = self.answer("TheirGame")
-        with self.assertRaisesRegex(SystemExit, "TheirGame"):
-            self.editor.connect()
+class Safety(InAProject):
+    def changing(self):
+        """Every command that changes something in an open editor."""
+        return {
+            "run": [str(self.script)],
+            "exec": ["import unreal\nunreal.touch('snippet')"],
+            "tool": ["Some.Toolset.StopPIE"],
+            "quit": [],
+        }
 
-    def test_our_own_project_is_accepted(self):
-        self.editor.post = self.answer("Mine")
-        self.assertEqual(self.editor.connect(), "s")
+    HARMLESS = {"launch", "wait", "tools"}  # they start an editor of their own, or only look
 
-    def test_play_is_checked_before_any_script_starts(self):
-        wrapper = ue.WRAPPER % {"args": [], "project": "E:/X/", "name": "x.py", "source": ""}
-        ast.parse(wrapper.replace("await ", ""))
-        self.assertLess(wrapper.index("is_in_play_in_editor"), wrapper.index("eval("))
+    def test_every_command_is_known_here(self):
+        """A new command has to be put in one of the two groups, and so to the test."""
+        self.assertEqual(set(ue.COMMANDS), set(self.changing()) | self.HARMLESS)
 
+    def test_each_command_works_in_our_own_project(self):
+        for command, words in self.changing().items():
+            there = PretendedEditor()
+            self.assertFalse(self.ask(there, command, *words), command)
+            self.assertTrue(there.done, command)
+
+    def test_while_somebody_plays_no_command_does_anything(self):
+        for command, words in self.changing().items():
+            there = PretendedEditor(playing=True)
+            self.assertIn("Someone is playing", str(self.ask(there, command, *words)), command)
+            self.assertEqual(there.done, [], command)
+
+    def test_another_project_is_left_alone_even_with_our_name(self):
+        for elsewhere in ("D:/Games/Mine/Mine.uproject", None):
+            for command, words in self.changing().items():
+                there = PretendedEditor(project_file=elsewhere)
+                self.assertIn("Nothing was run", str(self.ask(there, command, *words)), command)
+                self.assertEqual(there.done, [], command)
+
+    def test_no_other_file_talks_to_the_editor_directly(self):
+        for file in [*ROOT.glob("skills/**/*.py"), *ROOT.glob("examples/**/*.py")]:
+            if file.name not in ("ue.py", "control_server.py"):
+                for way in ("ControlServer", "._server", "_open_session", "/mcp"):
+                    self.assertNotIn(way, file.read_text(encoding="utf-8"), file)
+
+    def test_waiting_ends_at_once_when_it_cannot_help(self):
+        for there, problem in ((PretendedEditor(playing=True), ue.SomeonePlays), (PretendedEditor("D:/Other.uproject"), ue.WrongProject)):
+            with mock.patch("ue.time.sleep") as slept, self.assertRaises(problem):
+                ue.Editor(self.project, there).wait_until_ready(30)
+            slept.assert_not_called()
+
+    def test_an_editor_that_could_not_save_stays_open(self):
+        there = PretendedEditor(can_save=False)
+        self.assertIn("stays open", str(self.ask(there, "quit")))
+        self.assertEqual(there.done, ["save"])
+
+
+class Scripts(InAProject):
     def test_a_failed_script_stops_the_job(self):
-        self.editor.python = lambda *a: ("Traceback", False)
-        with self.assertRaises(SystemExit):
-            self.editor.run(__file__)
+        self.script.write_text("raise ValueError('no such mesh')")
+        with self.assertRaisesRegex(ue.ScriptFailed, "step.py"):
+            ue.Editor(self.project, PretendedEditor()).run_file(self.script)
+
+    def test_an_answer_that_is_not_from_our_script_counts_as_a_failure(self):
+        there = PretendedEditor()
+        there.call = lambda *_, **__: ("The editor is busy.", False)
+        self.assertEqual(ue.Editor(self.project, there).run_script("print(1)"), ue.ScriptResult("The editor is busy.", False))
+
+    def test_a_script_gets_its_arguments_and_the_shared_module(self):
+        source = "import in_editor\nprint(PROJECT, WORLD, ARGS, in_editor.VIEW)"
+        result = ue.Editor(self.project, PretendedEditor()).run_script(source, arguments=[1, "b"])
+        self.assertEqual(result.output.strip(), "E:/Worlds/Mine/ E:/Worlds/Mine/Intermediate/World/ ['1', 'b'] View_")
+
+
+class Replies(unittest.TestCase):
+    def test_a_reply_is_found_plain_or_among_events_and_a_cut_off_one_counts_as_none(self):
+        self.assertEqual(control_server.reply_in("Content-Type: application/json", '{"result": 1}'), {"result": 1})
+        events = 'data: {"method": "progress"}\n\ndata: {"result": 2}\n'
+        self.assertEqual(control_server.reply_in("Content-Type: text/event-stream", events), {"result": 2})
+        self.assertIsNone(control_server.reply_in("", ""))
+        self.assertIsNone(control_server.reply_in("", '{"result": '))
 
 
 if __name__ == "__main__":

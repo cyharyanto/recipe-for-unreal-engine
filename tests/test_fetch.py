@@ -35,7 +35,7 @@ class Trim(unittest.TestCase):
 
     def test_it_keeps_two_trees_and_drops_the_cards(self):
         for _ in range(2):  # it may run twice
-            fetch_assets.trim(self.models, "lite", "tree", ["tree_b", "tree_c"], ["cards_without_mask"])
+            fetch_assets.make_lighter_model(self.models, "lite", "tree", ["tree_b", "tree_c"], ["cards_without_mask"])
         g = json.loads((self.models / "lite/lite.gltf").read_text())
         self.assertEqual([n["name"] for n in g["nodes"]], ["lite_b", "lite_c"])
         self.assertEqual([[p["material"] for p in m["primitives"]] for m in g["meshes"]], [[0], [0]])
@@ -43,13 +43,13 @@ class Trim(unittest.TestCase):
 
     def test_a_changed_source_is_noticed(self):
         with self.assertRaises(RuntimeError):
-            fetch_assets.trim(self.models, "lite", "tree", ["tree_z"])
+            fetch_assets.make_lighter_model(self.models, "lite", "tree", ["tree_z"])
         with self.assertRaises(RuntimeError):
-            fetch_assets.trim(self.models, "lite", "tree", ["tree_b"], ["no_such_surface"])
+            fetch_assets.make_lighter_model(self.models, "lite", "tree", ["tree_b"], ["no_such_surface"])
 
     def test_a_path_that_leaves_the_folder_is_refused(self):
         with self.assertRaises(ValueError):
-            fetch_assets.inside(self.models, "../elsewhere")
+            fetch_assets.path_inside(self.models, "../elsewhere")
 
 
 if __name__ == "__main__":

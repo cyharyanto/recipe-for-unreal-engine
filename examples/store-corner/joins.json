@@ -1,5 +1,5 @@
 {
- "_about": "What must meet what: kit/joins.py measures it after every build. 'intended' names what kit/microscope.py finds and somebody has looked at and found right.",
+ "_about": "What must meet what: joins.py measures it after every build. 'intended' names what microscope.py finds and somebody has looked at and found right.",
  "joins": [
   {"piece": "verandah downpipe", "meets": "verandah gutter"},
   {"piece": "verandah downpipe straps", "meets": "verandah downpipe"},

@@ -15,7 +15,8 @@ import shutil
 import subprocess
 import sys
 
-import new_project
+from new_project import OLDEST, PLUGINS, engine_version, newest_engine
+from project import wsl_path
 
 FREE_GB = 20  # the project of a small corner, its caches, its downloads, and room to film it
 VIDEO_GB = 8  # advice and no limit, an estimate for a small corner: with less, keep the world and its films smaller
@@ -33,7 +34,7 @@ if ('ENGINE') { $plugins = Get-ChildItem 'ENGINE\Engine\Plugins' -Recurse -Depth
 """
 
 
-def output(*command, timeout=120):
+def output_of(*command, timeout=120):
     """What a program prints, or an empty string when it is missing or fails."""
     if not shutil.which(command[0]):
         return ""
@@ -43,21 +44,22 @@ def output(*command, timeout=120):
         return ""
 
 
-def version(text):
+def version_numbers(text):
+    """(5, 9) for text that names version 5.9."""
     found = re.search(r"\d+(?:\.\d+)+|\d+", text)
     return tuple(int(x) for x in found[0].split(".")) if found else ()
 
 
-def engine():
+def installed_engine():
     """(folder, version), or two Nones when no Unreal Engine is installed."""
     try:
-        folder = new_project.find_engine()
+        folder = newest_engine()
     except (SystemExit, OSError, subprocess.SubprocessError):
         return None, None
-    return folder, new_project.version_of(folder)
+    return folder, engine_version(folder)
 
 
-def world():
+def needs_for_building():
     """What building a world needs: (thing, is it there, what was found, how to get it). None means: look yourself."""
     yield (
         "Python 3.10 or newer",
@@ -65,7 +67,7 @@ def world():
         sys.version.split()[0],
         "install python3 with the package manager of your Linux",
     )
-    uv = output("uv", "--version")
+    uv = output_of("uv", "--version")
     yield "uv", bool(uv), f"{uv}. It fetches {FETCHED} by itself", "https://docs.astral.sh/uv/getting-started/installation/"
     helpers = ("powershell.exe", "curl.exe", "wslpath")
     missing = [h for h in helpers if not shutil.which(h)]
@@ -74,9 +76,9 @@ def world():
     if missing:
         return
 
-    folder, number = engine()
-    oldest = ".".join(map(str, new_project.OLDEST))
-    good = bool(number and number >= new_project.OLDEST)
+    folder, number = installed_engine()
+    oldest = ".".join(map(str, OLDEST))
+    good = bool(number and number >= OLDEST)
     yield (
         f"Unreal Engine {oldest} or newer",
         good,
@@ -84,18 +86,18 @@ def world():
         "install it with the Epic Games Launcher",
     )
     try:
-        seen = json.loads(output("powershell.exe", "-NoProfile", "-Command", LOOK.replace("ENGINE", folder or "")) or "{}")
+        seen = json.loads(output_of("powershell.exe", "-NoProfile", "-Command", LOOK.replace("ENGINE", folder or "")) or "{}")
     except json.JSONDecodeError:
         seen = {}
     if good:
-        lost = [p for p in new_project.PLUGINS if p not in seen.get("plugins", [])]
+        lost = [p for p in PLUGINS if p not in seen.get("plugins", [])]
         yield (
             "Unreal's own plugins",
             not lost,
-            ", ".join(new_project.PLUGINS),
+            ", ".join(PLUGINS),
             f"missing: {', '.join(lost)}. Verify the engine in the launcher",
         )
-        templates = new_project.projects_path(folder) / "Templates"
+        templates = wsl_path(folder) / "Templates"
         needed = [templates / "TP_FirstPersonBP", templates / "TemplateResources/High/Characters/Content"]
         there = all(t.exists() for t in needed)
         yield "Unreal's first-person template", there, "found", "launcher: engine, Options, tick 'Templates and Feature Packs'"
@@ -103,10 +105,10 @@ def world():
     drives = {d["name"]: d for d in seen.get("drives", []) if d["kind"] in DISKS}
     roomy = [f"{n} {d['free']} GB" for n, d in drives.items() if d["free"] >= FREE_GB]
     yield f"{FREE_GB} GB free on a Windows drive", bool(roomy), ", ".join(roomy), "free some space, or use another drive"
-    yield card(seen.get("cards", []))
+    yield judge_graphics_card(seen.get("cards", []))
 
 
-def card(cards):
+def judge_graphics_card(cards):
     """The card with the most memory, of any maker. Its size is advice, so a small one never counts as missing."""
     thing = f"A graphics card with ray tracing, {VIDEO_GB} GB or more advised"
     if not cards:
@@ -120,18 +122,23 @@ def card(cards):
     return thing, True, f"{best['name']}, {size:.0f} GB. Whether it has ray tracing is on its maker's page", ""
 
 
-def contribute():
+def needs_for_contributing():
     """What changing the recipe needs besides. CI has all of it, so a missing one is found there at the latest."""
     root = pathlib.Path(__file__).resolve().parents[3]
     ci = root / ".github/workflows/ci.yml"
     pins = ci.read_text(encoding="utf-8") if ci.exists() else ""
     pin = lambda name: (re.search(re.escape(name) + r"[=@]+([\d.]+)", pins) or [None, "latest"])[1]
     node = re.search(r'node-version: "(\d+)"', pins)
-    git = output("git", "--version")
-    yield "git 2.42 or newer", version(git) >= (2, 42), git, "needed for this repository's SHA-256 history: https://git-scm.com/downloads"
-    yield "GitHub's gh", bool(output("gh", "--version")), output("gh", "--version").split("\n")[0], "https://cli.github.com"
-    have = output("node", "--version")
-    yield f"Node {node[1] if node else ''}".strip(), version(have) >= (int(node[1]) if node else 0,), have, "https://nodejs.org"
+    git = output_of("git", "--version")
+    yield (
+        "git 2.42 or newer",
+        version_numbers(git) >= (2, 42),
+        git,
+        "needed for this repository's SHA-256 history: https://git-scm.com/downloads",
+    )
+    yield "GitHub's gh", bool(output_of("gh", "--version")), output_of("gh", "--version").split("\n")[0], "https://cli.github.com"
+    have = output_of("node", "--version")
+    yield f"Node {node[1] if node else ''}".strip(), version_numbers(have) >= (int(node[1]) if node else 0,), have, "https://nodejs.org"
     for tool, package, get in (
         ("ruff", "ruff", "uv tool install ruff=={}"),
         ("agentskills", "skills-ref", "uv tool install skills-ref=={}"),
@@ -140,14 +147,12 @@ def contribute():
         yield tool, bool(shutil.which(tool)), f"CI uses {pin(package)}", get.format(pin(package))
 
 
-def report(checks):
+def print_checks(checks):
     """Prints a line for each check and returns the names of what is missing."""
     lost = []
     for thing, there, found, how in checks:
-        print(
-            f"{'look   ' if there is None else 'ok     ' if there else 'MISSING'} {thing}: {found if there else how if there is False else f'{found}; {how}'}",
-            flush=True,
-        )
+        state, text = {True: ("ok     ", found), False: ("MISSING", how), None: ("look   ", f"{found}; {how}")}[there]
+        print(f"{state} {thing}: {text}", flush=True)
         if there is False:
             lost.append(thing)
     return lost
@@ -157,10 +162,10 @@ def main(argv):
     if set(argv) - {"--contribute"}:
         print(__doc__)
         return 0
-    lost = report(world())
+    lost = print_checks(needs_for_building())
     if "--contribute" in argv:
         print("\nTo change the recipe:")
-        lost += report(contribute())
+        lost += print_checks(needs_for_contributing())
     print(f"\nMissing: {', '.join(lost)}." if lost else "\nThis computer has what it needs.")
     return bool(lost)
 

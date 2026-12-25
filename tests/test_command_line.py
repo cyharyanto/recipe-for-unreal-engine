@@ -1,0 +1,28 @@
+"""An option is read the same way by every command, and a forgotten value is named."""
+
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+from command_line import asks_for_help, take_option
+
+
+class Options(unittest.TestCase):
+    def test_an_option_is_taken_out_wherever_it_stands(self):
+        for words in (["--size", "2880", "spot", "a"], ["spot", "--size", "2880", "a"], ["spot", "a", "--size", "2880"]):
+            self.assertEqual(take_option(words, "--size"), ("2880", ["spot", "a"]))
+        self.assertEqual(take_option(["spot"], "--size", 1920), (1920, ["spot"]))
+
+    def test_an_option_without_its_value_is_named(self):
+        with self.assertRaisesRegex(SystemExit, "--project"):
+            take_option(["run", "--project"], "--project")
+
+    def test_naming_only_the_project_shows_the_help(self):
+        self.assertTrue(asks_for_help(["--project", "/mnt/e/World"]))
+        self.assertFalse(asks_for_help(["wait", "--project", "/mnt/e/World"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
