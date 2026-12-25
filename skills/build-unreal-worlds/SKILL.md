@@ -109,6 +109,7 @@ Every tool explains itself with `--help`, or at the top of its file.
 | `scripts/monitor.py` | records the card and the memory during renders, and `report` tells how the last one went |
 | `scripts/look.py` | pictures of the views in `world.json`, side by side |
 | `scripts/film.py` | a walk or several shots, filmed once and cut to 16:9 and 9:16 |
+| `scripts/editor/whole.py` | finds what moves without saying how far, before pieces of it vanish; runs before every film |
 | `scripts/editor/light_check.py` | one view with global illumination on and off, to confirm that it works |
 | `scripts/editor/frame_rate.py` | frames per second at each eye-level view |
 

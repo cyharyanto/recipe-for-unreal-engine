@@ -379,6 +379,7 @@ def main(argv):
         ready = target.with_name("ready")
         ready.unlink(missing_ok=True)
         target.write_text(json.dumps(pose))
+        Editor(project).run(EDITOR / "whole.py")
         Editor(project).run(EDITOR / "film_sequence.py")
         ready.touch()  # only a path that passed its check may be rendered
     elif command == "render":
