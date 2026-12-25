@@ -22,7 +22,7 @@ These rules apply to every agent that builds with this recipe or changes it, in 
 ### What we make and share
 
 9. **Final images, video and audio come from a pipeline that can be inspected and repeated.** AI helps to build what goes in: code, models, vectors, MIDI. Each source is valid in its format, right in proportion or notes, and usable in ordinary tools.
-10. **Media that an AI model outputs directly is the person's explicit choice.** It carries a label wherever it appears, and so does anything made from it. **Limit:** the examples and pictures of this repository contain none.
+10. **Media that an AI model outputs directly is the person's explicit choice.** It is welcome for what is derived, such as a voice, a gait or an expression. The file itself carries a label, and its original, its prompt and its tool are kept with it, so that others can review and redo it. **Limit:** the examples and pictures of this repository contain none.
 11. **Third-party work is credited and linked to its source.** **Limit:** its files stay out of this repository. That includes Epic's templates and content, scans, fonts and reference photographs.
 12. **Training AI on anyone's work requires their recorded yes, for that named use.** **Limit:** without it the answer is no, whatever the licence allows.
 

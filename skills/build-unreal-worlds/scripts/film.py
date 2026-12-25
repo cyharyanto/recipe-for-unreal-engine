@@ -168,7 +168,6 @@ def encode(project, name, world):
     faults = asset_list.problems(rows)
     if faults:
         raise SystemExit("\n".join(faults))
-    label = asset_list.notice(rows)
     if "+" in name:
         name = join(project, name.split("+"))
     out, share = project / "Captures/film", project / "Captures/film/share"
@@ -218,7 +217,7 @@ def encode(project, name, world):
             "-threads",
             threads,
         ]
-        command += ["-c:a", "aac", "-b:a", "192k", "-metadata", f"comment={label}", "-movflags", "+faststart", str(master)]
+        command += ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(master)]
         jobs.append(subprocess.Popen(command))
     if max([j.wait() for j in jobs]):
         raise SystemExit("Encoding failed.")
@@ -233,7 +232,7 @@ def encode(project, name, world):
         jobs.append(subprocess.Popen([sys.executable, "-c", code, json.dumps([first, second])]))
     if max([j.wait() for j in jobs]):
         raise SystemExit("Making the smaller copies failed.")
-    print(f"{out}/walk_16x9.mp4 and walk_9x16.mp4, copies for sending in share/, credits in credits.txt.", label)
+    print(f"{out}/walk_16x9.mp4 and walk_9x16.mp4, copies for sending in share/, credits in credits.txt.")
 
 
 def check(project):
