@@ -48,7 +48,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 1. **Start fresh.** Update `main`, then make a branch named after the change: `feat/...`, `fix/...`, `docs/...`.
 2. **Read first:** the README, the skill and its lessons. [ROADMAP.md](ROADMAP.md) lists what is wanted; when you finish an entry, remove it there.
 3. **Keep one purpose per pull request.**
-4. **Change the tool, its test and its text together.**
+4. **Change the tool, its test and its text together.** A program that a script newly calls goes into `doctor.py`.
 5. **Check it** at every level you can reach, and say which ones you reached:
 
    | Level | Command | Needs |

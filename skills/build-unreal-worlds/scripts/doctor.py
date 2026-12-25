@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Checks what this computer has and what a world needs, before anything is made. It only looks, and installs nothing.
+
+  doctor.py                 what is needed to build a world
+  doctor.py --contribute    also what is needed to change the recipe
+
+Every line says what was found, and for what is missing how to get it. The list below is the one home of the
+prerequisites: a tool that a script calls belongs here.
+"""
+
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+import new_project
+
+FREE_GB = 20  # the project of a small corner, its caches, its downloads, and room to film it
+VIDEO_GB = 8  # an estimate for a small corner; filming a scene of its size in full quality took 17 GB here
+FETCHED = "numpy, scipy, pillow, trimesh, shapely, mapbox_earcut and an ffmpeg of its own"
+
+LOOK = r"""
+$ErrorActionPreference = 'SilentlyContinue'
+$drives = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { @{ name = $_.DeviceID; free = [math]::Floor($_.FreeSpace / 1GB); kind = $_.FileSystem } }
+$cards = Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }
+$plugins = @()
+if ('ENGINE') { $plugins = Get-ChildItem 'ENGINE\Engine\Plugins' -Recurse -Depth 5 -Filter *.uplugin | ForEach-Object { $_.BaseName } }
+@{ windows = [Environment]::OSVersion.Version.ToString(); drives = @($drives); cards = @($cards); plugins = @($plugins) } | ConvertTo-Json -Depth 4 -Compress
+"""
+
+
+def output(*command, timeout=120):
+    """What a program prints, or an empty string when it is missing or fails."""
+    if not shutil.which(command[0]):
+        return ""
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=timeout).stdout.strip()
+    except (subprocess.TimeoutExpired, OSError):
+        return ""
+
+
+def version(text):
+    found = re.search(r"\d+(?:\.\d+)+|\d+", text)
+    return tuple(int(x) for x in found[0].split(".")) if found else ()
+
+
+def engine():
+    """(folder, version), or two Nones when no Unreal Engine is installed."""
+    try:
+        folder = new_project.find_engine()
+    except (SystemExit, OSError, subprocess.SubprocessError):
+        return None, None
+    return folder, new_project.version_of(folder)
+
+
+def world():
+    """What building a world needs: (thing, is it there, what was found, how to get it). None means: look yourself."""
+    yield "Python 3.10 or newer", sys.version_info >= (3, 10), sys.version.split()[0], "sudo apt install python3"
+    uv = output("uv", "--version")
+    yield "uv", bool(uv), f"{uv}. It fetches {FETCHED} by itself", "https://docs.astral.sh/uv/getting-started/installation/"
+    helpers = ("powershell.exe", "curl.exe", "wslpath")
+    missing = [h for h in helpers if not shutil.which(h)]
+    how = "work inside WSL2, with Windows programs allowed: https://learn.microsoft.com/windows/wsl/filesystems"
+    yield "Windows programs from WSL", not missing, ", ".join(helpers), f"not reachable: {', '.join(missing)}. {how}"
+    if missing:
+        return
+
+    folder, number = engine()
+    oldest = ".".join(map(str, new_project.OLDEST))
+    good = bool(number and number >= new_project.OLDEST)
+    yield (
+        f"Unreal Engine {oldest} or newer",
+        good,
+        f"{number and '.'.join(map(str, number))} in {folder}",
+        "install it with the Epic Games Launcher",
+    )
+    try:
+        seen = json.loads(output("powershell.exe", "-NoProfile", "-Command", LOOK.replace("ENGINE", folder or "")) or "{}")
+    except json.JSONDecodeError:
+        seen = {}
+    if good:
+        lost = [p for p in new_project.PLUGINS if p not in seen.get("plugins", [])]
+        yield (
+            "Unreal's own plugins",
+            not lost,
+            ", ".join(new_project.PLUGINS),
+            f"missing: {', '.join(lost)}. Verify the engine in the launcher",
+        )
+        templates = new_project.projects_path(folder) / "Templates"
+        needed = [templates / "TP_FirstPersonBP", templates / "TemplateResources/High/Characters/Content"]
+        there = all(t.exists() for t in needed)
+        yield "Unreal's first-person template", there, "found", "launcher: engine, Options, tick 'Templates and Feature Packs'"
+
+    drives = {d["name"]: d for d in seen.get("drives", []) if d["kind"] == "NTFS"}
+    roomy = [f"{n} {d['free']} GB" for n, d in drives.items() if d["free"] >= FREE_GB]
+    yield f"{FREE_GB} GB free on a Windows drive", bool(roomy), ", ".join(roomy), "free some space, or use another drive"
+    memory = version(output("nvidia-smi.exe", "--query-gpu=memory.total", "--format=csv,noheader"))
+    cards = ", ".join(seen.get("cards", [])) or "no card was named"
+    if memory:
+        size = memory[0] / 1024
+        yield (
+            f"A graphics card with ray tracing and {VIDEO_GB} GB",
+            size >= VIDEO_GB - 0.5,
+            f"{cards}, {size:.0f} GB",
+            f"{cards} has {size:.0f} GB",
+        )
+    else:
+        yield (
+            f"A graphics card with ray tracing and {VIDEO_GB} GB",
+            None,
+            cards,
+            "its memory could not be read here; compare it with its maker's page",
+        )
+
+
+def contribute():
+    """What changing the recipe needs besides. CI has all of it, so a missing one is found there at the latest."""
+    root = pathlib.Path(__file__).resolve().parents[3]
+    ci = root / ".github/workflows/ci.yml"
+    pins = ci.read_text(encoding="utf-8") if ci.exists() else ""
+    pin = lambda name: (re.search(re.escape(name) + r"[=@]+([\d.]+)", pins) or [None, "latest"])[1]
+    node = re.search(r'node-version: "(\d+)"', pins)
+    git = output("git", "--version")
+    yield "git 2.42 or newer", version(git) >= (2, 42), git, "needed for this repository's SHA-256 history: https://git-scm.com/downloads"
+    yield "GitHub's gh", bool(output("gh", "--version")), output("gh", "--version").split("\n")[0], "https://cli.github.com"
+    have = output("node", "--version")
+    yield f"Node {node[1] if node else ''}".strip(), version(have) >= (int(node[1]) if node else 0,), have, "https://nodejs.org"
+    for tool, package, get in (
+        ("ruff", "ruff", "uv tool install ruff=={}"),
+        ("agentskills", "skills-ref", "uv tool install skills-ref=={}"),
+        ("introspection", "@introspection-ai/cli", "npm install -g @introspection-ai/cli@{}"),
+    ):
+        yield tool, bool(shutil.which(tool)), f"CI uses {pin(package)}", get.format(pin(package))
+
+
+def report(checks):
+    """Prints a line for each check and returns the names of what is missing."""
+    lost = []
+    for thing, there, found, how in checks:
+        print(
+            f"{'look   ' if there is None else 'ok     ' if there else 'MISSING'} {thing}: {found if there else how if there is False else f'{found}; {how}'}",
+            flush=True,
+        )
+        if there is False:
+            lost.append(thing)
+    return lost
+
+
+def main(argv):
+    if set(argv) - {"--contribute"}:
+        print(__doc__)
+        return 0
+    lost = report(world())
+    if "--contribute" in argv:
+        print("\nTo change the recipe:")
+        lost += report(contribute())
+    print(f"\nMissing: {', '.join(lost)}." if lost else "\nThis computer has what it needs.")
+    return bool(lost)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
