@@ -106,6 +106,7 @@ Every tool explains itself with `--help`, or at the top of its file.
 | `scripts/asset_list.py` | checks origin, label, training consent, and the original and prompt behind AI media |
 | `scripts/kit/` | meshes with named pieces, stones, timber, pipes, and the join check |
 | `scripts/kit/microscope.py` | finds parts that nothing holds and parts that go through others |
+| `scripts/monitor.py` | records the card and the memory during renders, and `report` tells how the last one went |
 | `scripts/look.py` | pictures of the views in `world.json`, side by side |
 | `scripts/film.py` | a walk or several shots, filmed once and cut to 16:9 and 9:16 |
 | `scripts/editor/light_check.py` | one view with global illumination on and off, to confirm that it works |

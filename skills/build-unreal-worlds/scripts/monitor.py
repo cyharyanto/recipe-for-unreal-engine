@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Keeps a trace of the graphics card and the memory, so that a crash can be explained afterwards.
+
+  monitor.py [--project FOLDER]            record until Ctrl+C
+  monitor.py report [--project FOLDER]     the peaks of the last recording, how it ended, and its last seconds
+
+film.py records every render and every close view by itself. Each reading is on the disk before the next one is taken, so the
+last seconds outlive a blue screen. A recording that has no "end" stopped together with the computer or the tool.
+For an NVIDIA card the readings come from nvidia-smi. For any other card Windows tells its memory and load, and heat and power
+stay empty. The recordings stay in the project under Saved/Monitor.
+"""
+
+import csv
+import datetime
+import os
+import pathlib
+import subprocess
+import sys
+import threading
+import time
+
+import project as projects
+
+READINGS = [
+    "card_mb",
+    "card_total_mb",
+    "load_percent",
+    "celsius",
+    "watts",
+    "clock_mhz",
+    "free_memory_mb",
+    "editors",
+    "editors_mb",
+    "locked",
+]
+COLUMNS = ["time", "event", *READINGS, "note"]
+NEARLY_FULL = 0.92  # of the card's memory: beyond this a render may fail, and with some drivers take the computer along
+HOT = 88  # degrees Celsius
+SILENT = 8  # seconds: when a card does not even answer a question for this long, it has probably hung
+STILL = 15  # seconds without a reading: after this a recording with no end counts as cut off
+KEEP = 40  # recordings in one project
+
+LOOP = r"""
+$q = 'memory.used,memory.total,utilization.gpu,temperature.gpu,power.draw,clocks.gr'
+$nvidia = [bool](Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue)
+$class = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0*'
+$total = [int]((Get-ItemProperty $class -ErrorAction SilentlyContinue | Measure-Object 'HardwareInformation.qwMemorySize' -Maximum).Maximum / 1MB)
+while ($true) {
+  $c = if ($nvidia) { try { (& nvidia-smi.exe --query-gpu=$q --format=csv,noheader,nounits 2>$null | Select-Object -First 1) } catch { $null } } else {
+    $u = (Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory | Measure-Object DedicatedUsage -Maximum).Maximum / 1MB
+    $l = (Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -Filter "Name LIKE '%engtype_3D'" | Measure-Object UtilizationPercentage -Sum).Sum
+    "$([int]$u),$total,$([Math]::Min(100, [int]$l)),,,"
+  }
+  if (-not $c) { $c = ',,,,,' }
+  $m = [int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
+  $e = @(Get-Process UnrealEditor* -ErrorAction SilentlyContinue)
+  $w = [int](($e | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
+  $k = @(Get-Process LogonUI -ErrorAction SilentlyContinue).Count  # it runs while the screen is locked
+  [Console]::Out.WriteLine("$c,$m,$($e.Count),$w,$k"); [Console]::Out.Flush()
+  Start-Sleep -Milliseconds 1000
+}
+"""
+
+
+def windows():
+    """A running program that prints one line of readings about every second and a half."""
+    return subprocess.Popen(
+        ["powershell.exe", "-NoProfile", "-Command", LOOP],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        stdin=subprocess.DEVNULL,
+        text=True,
+    )
+
+
+class Watch:
+    """Records while a job runs:  with Watch(project, "render take1 at 1920"): ..."""
+
+    def __init__(self, project, job, source=windows, say=print, silent=SILENT):
+        self.folder, self.job, self.source, self.say = pathlib.Path(project) / "Saved/Monitor", job, source, say
+        self.warned, self.peak, self.running = set(), {}, None
+        self.silent, self.over, self.heard, self.locked = silent, threading.Event(), None, None
+
+    def write(self, event, readings=(), note=""):
+        row = [datetime.datetime.now().isoformat(timespec="milliseconds"), event, *(list(readings) or [""] * len(READINGS)), note]
+        with self.lock:
+            if self.out.closed:
+                return
+            csv.writer(self.out).writerow(row)
+            self.out.flush()
+            os.fsync(self.out.fileno())  # on the disk now: the next second may be the one that never comes
+
+    def __enter__(self):
+        self.folder.mkdir(parents=True, exist_ok=True)
+        for old in sorted(self.folder.glob("*.csv"))[: -KEEP + 1]:
+            old.unlink()
+        self.file = self.folder / f"{datetime.datetime.now():%Y%m%d_%H%M%S_%f}.csv"
+        self.lock, self.out = threading.Lock(), open(self.file, "w", newline="", encoding="utf-8")
+        csv.writer(self.out).writerow(COLUMNS)
+        self.write("start", note=self.job)
+        try:
+            self.running = self.source()
+        except OSError as e:  # a trace is a help; the job goes on without it
+            self.write("no readings", note=str(e))
+            self.say("The monitor could not start, so this job leaves no trace of the card.")
+            return self
+        self.thread = threading.Thread(target=self.follow, daemon=True)
+        self.thread.start()
+        threading.Thread(target=self.listen, daemon=True).start()
+        return self
+
+    def listen(self):
+        """Says so when the readings stop while the job still runs."""
+        while not self.over.wait(self.silent / 4):
+            if self.heard and time.monotonic() - self.heard > self.silent:
+                self.warn(
+                    "silence",
+                    "The card stopped answering. Save your work. Unreal's log in Saved/Logs may name the pass, under 'GPU timeout'.",
+                )
+                return
+
+    def follow(self):
+        for line in self.running.stdout:
+            readings = [x.strip() for x in line.strip().split(",")]
+            if len(readings) == len(READINGS):
+                self.heard = time.monotonic()
+                self.write("reading", readings)
+                self.judge(readings)
+
+    def judge(self, readings):
+        now = {k: number(v) for k, v in zip(READINGS, readings)}
+        for k, v in now.items():
+            if v is not None:
+                self.peak[k] = max(v, self.peak.get(k, v))
+        locked = bool(now["locked"])
+        if locked != self.locked and (locked or self.locked is not None):
+            self.write("screen", note="locked" if locked else "unlocked")
+        self.locked = locked
+        if now["card_mb"] and now["card_total_mb"] and now["card_mb"] > NEARLY_FULL * now["card_total_mb"]:
+            self.warn(
+                "memory", f"The card's memory is nearly full: {now['card_mb']:.0f} of {now['card_total_mb']:.0f} MB. Close other editors."
+            )
+        if now["celsius"] and now["celsius"] > HOT:
+            self.warn("heat", f"The card is at {now['celsius']:.0f} degrees.")
+
+    def warn(self, kind, text):
+        if kind not in self.warned:
+            self.warned.add(kind)
+            self.write("warning", note=text)
+            self.say(text)
+
+    def __exit__(self, kind, error, _):
+        self.over.set()
+        if self.running:
+            self.running.terminate()
+            self.thread.join(5)
+        self.write("end", note=f"{kind.__name__}: {error}" if kind else "finished")
+        self.out.close()
+        if self.peak.get("card_mb"):
+            heat = f" and reached {self.peak['celsius']:.0f} degrees" if "celsius" in self.peak else ""
+            self.say(f"The card used at most {self.peak['card_mb'] / 1024:.1f} GB{heat}.")
+
+
+def number(text):
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def report(project, now=None):
+    files = sorted((pathlib.Path(project) / "Saved/Monitor").glob("*.csv"))
+    if not files:
+        return "Nothing has been recorded in this project yet."
+    with open(files[-1], newline="", encoding="utf-8", errors="replace") as f:
+        rows = [r for r in csv.DictReader(line.replace("\0", "") for line in f) if r.get("event")]
+    if not rows:
+        return f"{files[-1]} is empty."
+    readings = [r for r in rows if r["event"] == "reading"]
+    out = [f"{rows[0]['note']}, from {rows[0]['time']} to {rows[-1]['time']}"]
+    for name, k, best in (
+        ("card memory, MB", "card_mb", max),
+        ("degrees", "celsius", max),
+        ("watts", "watts", max),
+        ("free memory, MB", "free_memory_mb", min),
+    ):
+        values = [(number(r[k]), r["time"][11:19]) for r in readings if number(r[k] or "") is not None]
+        if values:
+            out.append(f"  {'most' if best is max else 'least'} {name}: {best(values)[0]:.0f} at {best(values)[1]}")
+    out += [f"  {r['event']}: {r['note']}" for r in rows if r["event"] in ("warning", "no readings")]
+    out += [f"  screen {r['note']} at {r['time'][11:19]}" for r in rows if r["event"] == "screen"]
+    ended = rows[-1]["event"] == "end"
+    quiet = ((now or datetime.datetime.now()) - datetime.datetime.fromisoformat(rows[-1]["time"])).total_seconds()
+    if not ended and quiet < STILL:
+        return "\n".join([*out, "  still running", f"  {files[-1]}"])
+    out.append(f"  ended: {rows[-1]['note']}" if ended else "  NO END: the computer or the tool stopped here. The last readings:")
+    if not ended:
+        out += ["    " + " ".join(f"{k}={r[k]}" for k in ["time", *READINGS]) for r in readings[-8:]]
+    return "\n".join(out + [f"  {files[-1]}"])
+
+
+def main(argv):
+    folder = None
+    if "--project" in argv:
+        i = argv.index("--project")
+        folder, argv = argv[i + 1], argv[:i] + argv[i + 2 :]
+    project = projects.find(folder)
+    if argv[:1] == ["report"]:
+        print(report(project))
+        return
+    print("Recording. Ctrl+C ends it.")
+    with Watch(project, "by hand"):
+        try:
+            threading.Event().wait()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
