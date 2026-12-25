@@ -18,7 +18,7 @@ These rules apply to every agent that builds with this recipe or changes it, in 
 6. **Effects are confirmed by measurement,** global illumination among them.
 7. **Every size and every lesson says how it is known:** seen live, read or estimated.
 8. **The person's own editor, edits and play session stay theirs.**
-9. **Work is kept where it survives,** in the world's own folder on the disk: scripts, notes, sources and downloads for research too. This holds for every helper, and also where the assistant's own program offers a scratch folder. That folder often lies under `/tmp`, which may be in memory and empty after a restart.
+9. **Work is kept where it survives,** in a folder on the disk that the next session will find: scripts, notes, sources and downloads for research too. For a world, that is its own folder. For a change to this recipe, it is the branch, and a folder outside the clone for what stays private. This holds for every helper, and also where the assistant's own program offers a scratch folder. That folder often lies under `/tmp`, which may be in memory and empty after a restart.
 
 ### What we make and share
 
