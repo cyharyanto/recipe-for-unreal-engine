@@ -2,6 +2,7 @@
 
 import pathlib
 import sys
+import tempfile
 import unittest
 
 import numpy as np
@@ -50,6 +51,13 @@ class Microscope(unittest.TestCase):
         arm = box((-0.1, 0.12), (0, 0.04), (0.2, 0.24))
         parts = {"floor": FLOOR, "board": BOARD, "bolt": arm}
         self.assertEqual(microscope.look(parts, [{"piece": "bolt", "through": "board"}]), [])
+
+    def test_a_mesh_that_is_not_there_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for only in (("CN_Shpo",), ()):
+                with self.assertRaises(SystemExit) as stop:
+                    microscope.load(folder, only)
+                self.assertIn("CN_Shpo" if only else "build the world first", str(stop.exception))
 
 
 if __name__ == "__main__":

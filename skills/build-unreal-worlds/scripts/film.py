@@ -132,14 +132,14 @@ def frames(project, name):
     return sorted((project / "Intermediate" / "film" / name).glob("[0-9]*.png"))
 
 
-def spot(project, name, seconds):
+def spot(project, name, seconds, size=1920):
     """Single moments as the film will show them, cut into nine views each, so that small faults have nowhere to hide."""
     from PIL import Image
 
     fps = json.loads((project / "Intermediate/film/path.json").read_text())["fps"]
     wanted = [round(float(s) * fps) for s in seconds]
     folder = project / "Intermediate/film" / f"{name}_spot"
-    Editor(project).run(EDITOR / "film_render.py", folder.name, 2880, 8, 1, "tsr", "stills", *wanted)
+    Editor(project).run(EDITOR / "film_render.py", folder.name, size, 8, 1, "tsr", "stills", *wanted)
     until = time.time() + 120 + 40 * len(wanted)
     while not (folder / "done.txt").exists():
         if time.time() > until:
@@ -342,7 +342,11 @@ def main(argv):
     elif command == "spot":
         if len(argv) < 3:
             raise SystemExit("Name the moments to look at, in seconds: film.py spot NAME 2 14.5 30")
-        spot(project, argv[1], argv[2:])
+        size = 1920
+        if "--size" in argv:
+            i = argv.index("--size")
+            size, argv = int(argv[i + 1]), argv[:i] + argv[i + 2 :]
+        spot(project, argv[1], argv[2:], size)
     elif command == "sheet":
         sheet(project, argv[1])
     elif command == "encode":

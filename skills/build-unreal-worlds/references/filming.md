@@ -4,14 +4,14 @@
 uv run scripts/film.py path WORLD              # check the pace, clear the path, put the camera in the level
 uv run scripts/film.py render draft preview    # game quality, nearly as fast as it plays
 uv run scripts/film.py sheet draft
-uv run scripts/film.py spot draft 2 14.5 30    # these seconds in full quality, cut into close views
+uv run scripts/film.py spot draft 2 14.5 30    # these seconds in full quality, cut into close views; --size 2880 looks closer
 uv run scripts/film.py render take1            # about two frames a second; add 3840 for 4K
 uv run scripts/film.py encode take1 WORLD
 uv run scripts/film.py check
 ```
 
 - **Three stages, and the long render comes last.** The *draft* answers for movement, story, light and timing. The *spot check* answers for every part, at each moment where the camera rests. The *final* runs once, when both have passed and the person is content.
-- **One camera, two formats.** The camera is square. The wide and the tall film are cut from the same frames, so they show the same moment.
+- **One camera, two formats.** The camera is square. The wide and the tall film are cut from the same frames, so they show the same moment. **Look at every rest in each format.** What stands in the middle of the tall picture may lie below the edge of the wide one.
 - **Plan in seconds and metres.** In `film.json`, `path` says where the walker is and `look` what they look at. A calm walk is about 1 to 1.4 m/s, with a pause where there is something to see.
 - **The path is tested in the level.** `path` puts the eye 1.65 m above the real ground and reports anything that a shoulder would hit.
 - **Spend the time on what is good.** Turn towards the strongest view, and pass the weakest one quickly.

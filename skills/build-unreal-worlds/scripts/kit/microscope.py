@@ -236,12 +236,15 @@ def look(pieces, intended=()):
 
 def load(folder, only=()):
     """The pieces of the finished meshes, or of those that are named."""
+    files = {file.name.split(".")[0]: file.name for file in sorted(pathlib.Path(folder).glob("*.pieces.npz"))}
+    wanted = only or [mesh for mesh in files if not mesh.startswith("GB_")]
+    missing = [mesh for mesh in wanted if mesh not in files]
+    if missing or not wanted:
+        raise SystemExit(f"No {', '.join(missing) or 'finished meshes'} in {folder}. It holds: {', '.join(files) or 'nothing; build the world first'}.")
     pieces = {}
-    for file in sorted(pathlib.Path(folder).glob("*.pieces.npz")):
-        mesh = file.name.split(".")[0]
-        if mesh in only if only else not mesh.startswith("GB_"):
-            for name, tris in joins.load(folder, file.name).items():
-                pieces[name] = np.concatenate([pieces[name], tris]) if name in pieces else tris
+    for mesh in wanted:
+        for name, tris in joins.load(folder, files[mesh]).items():
+            pieces[name] = np.concatenate([pieces[name], tris]) if name in pieces else tris
     return pieces
 
 
