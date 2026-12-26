@@ -14,6 +14,15 @@ The person describes a place. You build it, check it, and show it. They judge ho
 
 Paths are relative to this skill's folder. A finished world to learn from is `examples/store-corner` in the repository named above.
 
+## How to take this advice
+
+This recipe has opinions, and the person decides what good is.
+
+- **An outcome is what to aim for.** It stands under "what should hold". When the person wants something else, their wish becomes the outcome: a frightening film may need a camera that shakes.
+- **A way to reach it is our suggestion.** Tools, numbers and examples are where we would start, because they worked once. Take another way when it serves this world better, and check it against the same outcome.
+- **Say what you would choose, and why.** A clear suggestion helps the person more than a list of possibilities.
+- **Limit:** the person's computer, their privacy, other people's rights and an honest report are promises. No style changes them.
+
 ## What makes a place believable
 
 Belief breaks where things join. Of the faults that people named in the first world built with this method, most were joins: a boundary without a break, paving that met on a diagonal, a pipe that stopped short of its gutter. Light and resolution were fine each time. So ask of every part: **who made this, how did they fix it, and what does it touch?**

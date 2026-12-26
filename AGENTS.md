@@ -67,6 +67,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 - **The skill is for every world, an example is for one.** What only the store corner needs lives in its folder. A setting that differs between worlds is data.
 - **Facts are data with one home.** Sizes in `dimensions.json`, layout in `world.json`, joins in `joins.json`, sources in `assets.csv`. Meshes and levels are made from them.
 - **State what must hold apart from how it is reached.** Rules live in data and tests, and generators may change freely underneath.
+- **Recommend, and leave the choice.** Advice on craft names the outcome, tells how to see whether it holds, and gives the way we would take as an example with its reason. What good looks like belongs to the person.
 - **A failure stops the job and says what to do next.**
 - **One way into the editor.** Whatever changes it goes through `Editor.run_script`, where the project and the play session are checked. A new command goes the same way.
 - **A name says what the thing does or holds,** so that a reader knows it without opening it: `find_broken_joins`, `measure_gap`, `ground_height`.

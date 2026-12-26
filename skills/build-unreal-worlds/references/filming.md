@@ -20,9 +20,34 @@ uv run scripts/film.py check
 - **The film looks better than the live scene,** because every frame gets twelve samples. Say so when you show it.
 - The sound is the world's own. Add footsteps only when they are good. For more than that, see the part on sound below.
 
-## Moving like a film
+## How the camera moves
 
-A plan can say how the camera moves. Without these it walks like a person with a camera in the hand.
+**What should hold:** the film is smooth to watch, and the point of view changes steadily over time. At every moment the viewer knows where they are, what they are looking at, and how they came there.
+
+How to tell:
+
+- **Every movement has a reason** that you can say in a few words: it shows, it follows, it comes closer, it reveals.
+- **Speed grows and fades.** Nothing starts, stops or turns with a jerk, unless the story wants one.
+- **The eye has time.** Somebody who sees the draft for the first time can say what each part showed, and can draw the way roughly on a plan.
+- **Time runs evenly within a shot.** The walk, the wind and the people keep one pace. Where time jumps or slows, the viewer can tell that it was meant.
+
+The basic movements of cinema are proven ways to get there. Choose the one that says what this moment needs, mix them, or find your own:
+
+| Movement | Good for | In the plan |
+|---|---|---|
+| Resting | letting the eye explore, a formal picture | the same place twice in `path`, and `"hand": 0` for a tripod |
+| Turning on the spot (pan, tilt) | showing how things lie to each other, looking up at a tower | `path` rests, and `gaze` goes from point to point |
+| Coming closer, or drawing back | drawing attention to one thing, or showing where it belongs | `path` leads to the thing or away from it, and `gaze` stays on it |
+| Passing alongside | a row of shops, a feeling of depth as near things pass before far ones | `path` runs beside, and `look` runs with it |
+| Going round | the shape of a statue or a tree | `path` curves round, and `gaze` stays on it |
+| Walking as a visitor | being there | `hand` between 0.2 and 1 |
+| Rising or sinking | arriving, leaving, the size of a place | not in the film tool yet: the eye keeps one height above the ground |
+
+One movement at a time is easiest to follow.
+
+### Where we would start
+
+A plan can say how the camera moves. Without these it walks like a person with a camera in the hand. The last column made a calm film; a chase or a dream will want other numbers.
 
 | In the plan | Meaning | A calm film |
 |---|---|---|
@@ -35,6 +60,8 @@ A plan can say how the camera moves. Without these it walks like a person with a
 - **Stop where there is something to see.** Give each main thing two to four seconds in which the place and the look both rest. The eye needs them more than it needs another view.
 - **Turn slowly.** Below about 50 degrees a second a turn reads as looking; at 97 it was only a blur. `path` prints the fastest one.
 - **Turn on the way.** A turn hides well in a walk, and a stop is for looking.
+
+## What moves in the picture
 
 - **What can move is seen to move.** Flags and leaves that hang dead still in a wind are noticed at once, and so are animals that only breathe. Judge it in the picture and not in the settings: take the camera's own movement out, and measure what is left. A nod of two centimetres was there in every frame, moved four pixels, and nobody saw it.
 - **It moves the way its body allows.** Something is held and something is free. *For example: paint into the mesh how freely each point hangs, nothing at the root and most at the tip, and let the wind move it. Give an animal a joint at the neck, so that it looks, holds, and looks elsewhere, each at its own pace. A flame leans and flickers, and so does its light.*
