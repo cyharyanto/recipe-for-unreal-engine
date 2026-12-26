@@ -22,7 +22,6 @@ sys.path.insert(0, str(TOOLS))
 from project import Project
 from ue import INSIDE, Editor
 
-LIBRARIES = (TOOLS / "requirements.txt").read_text().split()
 GENERATORS = ["greybox", "street", "shop", "store", "litter", "plants", "sign", "sound"]
 MANIFESTS = [f"manifest_{part}.json" for part in ("street", "ground", "walk", "wall", "fence", "shop", "store", "litter")]
 
@@ -31,7 +30,7 @@ def start_python(project, *args):
     """Starts a script of this world with its libraries. With uv they stay out of your system; without it, install requirements.txt."""
     env = {**os.environ, "WORLD_DIR": str(HERE), "WORLD_PROJECT": str(project.folder), "PYTHONPATH": f"{TOOLS}{os.pathsep}{HERE / 'place'}"}
     have_uv = shutil.which("uv") is not None
-    runner = ["uv", "run", "-q", *(w for lib in LIBRARIES for w in ("--with", lib)), "python"] if have_uv else [sys.executable]
+    runner = ["uv", "run", "-q", "--with-requirements", str(TOOLS / "requirements.txt"), "python"] if have_uv else [sys.executable]
     return subprocess.Popen(
         [*runner, *map(str, args)], env=env, cwd=HERE / "place", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
     )
@@ -120,7 +119,7 @@ def main():
     if unknown:
         raise SystemExit(f"No such step: {', '.join(unknown)}. Steps: {', '.join(STEPS)}")
     if a.out:
-        shapes_only = Project(a.out.resolve(), name="", port=0, engine="")
+        shapes_only = Project(a.out.resolve())
         generate_shapes(shapes_only)
         check_joins(shapes_only)
         return

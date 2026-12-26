@@ -1,39 +1,35 @@
 """Grey-box: true sizes, plain shapes, from the same layout the finished corner will use."""
 
-import json, math, sys, numpy as np
-from kit.mesh import *
-from layout import *
+import math
 
+import numpy as np
+import trimesh
 
-def ribbon(m, mat, line, prof):
-    """Sweep (offset, height above ground) outlines, one per point, along a plan line."""
-    t = np.gradient(line, axis=0)
-    t /= np.linalg.norm(t, axis=1, keepdims=True)
-    n = np.c_[-t[:, 1], t[:, 0]]
-    k = len(prof[0])
-    z0 = ground(line[:, 0], line[:, 1])
-    V = np.array([[(*(line[i] + n[i] * o), z0[i] + h) for o, h in prof[i]] for i in range(len(line))]).reshape(-1, 3)
-    F = []
-    for i in range(len(line) - 1):
-        for j in range(k):
-            a, b = i * k + j, i * k + (j + 1) % k
-            F += [(a, b, b + k), (a, b + k, a + k)]
-    e = (len(line) - 1) * k
-    F += [(0, j + 1, j) for j in range(1, k - 1)] + [(e, e + j, e + j + 1) for j in range(1, k - 1)]
-    T = trimesh.Trimesh(V, F, process=False)
-    if T.volume < 0:
-        T.invert()
-    m.tm(mat, T)
-
-
-def grid(m, mat, xs, ys, fn):
-    X, Y = np.meshgrid(xs, ys, indexing="ij")
-    V = np.c_[X.ravel(), Y.ravel(), fn(X, Y).ravel()]
-    b = len(ys)
-    i, j = np.meshgrid(range(len(xs) - 1), range(b - 1), indexing="ij")
-    a = (i * b + j).ravel()
-    F = np.r_[np.c_[a, a + b, a + b + 1], np.c_[a, a + b + 1, a + 1]]
-    return V, F
+from kit.mesh import D, WORLD, Mesh, height_net, rect, ribbon, write_manifest
+from layout import (
+    CHIMNEY,
+    EDGE,
+    GATES,
+    NB,
+    NB_OVERHANG,
+    RAIL_HEIGHTS,
+    S2,
+    SHOP,
+    SHOP_OVERHANG,
+    VERANDAH_FRONT,
+    X1,
+    Y0,
+    boundary,
+    door_steps,
+    fence_posts,
+    front_openings,
+    ground,
+    side_openings,
+    store_openings,
+    street,
+    surface,
+    verandah_posts,
+)
 
 
 def terrain():
@@ -43,7 +39,7 @@ def terrain():
         far = lambda a, b: np.geomspace(1, b - a + 1, 26)[1:] - 1 + a
         return np.r_[-far(-c0, -lo)[::-1], np.arange(c0, c1 + 0.01, 0.3), far(c1, hi)]
 
-    V, F = grid(m, None, ax(-260, 220, -18, 12), ax(-160, 300, -12, 24), ground)
+    V, F = height_net(ax(-260, 220, -18, 12), ax(-160, 300, -12, 24), ground)
     c = V[F].mean(1)
     s, d = street(c[:, 0], c[:, 1])
     st = (np.abs(d) < EDGE) & (s > -11) & (s < S2 + 11.5)
@@ -97,7 +93,7 @@ def shop():
         q["xb"],
         q["xb"] + t,
     )
-    ov = 0.3
+    ov = SHOP_OVERHANG
     h = q["eave"] - ov * q["pitch"]
     r = q["ridge"]
     m.slab(
@@ -114,7 +110,7 @@ def shop():
         q["xb"] - 0.25,
         q["xf"] - t,
     )
-    m.box("Render", (q["xb"] + 0.9, q["xb"] + 1.5), (q["ym"] - 1.6, q["ym"] - 0.75), (q["eave"], r + 0.75))
+    m.box("Render", CHIMNEY["x"], CHIMNEY["y"], (q["eave"], CHIMNEY["top"]))
     r0 = D("reveal_depth")
     for n, a, b, c, d in front_openings():
         m.box("Trim" if n in ("door", "loft") else "Glass", (q["xf"] - r0 - 0.05, q["xf"] - r0), (a, b), (c, d))
@@ -126,12 +122,10 @@ def shop():
     # verandah: deck, posts, beam, skillion roof
     p = D("verandah_post")
     b0 = f + D("verandah_eave")
-    xe = q["xd"] - 0.06
+    xe = VERANDAH_FRONT
     m.box("Timber", (q["xf"], q["xd"]), (q["y0"], q["y1"]), (f - 0.18, f))
     m.box("Timber", (q["xd"] - 0.1, q["xd"] - 0.04), (q["y0"], q["y1"]), (float(q["low"]) - 0.3, f - 0.18))
-    ys = np.linspace(q["y0"] + p / 2 + 0.03, q["y1"] - p / 2 - 0.03, 5)
-    ys = np.delete(ys, 2)  # no post in front of the door
-    for y in ys:
+    for y in verandah_posts():
         m.box("Trim", (xe - p, xe), (y - p / 2, y + p / 2), (f, b0))
     m.box("Trim", (xe - 0.09, xe), (q["y0"], q["y1"]), (b0, b0 + 0.17))
     wz = f + D("verandah_wallplate")
@@ -150,25 +144,16 @@ def shop():
     )
     for z in (f + 0.5, f + 0.95):
         m.box("Trim", (q["xf"], xe - p), (q["y0"] + 0.02, q["y0"] + 0.07), (z - 0.07, z))  # rail: the low end is a 0.5 m drop into the yard
-    for x0, x1, h in steps():
+    for x0, x1, h in door_steps():
         m.box("Stone", (x0, x1), (q["ym"] - 0.75, q["ym"] + 0.75), (float(surface(x1, q["ym"])) - 0.25, h))
     return m
-
-
-def steps():
-    """Equal risers from the street to the deck at the door. (x0, x1, top height)"""
-    g = float(surface(SHOP["xd"] + 0.3, SHOP["ym"]))
-    rise = SHOP["deck"] - g
-    n = max(1, math.ceil(rise / 0.19))
-    tread = 0.3
-    return [(SHOP["xd"], SHOP["xd"] + tread * (n - 1 - i), g + rise / n * (i + 1)) for i in range(n - 1)]
 
 
 def neighbour():
     m = Mesh("GB_Neighbour")
     q = NB
     lo = -1.2
-    ov = 0.28
+    ov = NB_OVERHANG
     h = q["eave"] - ov * q["pitch"]
     m.slab(
         "Boards",
@@ -191,8 +176,8 @@ def neighbour():
         q["y0"] - 0.2,
         q["y1"] + 0.2,
     )
-    m.box("Trim", (q["xf"] - 0.03, q["xf"]), (0.55, 1.5), (q["floor"], q["floor"] + 2.0))
-    m.box("Trim", (q["xf"] - 0.04, q["xf"]), (-1.6, -0.6), (q["floor"] + 0.9, q["floor"] + 1.95))
+    for a, b, c, d in store_openings():
+        m.box("Trim", (q["xf"] - 0.03, q["xf"]), (a, b), (c, d))
     return m
 
 
@@ -203,12 +188,8 @@ def walls():
     for q in WORLD["boundary"]:
         if q["kind"] == "dry-stone":
             P, h = boundary(q)
-            ribbon(
-                m,
-                "Stone",
-                P,
-                [[(-b, -0.35), (b, -0.35), (b, 0), (b + (t - b) * k, H * k), (-b - (t - b) * k, H * k), (-b, 0)] for k in h],
-            )
+            profiles = [[(-b, -0.35), (b, -0.35), (b, 0), (b + (t - b) * k, H * k), (-b - (t - b) * k, H * k), (-b, 0)] for k in h]
+            m.solid("Stone", ribbon(P, profiles, ground))
             continue
         P = fence_posts(q)
         Z = ground(P[:, 0], P[:, 1])
@@ -216,7 +197,7 @@ def walls():
         for (x, y), z in zip(P, Z):
             m.box("Timber", (x - w / 2, x + w / 2), (y - w / 2, y + w / 2), (z - 0.5, z + ph + rng.uniform(-0.06, 0.05)))
         for i in range(len(P) - 1):
-            for k in (0.32, 0.68, 1.04):
+            for k in RAIL_HEIGHTS:
                 a = np.r_[P[i], Z[i] + k + rng.uniform(-0.03, 0.03)]
                 e = np.r_[P[i + 1], Z[i + 1] + k + rng.uniform(-0.03, 0.03)]
                 u = e - a
@@ -225,7 +206,7 @@ def walls():
                 T.apply_transform(trimesh.transformations.rotation_matrix(-math.asin(u[2] / L), [0, 1, 0]))
                 T.apply_transform(trimesh.transformations.rotation_matrix(math.atan2(u[1], u[0]), [0, 0, 1]))
                 T.apply_translation((a + e) / 2)
-                m.tm("Timber", T)
+                m.solid("Timber", T)
     return m
 
 
@@ -241,7 +222,7 @@ def gate(m, a, b):
         T = trimesh.creation.box(bounds=[[s0, -w / 2, z0], [s1, w / 2, z1]])
         T.apply_transform(trimesh.transformations.rotation_matrix(ang, [0, 0, 1]))
         T.apply_translation([*a, 0])
-        m.tm("Timber", T)
+        m.solid("Timber", T)
 
     zs = [float(ground(*(a + u * s))) for s in (0, L / 2, L)]
     for s, z in ((0, zs[0]), (L, zs[2])):
@@ -258,8 +239,8 @@ def limits():
     m = Mesh("GB_Gates")
     q = SHOP
     e = EDGE
-    gate(m, (-e - 0.15, Y0), (e + 0.2, Y0))
-    gate(m, (X1, YB - e - 0.15), (X1, YB + e + 0.15))
+    for ends in GATES:
+        gate(m, *ends)
     for y in np.arange(Y0, q["y0"] - 0.1, 0.11):
         z = float(surface(-e - 0.3, y))
         m.box("Trim", (-e - 0.32, -e - 0.3), (y, y + 0.07), (z, z + 1.0))
@@ -271,11 +252,10 @@ def limits():
 
 def trees():
     m = Mesh("GB_Trees")
-    rng = np.random.default_rng(WORLD["seed"])
     for x, y, h, r in [(-26, 52, 15, 2.6), (-37, 58, 17, 2.9), (-52, 60, 14, 2.6), (-14, 60, 13, 2.4)]:
         c = trimesh.creation.cone(r, h, sections=10)
         c.apply_translation([x, y, float(ground(x, y)) - 1.2])
-        m.tm("Tree", c)
+        m.solid("Tree", c)
     for x, y, r in [
         (13, 7, 2.4),
         (17, 14, 2.8),
@@ -292,10 +272,10 @@ def trees():
         c = trimesh.creation.icosphere(2, r)
         c.apply_scale([1, 1, 0.85])
         c.apply_translation([x, y, float(ground(x, y)) + r * 0.95])
-        m.tm("Tree", c)
+        m.solid("Tree", c)
         k = trimesh.creation.cylinder(0.22, r, sections=8)
         k.apply_translation([x, y, float(ground(x, y)) + r * 0.3])
-        m.tm("Timber", k)
+        m.solid("Timber", k)
     return m
 
 
@@ -307,7 +287,7 @@ def props():
     def cyl(x, y, z, r, h):
         c = trimesh.creation.cylinder(r, h, sections=20)
         c.apply_translation([x, y, z + h / 2])
-        m.tm("Timber", c)
+        m.solid("Timber", c)
 
     cyl(q["xf"] + 0.48, q["y1"] - 0.5, f, 0.33, 0.92)
     m.box("Timber", (q["xf"] + 0.08, q["xf"] + 0.55), (q["ym"] + 1.0, q["ym"] + 2.35), (f + 0.38, f + 0.45))
@@ -317,19 +297,5 @@ def props():
 
 
 if __name__ == "__main__":
-    info = [g().write() for g in (terrain, shop, neighbour, walls, limits, trees, props)]
-    import os
-
-    json.dump(info, open(os.path.join(OUT, "manifest_greybox.json"), "w"), indent=1)
-    for i in info:
-        print(i["name"], i["tris"], i["min"], i["max"])
-    print(
-        "deck",
-        SHOP["deck"],
-        "low",
-        round(SHOP["low"], 3),
-        "ridge",
-        round(SHOP["ridge"], 2),
-        "steps",
-        [(round(c, 3)) for *_, c in steps()],
-    )
+    write_manifest("greybox", *(make() for make in (terrain, shop, neighbour, walls, limits, trees, props)))
+    print("deck", SHOP["deck"], "ridge", round(SHOP["ridge"], 2), "steps", [round(top, 3) for *_, top in door_steps()])

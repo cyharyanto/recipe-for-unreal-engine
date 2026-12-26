@@ -1,8 +1,12 @@
 """Building blocks for finished surfaces: noise, stones, timber, blocks, tubes and turned parts. Vertex colour meaning, shared with the materials:
 R = this piece's own tint (0.5 neutral), G = dirt / age, B = lichen or moss, A = polish from use."""
 
-import numpy as np, math
-from kit.mesh import *
+import math
+
+import numpy as np
+import trimesh
+
+from kit.mesh import WORLD, box_solid, face_outward, sleeve_faces
 
 SEED = WORLD["seed"]
 
@@ -70,7 +74,6 @@ def rocks(m, mat, cen, size, rot, rng, sub=3, soft=46, rough=0.05, tint=None, mo
         * ((fbm(W + sh, 0.11, 5, 2) + 0.55 * np.abs(noise(W + sh, 0.045, 6)) - 0.3) * rough * s.min(2, keepdims=True)[..., 0])[..., None]
     )
     V = np.einsum("nij,nvj->nvi", rot, W) + cen[:, None]
-    a = np.abs(np.einsum("nij,vj->nvi", rot, U))
     sh2 = rng.uniform(0, 7, (n, 1, 2))
     up = np.einsum("nij,vj->nvi", rot, U)[..., 2]
     t = rng.uniform(0.15, 0.85, n) if tint is None else tint
@@ -100,6 +103,46 @@ def tiltrot(rng, n, sd):
     return np.array([r(*rng.normal(0, sd, 3))[:3, :3] for _ in range(n)])
 
 
+def beam_outline(w, h, bevel, steps):
+    """The cross-section of a beam with bevelled edges. steps: points along each side, so that a split surface has something to move."""
+    x, y, c = w / 2, h / 2, bevel
+    corners = [(-x + c, -y), (x - c, -y), (x, -y + c), (x, y - c), (x - c, y), (-x + c, y), (-x, y - c), (-x, -y + c)]
+    points = []
+    for p0, p1 in zip(corners[::2], corners[1::2]):
+        p0, p1 = np.array(p0), np.array(p1)
+        points += [p0 + (p1 - p0) * i / steps for i in range(steps)] + [p1]
+    return np.array(points)
+
+
+def split_grain(sections, outward, along, rough, seed, rng):
+    """Turns smooth cross-sections into riven wood: a little out of square, grooved along the grain, and cracked."""
+    n, k = sections.shape[:2]
+    L = along[-1]
+    skew = rng.normal(0, 0.09, 2)
+    sections[..., 0] += sections[..., 1] * skew[0]
+    sections[..., 1] += sections[..., 0] * skew[1]
+    groove = rng.normal(0, rough * 0.3, k)
+    cracks = np.zeros((n, k))
+    for _ in range(rng.integers(4, 9)):
+        middle = rng.uniform(0, L)
+        half = rng.uniform(0.15, 0.7) * max(L * 0.5, 0.5)
+        cracks[:, rng.integers(0, k)] -= rng.uniform(0.6, 1.7) * rough * np.clip(1 - np.abs(along - middle) / half, 0, 1) ** 0.5
+    depth = groove[None] * (0.6 + 0.5 * noise(np.c_[along, along * 0], 0.8, seed + 5))[:, None] + cracks
+    return sections + outward * depth[..., None]
+
+
+def around_beam(outline, start, rng):
+    """Where each point of the outline lies across the texture. It stays inside one plank of it: a post is one piece of wood.
+    start: where the texture begins."""
+    step = np.diff(np.vstack([outline, outline[:1]]), axis=0)
+    sign = np.where(np.abs(step[:, 0]) >= np.abs(step[:, 1]), np.sign(step[:, 0]), np.sign(step[:, 1]))
+    across = np.r_[0, np.cumsum(np.linalg.norm(step, axis=1) * sign)]
+    across -= across.min()
+    across *= min(1.0, 0.26 / max(across.max(), 1e-6))
+    plank = rng.integers(0, 5) * 0.3 + 0.015
+    return across + (plank + rng.uniform(0, max(0.27 - across.max(), 0)) - start)
+
+
 def beam(
     m,
     mat,
@@ -121,7 +164,8 @@ def beam(
     chamfer=None,
     polish=0.0,
 ):
-    """A length of timber from a to b, w wide and h deep, grain along its length. rough: split surface, wob: bend, ends: raggedness."""
+    """A length of timber from a to b, w wide and h deep, grain along its length. rough: split surface, wob: bend, ends: raggedness.
+    chamfer: (distance from a, distance from b, size) between which the edges are cut off."""
     rng = np.random.default_rng(abs(hash((seed, round(float(a[0]), 3), round(float(a[1]), 3), round(float(b[2]), 3)))) % 2**32)
     a, b = np.asarray(a, float), np.asarray(b, float)
     d = b - a
@@ -136,110 +180,54 @@ def beam(
     t = np.linspace(0, 1, n)
     bev = min(bev, w * 0.3, h * 0.3)
     split = rough > 0.004
-    q = 9 if split else 3 if rough > 0.003 else 1
-
-    def side(p0, p1):
-        return [p0 + (p1 - p0) * i / q for i in range(q)]
-
-    def outline(c):
-        x, y = w / 2, h / 2
-        P = [
-            np.array(v)
-            for v in [
-                (-x + c, -y),
-                (x - c, -y),
-                (x, -y + c),
-                (x, y - c),
-                (x - c, y),
-                (-x + c, y),
-                (-x, y - c),
-                (-x, -y + c),
-            ]
-        ]
-        o = []
-        for i in range(0, 8, 2):
-            o += side(P[i], P[i + 1]) + [P[i + 1]]
-        return np.array(o)
-
-    k = len(outline(bev))
-    R = []
-    for i, ti in enumerate(t):
-        c = bev
-        if chamfer and chamfer[0] < ti * L < L - chamfer[1]:
-            c = chamfer[2]
-        R.append(outline(c) * (1 + (taper - 1) * ti))
-    R = np.array(R)
-    off = np.stack([noise(np.c_[t * L, np.full(n, v)], max(L * 0.7, 0.8), seed + 3) for v in (0.0, 9.0)], 1) * wob
-    al = t * L
-    al = np.repeat(al[:, None], k, 1)
+    steps = 9 if split else 3 if rough > 0.003 else 1
+    outline = beam_outline(w, h, bev, steps)
+    k = len(outline)
+    cut = beam_outline(w, h, chamfer[2], steps) if chamfer else None
+    R = np.array([(cut if chamfer and chamfer[0] < ti * L < L - chamfer[1] else outline) * (1 + (taper - 1) * ti) for ti in t])
+    bend = np.stack([noise(np.c_[t * L, np.full(n, v)], max(L * 0.7, 0.8), seed + 3) for v in (0.0, 9.0)], 1) * wob
+    al = np.repeat((t * L)[:, None], k, 1)
     if ends:
         al[0] += rng.uniform(0, ends, k)
         al[-1] -= rng.uniform(0, ends, k)
     sh = rng.uniform(0, 40, 3)
-    pq = np.stack([al * 0.16, R[..., 0], R[..., 1]], -1) + sh
-    g = R / np.maximum(np.linalg.norm(R, axis=2, keepdims=True), 1e-9)
-    R = R + g * (fbm(pq, 0.05, 21, 2) * rough * (0.45 if split else 1))[..., None] + off[:, None]
+    grain = np.stack([al * 0.16, R[..., 0], R[..., 1]], -1) + sh
+    outward = R / np.maximum(np.linalg.norm(R, axis=2, keepdims=True), 1e-9)
+    R = R + outward * (fbm(grain, 0.05, 21, 2) * rough * (0.45 if split else 1))[..., None] + bend[:, None]
     if split:
-        skew = rng.normal(0, 0.09, 2)
-        R[..., 0] += R[..., 1] * skew[0]
-        R[..., 1] += R[..., 0] * skew[1]
-        lm = t * L
-        groove = rng.normal(0, rough * 0.3, k)
-        chk = np.zeros((n, k))
-        for _ in range(rng.integers(4, 9)):
-            c0 = rng.uniform(0, L)
-            hl = rng.uniform(0.15, 0.7) * max(L * 0.5, 0.5)
-            chk[:, rng.integers(0, k)] -= rng.uniform(0.6, 1.7) * rough * np.clip(1 - np.abs(lm - c0) / hl, 0, 1) ** 0.5
-        R = R + g * (groove[None] * (0.6 + 0.5 * noise(np.c_[lm, lm * 0], 0.8, seed + 5))[:, None] + chk)[..., None]
+        R = split_grain(R, outward, t * L, rough, seed, rng)
     V = a + al[..., None] * d + R[..., :1] * s + R[..., 1:] * u
-    OL = np.vstack([outline(bev), outline(bev)[:1]])
-    dl = np.diff(OL, axis=0)
-    sd = np.where(np.abs(dl[:, 0]) >= np.abs(dl[:, 1]), np.sign(dl[:, 0]), np.sign(dl[:, 1]))
-    per = np.r_[0, np.cumsum(np.linalg.norm(dl, axis=1) * sd)]
-    per -= per.min()
-    per *= min(1.0, 0.26 / max(per.max(), 1e-6))
-    per += (
-        rng.integers(0, 5) * 0.3 + 0.015 + rng.uniform(0, max(0.27 - per.max(), 0)) - sh[1]
-    )  # stay inside one plank of the texture: a post is one piece of wood
-    V = np.concatenate([V, V[:, :1]], 1)
-    kk = k + 1
-    uv = np.stack([np.repeat(al[:, :1], kk, 1) + sh[0], np.broadcast_to(per, (n, kk)) + sh[1]], -1)
-    i, j = np.meshgrid(range(n - 1), range(k), indexing="ij")
-    p = (i * kk + j).ravel()
-    F = np.r_[np.c_[p, p + 1, p + kk + 1], np.c_[p, p + kk + 1, p + kk]]
-    tn = rng.uniform(0.25, 0.75) if tint is None else tint
+    across = around_beam(outline, sh[1], rng)
+    V = np.concatenate([V, V[:, :1]], 1)  # the first line of points once more, where the texture begins again
+    uv = np.stack([np.repeat(al[:, :1], k + 1, 1) + sh[0], np.broadcast_to(across, (n, k + 1)) + sh[1]], -1)
+    F = sleeve_faces(n, k + 1, closed=False)
+    tint = rng.uniform(0.25, 0.75) if tint is None else tint
     X = V.reshape(-1, 3)
-    D = np.clip(dirt + 0.25 * noise(X, 0.3, 31), 0, 1)
-    M = np.clip(moss * (0.6 + 0.5 * noise(X, 0.12, 33)), 0, 1)
-    N = normals(X, F)
-    if np.einsum("ij,ij->i", N, (R[..., :1] * s + R[..., 1:] * u)[:, list(range(k)) + [0]].reshape(-1, 3)).mean() < 0:
-        F = F[:, ::-1]
-        N = -N
-    N = N.reshape(n, kk, 3)
-    av = N[:, 0] + N[:, -1]
-    av /= np.maximum(np.linalg.norm(av, axis=1, keepdims=True), 1e-9)
-    N[:, 0] = N[:, -1] = av
-    m.tris(mat, X, F, uv=uv.reshape(-1, 2), col=col(len(X), tn, D, M, polish), nrm=N.reshape(-1, 3))
-    for e, sg_ in ((0, -1), (n - 1, 1)):
+    dirty = np.clip(dirt + 0.25 * noise(X, 0.3, 31), 0, 1)
+    mossy = np.clip(moss * (0.6 + 0.5 * noise(X, 0.12, 33)), 0, 1)
+    F, N = face_outward(F, normals(X, F), (R[..., :1] * s + R[..., 1:] * u)[:, [*range(k), 0]].reshape(-1, 3))
+    N = N.reshape(n, k + 1, 3)
+    seam = N[:, 0] + N[:, -1]
+    N[:, 0] = N[:, -1] = seam / np.maximum(np.linalg.norm(seam, axis=1, keepdims=True), 1e-9)
+    m.tris(mat, X, F, uv=uv.reshape(-1, 2), col=col(len(X), tint, dirty, mossy, polish), nrm=N.reshape(-1, 3))
+    for e, way in ((0, -d), (n - 1, d)):
         E = np.vstack([V[e, :k], V[e, :k].mean(0)])
         f = np.array([(j, (j + 1) % k, k) for j in range(k)])
-        nn = np.cross(E[f[0, 1]] - E[f[0, 0]], E[k] - E[f[0, 0]])
-        if nn @ (d * sg_) < 0:
+        if np.cross(E[1] - E[0], E[k] - E[0]) @ way < 0:
             f = f[:, ::-1]
         m.tris(
             mat,
             E,
             f,
-            uv=np.c_[R[e][:, 1].tolist() + [0], R[e][:, 0].tolist() + [0]] * 0.5 + sh[:2],
-            col=col(k + 1, tn, min(dirt + 0.25, 1), moss),
-            nrm=np.tile(d * sg_, (k + 1, 1)),  # a sawn end is one face; shaded flat, its triangles showed as a star
+            uv=np.vstack([R[e][:, ::-1], [0, 0]]) * 0.5 + sh[:2],
+            col=col(k + 1, tint, min(dirt + 0.25, 1), moss),
+            nrm=np.tile(way, (k + 1, 1)),  # a sawn end is one face; shaded flat, its triangles showed as a star
         )
 
 
-def block(m, mat, x, y, z, size=0.12, amp=0.0, bev=0.006, paint=None, seed=0, holes=(), tint=0.5):
-    """A solid block with softened edges and an uneven surface; paint(V, N) returns (dirt, lichen)."""
-    t = trimesh.creation.box(bounds=[[min(x), min(y), min(z)], [max(x), max(y), max(z)]])
-    skin(m, mat, t, size, amp, paint, seed, tint)
+def block(m, mat, x, y, z, size=0.12, amp=0.0, paint=None, seed=0, tint=0.5):
+    """A solid block with an uneven surface; paint(V, N) returns (dirt, lichen)."""
+    skin(m, mat, box_solid(x, y, z), size, amp, paint, seed, tint)
 
 
 def skin(m, mat, t, size=0.12, amp=0.0, paint=None, seed=0, tint=0.5):
@@ -278,13 +266,8 @@ def tube(m, mat, pts, rad, k=14, tint=0.5, g=0.25, b=0.1):
     u = np.cross(t, s)
     a = np.linspace(0, 2 * np.pi, k, endpoint=False)
     V = (P[:, None] + rad * (np.cos(a)[None, :, None] * s[:, None] + np.sin(a)[None, :, None] * u[:, None])).reshape(-1, 3)
-    i, j = np.meshgrid(range(n - 1), range(k), indexing="ij")
-    p, r = (i * k + j).ravel(), (i * k + (j + 1) % k).ravel()
-    f = np.r_[np.c_[p, r, r + k], np.c_[p, r + k, p + k]]
-    N = normals(V, f)
-    if ((V - np.repeat(P, k, 0)) * N).sum(1).mean() < 0:
-        f = f[:, ::-1]
-        N = -N
+    f = sleeve_faces(n, k)
+    f, N = face_outward(f, normals(V, f), V - np.repeat(P, k, 0))
     m.tris(
         mat,
         V,
@@ -306,21 +289,16 @@ def bent(pts, r=0.07, n=9):
         o += [(1 - t) ** 2 * s + 2 * t * (1 - t) * b + t * t * e for t in np.linspace(0, 1, n)]
     o.append(P[-1])
     d = [o[0]]
-    for q_ in o[1:]:
-        L = np.linalg.norm(q_ - d[-1])
-        d += [d[-1] + (q_ - d[-1]) * t for t in np.linspace(0, 1, max(1, int(L / 0.12)) + 1)[1:]] if L > 1e-6 else []
+    for q in o[1:]:
+        L = np.linalg.norm(q - d[-1])
+        if L > 1e-6:
+            d += [d[-1] + (q - d[-1]) * t for t in np.linspace(0, 1, max(1, int(L / 0.12)) + 1)[1:]]
     return np.array(d)
 
 
-def lathe(m, mat, c, prof, k=24, **kw):
+def lathe(m, mat, c, prof, k=24, tint=0.5, g=0.3, b=0.1):
     """Turned part: prof is (radius, height) pairs above c."""
     t = trimesh.creation.revolve(np.array(prof, float), sections=k)
-    n = normals(t.vertices, t.faces)
-    m.tris(
-        mat,
-        t.vertices + c,
-        t.faces,
-        uv=np.c_[np.arctan2(t.vertices[:, 1], t.vertices[:, 0]) * 0.05, t.vertices[:, 2]],
-        col=col(len(t.vertices), kw.get("tint", 0.5), kw.get("g", 0.3), kw.get("b", 0.1)),
-        nrm=n,
-    )
+    V = t.vertices
+    uv = np.c_[np.arctan2(V[:, 1], V[:, 0]) * 0.05, V[:, 2]]
+    m.tris(mat, V + c, t.faces, uv=uv, col=col(len(V), tint, g, b), nrm=normals(V, t.faces))

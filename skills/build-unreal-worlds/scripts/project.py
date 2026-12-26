@@ -16,10 +16,10 @@ SETTINGS_FILE = "world.local.json"
 
 @dataclasses.dataclass(frozen=True)
 class Project:
-    folder: pathlib.Path
-    name: str
-    port: int  # of the control server in this project's own editor
-    engine: str  # the engine's folder, as Windows writes it
+    folder: pathlib.Path  # enough by itself for making the geometry, which needs no Unreal
+    name: str = ""
+    port: int = 0  # of the control server in this project's own editor
+    engine: str = ""  # the engine's folder, as Windows writes it
 
     @classmethod
     def open(cls, folder):
@@ -58,6 +58,14 @@ class Project:
     @property
     def generated_shapes(self):
         return self.source_assets / "gen"
+
+    @property
+    def textures(self):
+        return self.source_assets / "textures"
+
+    @property
+    def sound(self):
+        return self.source_assets / "sound"
 
     @property
     def world_copy(self):

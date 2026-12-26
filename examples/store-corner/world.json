@@ -21,6 +21,8 @@
    "detail": "complete",
    "front_faces": "north",
    "y0": 1.2,
+   "windows_from_door": 1.95,
+   "side_window_x": -8.6,
    "age_years": 60,
    "condition": 0.65
   },

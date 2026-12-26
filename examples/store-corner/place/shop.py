@@ -1,18 +1,31 @@
 """The complete building: rendered masonry shop with a verandah. Every visible part is a separate, buildable piece."""
 
-import json, os, shapely.geometry as sg
-from kit.parts import *
-from layout import *
-import greybox as gb
+import math
+
+import numpy as np
+import trimesh
+
+from kit.mesh import D, Mesh, face_outward, grid_faces, rect, write_manifest
+from kit.parts import SEED, beam, block, col, lathe, noise, normals, skin, tube
+from layout import CHIMNEY, SHOP, SHOP_OVERHANG, VERANDAH_FRONT, door_steps, front_openings, ground, side_openings, surface, verandah_posts
+from roofing import corrugated_iron, downpipe, gutter
 
 q = SHOP
 F, T = q["deck"], q["t"]
 RV = D("reveal_depth")
 rng = np.random.default_rng(SEED + 7)
-VR = q["xd"] - 0.06
 POST = D("verandah_post")
 WZ = F + D("verandah_wallplate")
 BZ = F + D("verandah_eave")
+XP = VERANDAH_FRONT - POST / 2  # the middle of the posts and of the beam on them
+_slope = np.array([D("verandah_depth") + 0.16, 0, -(WZ - BZ - 0.17)])
+SLOPE = np.linalg.norm(_slope)  # the length of the verandah roof, from the wall down
+DOWN = _slope / SLOPE
+UP = np.array([-DOWN[2], 0, DOWN[0]])
+
+
+def parapet_top(y):
+    return q["ridge"] + D("shop_parapet_rise") - np.abs(y - q["ym"]) * q["pitch"]
 
 
 def stain_front(V, N):
@@ -27,8 +40,7 @@ def stain_front(V, N):
             for e in (a - 0.03, b + 0.03):
                 g += np.exp(-(((y - e) / 0.05) ** 2)) * np.clip(1 - (c - z) / 1.0, 0, 1) * (z < c - 0.02) * 0.55
             g += ((y > a) & (y < b) & (z < c)) * np.clip(1 - (c - z) / 0.55, 0, 1) * run * 0.4
-    top = q["ridge"] + D("shop_parapet_rise") - np.abs(y - q["ym"]) * q["pitch"]
-    dt = top - z
+    dt = parapet_top(y) - z
     front = N[:, 0] > 0.5
     g += np.clip(1 - dt / 1.2, 0, 1) * run * 0.8 * front
     g += np.clip(1 - np.abs(z - WZ - 0.03) / 0.22, 0, 1) * (z > WZ) * 0.3 * front
@@ -50,89 +62,13 @@ def stain_side(V, N):
     return g, np.clip(1 - h / 0.35, 0, 1) * 0.75
 
 
-def extr(poly, axis, a, b, holes=()):
+def extruded(poly, axis, a, b, holes=()):
     t = Mesh("t")
     t.slab("s", poly, axis, a, b, holes)
     p, n, u, c, f = t.parts["s"][0]
-    T_ = trimesh.Trimesh(p, f, process=False)
-    T_.merge_vertices(merge_norm=True, merge_tex=True)
-    return T_
-
-
-def openrect(a, b, c, d):
-    return rect(a, b, c, d)
-
-
-def corr(m, mat, o, across, down, wid, length, pitch=0.0762, amp=0.0088, seed=0, nd=10, sag=0.0):
-    """Corrugated iron laid in sheets; o is a top corner, across and down are unit vectors."""
-    r = np.random.default_rng(seed)
-    across, down = np.array(across, float), np.array(down, float)
-    up = np.cross(across, down)
-    up = up if up[2] > 0 else -up
-    x = 0.0
-    k = 0
-    while x < wid - 0.01:
-        w = min(0.61, wid - x)
-        lap = 0.038
-        na = max(4, int((w + lap) / pitch * 12))
-        a = np.linspace(x, min(x + w + lap, wid), na)
-        b = np.linspace(0, length, nd + 1)
-        A, B = np.meshgrid(a, b, indexing="ij")
-        z = (
-            amp * np.cos(2 * np.pi * A / pitch)
-            + 0.0014 * (k % 2)
-            + sag * np.sin(np.pi * B / length)
-            + 0.0025 * noise(np.stack([A, B], -1), 0.7, seed + k)
-        )
-        P = np.asarray(o, float) + A[..., None] * across + B[..., None] * down + z[..., None] * up
-        nb = nd + 1
-        i, j = np.meshgrid(range(na - 1), range(nd), indexing="ij")
-        p = (i * nb + j).ravel()
-        f = np.r_[np.c_[p, p + nb, p + nb + 1], np.c_[p, p + nb + 1, p + 1]]
-        X = P.reshape(-1, 3)
-        N = normals(X, f)
-        if (N @ up).mean() < 0:
-            f = f[:, ::-1]
-            N = -N
-        tn = r.uniform(0.25, 0.75)
-        val = np.clip(-np.cos(2 * np.pi * A / pitch), 0, 1).ravel()
-        bb = (B / length).ravel()
-        g = np.clip(0.2 + 0.35 * val + 0.25 * noise(X, 0.5, 91), 0, 1)
-        rust = np.clip(
-            0.28
-            + 0.3 * noise(X * [1, 1, 1], 0.55, 92)
-            + 0.28 * val
-            + 0.3 * np.exp(-(((1 - bb) / 0.06) ** 2))
-            + 0.22 * np.exp(-((bb / 0.05) ** 2)),
-            0,
-            1,
-        )
-        uv = np.c_[A.ravel(), B.ravel()] + r.uniform(0, 5, 2)
-        m.tris(mat, X, f, uv=uv, col=col(len(X), tn, g, rust), nrm=N)
-        m.tris(mat + "Under", X - up * 0.0016, f[:, ::-1], uv=uv, col=col(len(X), tn, 0.5, 0.2), nrm=-N)
-        x += w
-        k += 1
-        for by in np.linspace(0.12, length - 0.12, max(2, int(length / 0.75) + 1)):  # nail heads on the crests
-            for ax in np.arange(math.ceil((x - w) / pitch) * pitch + pitch, x - 0.02, pitch * 3):
-                c = np.asarray(o, float) + across * ax + down * by + up * (amp + 0.003)
-                s = trimesh.creation.icosphere(1, 0.008)
-                s.apply_scale([1, 1, 0.6])
-                s.apply_translation(c)
-                m.tris(mat, s.vertices, s.faces, col=col(len(s.vertices), 0.3, 0.6, 0.9))
-
-
-def downpipe(m, pts, bottom, R=0.036):
-    """Round downpipe hung from a gutter outlet. bottom is the underside of the gutter; the outlet must reach up into it."""
-    assert pts[0][2] > bottom, "downpipe does not reach its gutter"
-    P = bent(pts)
-    tube(m, "PaintRed", P, R, 18, g=0.4)
-    top = np.array(pts[0], float)
-    tube(m, "PaintRed", [top, top - [0, 0, 0.035], top - [0, 0, 0.07]], R + 0.009, 18, g=0.4)  # outlet
-    for a, b in ((pts[1], pts[2]), (pts[2], pts[1])):  # socket collars where the swan-neck joins
-        a, b = np.array(a, float), np.array(b, float)
-        u = (b - a) / np.linalg.norm(b - a)
-        c = a + u * min(0.075, np.linalg.norm(b - a) * 0.4)
-        tube(m, "PaintRed", [c, c + u * 0.012, c + u * 0.024], R + 0.005, 18, g=0.5)
+    solid = trimesh.Trimesh(p, f, process=False)
+    solid.merge_vertices(merge_norm=True, merge_tex=True)
+    return solid
 
 
 def window(m, fr, a, b, c, d, curtain=0.0):
@@ -141,12 +77,11 @@ def window(m, fr, a, b, c, d, curtain=0.0):
     w = lambda p: fr(np.asarray(p, float))
     o = -RV
     bar = D("glazing_bar")
-    P = "PaintRed"
     mid = (c + d) / 2
     k = dict(seg=0.3, rough=0.0007, bev=0.003, dirt=0.3)
 
     def bm(p, r, wd, dp, up, **kw):
-        beam(m, kw.pop("mat", P), w(p), w(r), wd, dp, up=fr(np.array(up, float), True), **{**k, **kw})
+        beam(m, kw.pop("mat", "PaintRed"), w(p), w(r), wd, dp, up=fr(np.array(up, float), True), **{**k, **kw})
 
     for x in (a + 0.03, b - 0.03):
         bm((x, o + 0.02, c), (x, o + 0.02, d), 0.11, 0.06, (1, 0, 0))
@@ -167,10 +102,11 @@ def window(m, fr, a, b, c, d, curtain=0.0):
         x0, x1 = a + 0.06, b - 0.06
         for x in (x0 + s / 2, x1 - s / 2):
             bm((x, y, lo), (x, y, hi), 0.038, s, (1, 0, 0))
-        for z, hh in ((lo + (0.075 if lo < c + 0.1 else 0.036) / 2, 0.075 if lo < c + 0.1 else 0.036), (hi - s / 2, s)):
+        bottom = 0.075 if lo < c + 0.1 else 0.036  # the lowest rail is deep, and where the sashes meet it is slim
+        for z, hh in ((lo + bottom / 2, bottom), (hi - s / 2, s)):
             bm((x0, y, z), (x1, y, z), 0.038, hh, (0, 0, 1))
         xs = np.linspace(x0 + s, x1 - s, 4)
-        zs = np.linspace(lo + (0.075 if lo < c + 0.1 else 0.036), hi - s, 3)
+        zs = np.linspace(lo + bottom, hi - s, 3)
         for x in xs[1:-1]:
             bm((x, y, zs[0]), (x, y, zs[-1]), 0.03, bar, (1, 0, 0), bev=0.006)
         bm((x0 + s, y, zs[1]), (x1 - s, y, zs[1]), 0.03, bar, (0, 0, 1), bev=0.006)
@@ -181,13 +117,8 @@ def window(m, fr, a, b, c, d, curtain=0.0):
                 tl = rng.normal(0, 0.0045, 2)
                 Y = y + (U - U.mean()) * tl[0] + (Z - Z.mean()) * tl[1] + 0.0005 * noise(np.stack([U, Z], -1), 0.16, 95 + i * 2 + j)
                 V = fr(np.stack([U, Y, Z], -1).reshape(-1, 3))
-                p = np.array([(r_ * n + s_) for r_ in range(n - 1) for s_ in range(n - 1)])
-                f = np.r_[np.c_[p, p + n, p + n + 1], np.c_[p, p + n + 1, p + 1]]
-                N = normals(V, f)
-                out = fr(np.array([0, 1.0, 0]), True)
-                if (N @ out).mean() < 0:
-                    f = f[:, ::-1]
-                    N = -N
+                f = grid_faces(n, n)
+                f, N = face_outward(f, normals(V, f), fr(np.array([0, 1.0, 0]), True))
                 rel = (Z.ravel() - c) / H
                 cur = curtain * (rel < 0.52) * (np.abs((U.ravel() - (a + b) / 2) / W) > 0.03)
                 m.tris(
@@ -212,28 +143,27 @@ def fr_side(p, vec=False):
     return r if len(r) > 1 else r[0]
 
 
-def walls(m):
-    pr = D("shop_parapet_rise")
+def masonry(m):
+    """The four walls, plastered. The front one is a gable that stands above the roof."""
     lo = -0.6
     y0, y1, ym = q["y0"], q["y1"], q["ym"]
-    cop = lambda y: q["ridge"] + pr - abs(y - ym) * q["pitch"]
-    H = [openrect(a, b, c, d) for _, a, b, c, d in front_openings()]
+    H = [rect(a, b, c, d) for _, a, b, c, d in front_openings()]
     skin(
         m,
         "Render",
-        extr([(y0, lo), (y1, lo), (y1, cop(y1)), (ym, cop(ym)), (y0, cop(y0))], "x", q["xf"] - T, q["xf"], H),
+        extruded([(y0, lo), (y1, lo), (y1, parapet_top(y1)), (ym, parapet_top(ym)), (y0, parapet_top(y0))], "x", q["xf"] - T, q["xf"], H),
         0.075,
         0.0045,
         stain_front,
         1,
     )
-    side = [openrect(a, b, c, d) for _, a, b, c, d in side_openings()]
-    skin(m, "Render", extr(rect(q["xb"], q["xf"] - T, lo, q["eave"]), "y", y1 - T, y1, side), 0.09, 0.005, stain_side, 1)
-    skin(m, "Render", extr(rect(q["xb"], q["xf"] - T, lo, q["eave"]), "y", y0, y0 + T), 0.16, 0.005, stain_side, 1)
+    side = [rect(a, b, c, d) for _, a, b, c, d in side_openings()]
+    skin(m, "Render", extruded(rect(q["xb"], q["xf"] - T, lo, q["eave"]), "y", y1 - T, y1, side), 0.09, 0.005, stain_side, 1)
+    skin(m, "Render", extruded(rect(q["xb"], q["xf"] - T, lo, q["eave"]), "y", y0, y0 + T), 0.16, 0.005, stain_side, 1)
     skin(
         m,
         "Render",
-        extr(
+        extruded(
             [(y0 + T, lo), (y1 - T, lo), (y1 - T, q["eave"]), (ym, q["ridge"] - 0.05), (y0 + T, q["eave"])],
             "x",
             q["xb"],
@@ -244,11 +174,15 @@ def walls(m):
         stain_side,
         1,
     )
-    # raised quoins, long and short, turning the street corner
+
+
+def quoins(m):
+    """Raised corner stones, long and short, turning the street corner."""
+    y0, y1 = q["y0"], q["y1"]
     for ys, sgn in ((y1, 1), (y0, -1)):
         z = F - 0.02
         i = 0
-        while z + 0.3 < cop(y1) - 0.04:
+        while z + 0.3 < parapet_top(y1) - 0.04:
             a, b = (0.44, 0.27) if i % 2 else (0.27, 0.44)
             block(
                 m,
@@ -276,12 +210,17 @@ def walls(m):
             )
             z += 0.3
             i += 1
-    for s in (1, -1):  # parapet coping in lengths, following the rake
+
+
+def coping(m):
+    """Stones along the top of the parapet, in lengths that follow the rake, and one on the peak."""
+    y0, y1, ym = q["y0"], q["y1"], q["ym"]
+    for s in (1, -1):
         L = (y1 - y0) / 2 / math.cos(math.atan(q["pitch"])) + 0.05
         n = 6
         e = np.array([0, s * 1.0, -q["pitch"]])
         e /= np.linalg.norm(e)
-        o = np.array([q["xf"] - T / 2, ym, cop(ym) + 0.03])
+        o = np.array([q["xf"] - T / 2, ym, parapet_top(ym) + 0.03])
         for i in range(n):
             beam(
                 m,
@@ -301,8 +240,8 @@ def walls(m):
     beam(
         m,
         "Coping",
-        (q["xf"] - T - 0.06, ym, cop(ym) + 0.1),
-        (q["xf"] + 0.06, ym, cop(ym) + 0.1),
+        (q["xf"] - T - 0.06, ym, parapet_top(ym) + 0.1),
+        (q["xf"] + 0.06, ym, parapet_top(ym) + 0.1),
         0.3,
         0.13,
         77,
@@ -311,17 +250,20 @@ def walls(m):
         dirt=0.6,
         moss=0.8,
     )
-    x0, x1, a, b = q["xb"] + 0.9, q["xb"] + 1.45, ym - 1.6, ym - 0.75
-    tz = q["ridge"] + 0.8
+
+
+def chimney(m):
+    """The stack, its corbelled cap and two pots."""
+    (x0, x1), (a, b), top = CHIMNEY["x"], CHIMNEY["y"], CHIMNEY["top"]
     block(
         m,
         "Render",
         (x0, x1),
         (a, b),
-        (q["eave"], tz),
+        (q["eave"], top),
         0.12,
         0.006,
-        paint=lambda V, N: (0.3 + np.clip(1 - (tz - V[:, 2]) / 0.8, 0, 1) * 0.5, np.clip(0.8 - (tz - V[:, 2]), 0, 1)),
+        paint=lambda V, N: (0.3 + np.clip(1 - (top - V[:, 2]) / 0.8, 0, 1) * 0.5, np.clip(0.8 - (top - V[:, 2]), 0, 1)),
     )
     for h, o in ((0.0, 0.05), (0.08, 0.09), (0.16, 0.04)):
         block(
@@ -329,18 +271,19 @@ def walls(m):
             "Render",
             (x0 - o, x1 + o),
             (a - o, b + o),
-            (tz + h, tz + h + 0.08),
+            (top + h, top + h + 0.08),
             0.15,
             0.003,
             paint=lambda V, N: (np.full(len(V), 0.7), np.full(len(V), 0.6)),
         )
     for y in (a + 0.22, b - 0.22):
         t = np.linspace(0, 1, 6)
-        tube(m, "Terracotta", np.c_[np.full(6, (x0 + x1) / 2), np.full(6, y), tz + 0.2 + t * 0.42], 0.1, 18, g=0.5, b=0.3)
+        tube(m, "Terracotta", np.c_[np.full(6, (x0 + x1) / 2), np.full(6, y), top + 0.2 + t * 0.42], 0.1, 18, g=0.5, b=0.3)
 
 
-def doors(m):
-    n, a, b, c, d = front_openings()[0]
+def front_door(m):
+    """Frame, light and a panelled door that stands ajar."""
+    _, a, b, c, d = front_openings()[0]
     o = q["xf"] - RV
     P = "PaintRed"
     dh = c + D("door_height")
@@ -359,16 +302,14 @@ def doors(m):
         beam(m, P, (o, y, c + 0.02), (o, y, d), 0.1, 0.07, up=(0, 1, 0), **k)
     for z in (d - 0.035, dh + 0.03):
         beam(m, P, (o, a, z), (o, b, z), 0.1, 0.07, **k)
-    win = [(a + 0.07, b - 0.07, dh + 0.065, d - 0.07)]
-    for y0, y1, z0, z1 in win:
-        V = np.array([(o - 0.01, y0, z0), (o - 0.01, y1, z0), (o - 0.012, y1, z1), (o - 0.012, y0, z1)])
-        m.tris("Glass", V, [(0, 1, 2), (0, 2, 3)], uv=V[:, 1:], col=col(4, 0.5, 0, 0.4))
-        beam(m, P, (o, (y0 + y1) / 2, z0), (o, (y0 + y1) / 2, z1), 0.03, 0.022, up=(0, 1, 0), **k)
+    y0, y1, z0, z1 = a + 0.07, b - 0.07, dh + 0.065, d - 0.07  # the light above the door
+    V = np.array([(o - 0.01, y0, z0), (o - 0.01, y1, z0), (o - 0.012, y1, z1), (o - 0.012, y0, z1)])
+    m.tris("Glass", V, [(0, 1, 2), (0, 2, 3)], uv=V[:, 1:], col=col(4, 0.5, 0, 0.4))
+    beam(m, P, (o, (y0 + y1) / 2, z0), (o, (y0 + y1) / 2, z1), 0.03, 0.022, up=(0, 1, 0), **k)
     # the door stands ajar, hinged on the west jamb and swinging inwards
     ang = math.radians(27)
     w0 = b - a - 0.15
     h0 = dh - c - 0.03
-    R_ = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), math.cos(ang), 0], [0, 0, 1]])
     hinge = np.array([o - 0.02, a + 0.075, c + 0.035])
 
     def dp(u, t, z):
@@ -387,7 +328,11 @@ def doors(m):
         s.apply_scale([1, 1, 1] if r < 0.03 else [0.4, 1, 1])
         s.apply_translation(dp(u, t, 1.0))
         m.tris("Brass", s.vertices, s.faces, nrm=s.vertex_normals)
-    # what you glimpse behind it: a bare dark passage
+
+
+def passage(m):
+    """What you glimpse behind the door: bare and dark."""
+    _, a, b, c, d = front_openings()[0]
     x0, x1, y0, y1 = q["xf"] - T - 1.9, q["xf"] - T + 0.02, a - 0.5, b + 0.5
     z1 = d + 0.1
     for bx in (
@@ -399,10 +344,16 @@ def doors(m):
         m.box("Inside", *bx)
     for i, y in enumerate(np.arange(y0, y1, 0.14)):
         beam(m, "Deck", (x0, y + 0.07, c - 0.005), (x1, y + 0.07, c - 0.005), 0.137, 0.03, i, dirt=0.6)
-    n, a, b, c, d = front_openings()[3]
+
+
+def loft_door(m):
+    """Ledged boards on strap hinges, under a hoist beam with its hook."""
+    P = "PaintRed"
+    k = dict(rough=0.0008, bev=0.003, dirt=0.3, seg=0.3)
+    _, a, b, c, d = front_openings()[3]
     o = q["xf"] - RV + 0.04
     nb = 6
-    bw = (b - a - 0.12) / nb  # loft door: ledged boards, strap hinges
+    bw = (b - a - 0.12) / nb
     for y in (a + 0.03, b - 0.03):
         beam(m, P, (o, y, c), (o, y, d), 0.1, 0.06, up=(0, 1, 0), **k)
     beam(m, P, (o, a, d - 0.03), (o, b, d - 0.03), 0.1, 0.06, **k)
@@ -450,16 +401,15 @@ def doors(m):
     )
     x = q["xf"] + 0.6
     tube(m, "BlackIron", [(x, q["ym"], zt - 0.08), (x, q["ym"], zt - 0.16)], 0.009, 8)
-    a_ = np.linspace(-1.2, 3.6, 18)
-    tube(m, "BlackIron", np.c_[x + 0.045 * np.cos(a_), np.full(18, q["ym"]), zt - 0.21 + 0.045 * np.sin(a_)], 0.009, 8)
+    turn = np.linspace(-1.2, 3.6, 18)
+    tube(m, "BlackIron", np.c_[x + 0.045 * np.cos(turn), np.full(18, q["ym"]), zt - 0.21 + 0.045 * np.sin(turn)], 0.009, 8)
 
 
-def verandah(m):
+def verandah_deck(m):
+    """Boards across bearers, on stone piers where the street falls away."""
     y0, y1 = q["y0"], q["y1"]
     n = int(round((y1 - y0) / 0.142))
     w = (y1 - y0) / n
-    P = "PaintRed"
-    C = "PaintCream"
     for i in range(n):
         y = y0 + w * (i + 0.5)
         with m.piece("verandah deck"):
@@ -481,7 +431,6 @@ def verandah(m):
         beam(m, "GreyWood", (x, y0, F - 0.09), (x, y1, F - 0.09), 0.07, 0.115, 3, dirt=0.5, moss=0.25)
     for y in np.linspace(y0 + 0.08, y1 - 0.08, 6):
         g = float(surface(q["xd"] - 0.06, y))
-        s = Mesh("x")
         if F - 0.15 - g > 0.03:
             block(
                 m,
@@ -493,7 +442,12 @@ def verandah(m):
                 0.006,
                 paint=lambda V, N: (0.5 + 0 * V[:, 0], 0.5 + 0 * V[:, 0]),
             )
-    nb = int((y1 - y0) / 0.15)  # vertical slatted skirt, open to the dark below
+
+
+def verandah_skirt(m):
+    """Upright slats along the front of the deck, open to the dark below."""
+    y0, y1 = q["y0"], q["y1"]
+    nb = int((y1 - y0) / 0.15)
     for i in range(nb):
         y = y0 + (i + 0.5) * (y1 - y0) / nb
         g = float(surface(q["xd"] - 0.09, y)) + 0.025
@@ -512,18 +466,19 @@ def verandah(m):
                 moss=0.35,
             )
     m.box("Dark", (q["xf"] + 0.01, q["xd"] - 0.2), (y0 + 0.03, y1 - 0.03), (-0.6, F - 0.16))
-    ys = np.linspace(y0 + POST / 2 + 0.03, y1 - POST / 2 - 0.03, 5)
-    ys = np.delete(ys, 2)
-    x = VR - POST / 2
-    top = BZ
-    for i, y in enumerate(ys):
+
+
+def verandah_posts_and_beam(m):
+    """Chamfered posts with a base and a cap, and the beam that they carry."""
+    y0, y1 = q["y0"], q["y1"]
+    for i, y in enumerate(verandah_posts()):
         lean = rng.normal(0, 0.004, 2)
         with m.piece(f"verandah post {i}"):
             beam(
                 m,
-                C,
-                (x, y, F),
-                (x + lean[0], y + lean[1], top),
+                "PaintCream",
+                (XP, y, F),
+                (XP + lean[0], y + lean[1], BZ),
                 POST,
                 POST,
                 i,
@@ -536,8 +491,8 @@ def verandah(m):
             )
         block(
             m,
-            C,
-            (x - POST / 2 - 0.02, x + POST / 2 + 0.02),
+            "PaintCream",
+            (XP - POST / 2 - 0.02, XP + POST / 2 + 0.02),
             (y - POST / 2 - 0.02, y + POST / 2 + 0.02),
             (F, F + 0.16),
             0.06,
@@ -546,19 +501,18 @@ def verandah(m):
         )
         block(
             m,
-            C,
-            (x - POST / 2 - 0.016, x + POST / 2 + 0.016),
+            "PaintCream",
+            (XP - POST / 2 - 0.016, XP + POST / 2 + 0.016),
             (y - POST / 2 - 0.016, y + POST / 2 + 0.016),
-            (top - 0.075, top - 0.04),
+            (BZ - 0.075, BZ - 0.04),
             0.06,
         )
-    bx = x
     with m.piece("verandah beam"):
         beam(
             m,
-            P,
-            (bx, y0 - 0.02, BZ + 0.085),
-            (bx, y1 + 0.02, BZ + 0.085),
+            "PaintRed",
+            (XP, y0 - 0.02, BZ + 0.085),
+            (XP, y1 + 0.02, BZ + 0.085),
             0.09,
             0.17,
             9,
@@ -566,20 +520,21 @@ def verandah(m):
             dirt=0.35,
             seg=0.3,
         )
-    rake = np.array([D("verandah_depth") + 0.16, 0, -(WZ - BZ - 0.17)])
-    Lr = np.linalg.norm(rake)
-    dn = rake / Lr
-    upn = np.array([-dn[2], 0, dn[0]])
+
+
+def verandah_roof(m):
+    """Rafters, battens and iron, from a plate on the wall down to the beam."""
+    y0, y1 = q["y0"], q["y1"]
     for y in np.linspace(y0 + 0.04, y1 - 0.04, 12):
         a = np.array([q["xf"] + 0.01, y, WZ - 0.06])
         with m.piece("verandah rafters"):
-            beam(m, C, a, a + dn * (Lr - 0.02), 0.045, 0.095, 20, up=upn, dirt=0.3, seg=0.4)
+            beam(m, "PaintCream", a, a + DOWN * (SLOPE - 0.02), 0.045, 0.095, 20, up=UP, dirt=0.3, seg=0.4)
     for t in np.linspace(0.05, 0.97, 5):
-        a = np.array([q["xf"], 0, WZ - 0.06]) + dn * Lr * t + upn * 0.06
-        beam(m, C, (a[0], y0 - 0.06, a[2]), (a[0], y1 + 0.06, a[2]), 0.07, 0.03, 21, up=upn, dirt=0.3, seg=0.5)
-    beam(m, C, (q["xf"] + 0.025, y0, WZ - 0.06), (q["xf"] + 0.025, y1, WZ - 0.06), 0.05, 0.12, 22, dirt=0.3)
-    o = np.array([q["xf"] + 0.005, y0 - 0.1, WZ - 0.06]) + upn * 0.086
-    corr(m, "Iron", o, (0, 1, 0), dn, y1 - y0 + 0.2, Lr + 0.06, seed=3, sag=-0.006)
+        a = np.array([q["xf"], 0, WZ - 0.06]) + DOWN * SLOPE * t + UP * 0.06
+        beam(m, "PaintCream", (a[0], y0 - 0.06, a[2]), (a[0], y1 + 0.06, a[2]), 0.07, 0.03, 21, up=UP, dirt=0.3, seg=0.5)
+    beam(m, "PaintCream", (q["xf"] + 0.025, y0, WZ - 0.06), (q["xf"] + 0.025, y1, WZ - 0.06), 0.05, 0.12, 22, dirt=0.3)
+    o = np.array([q["xf"] + 0.005, y0 - 0.1, WZ - 0.06]) + UP * 0.086
+    corrugated_iron(m, "Iron", o, (0, 1, 0), DOWN, y1 - y0 + 0.2, SLOPE + 0.06, seed=3, sag=-0.006)
     beam(
         m,
         "Iron",
@@ -593,13 +548,18 @@ def verandah(m):
     )
     for y, s in ((y0 - 0.085, -1), (y1 + 0.085, 1)):
         a = np.array([q["xf"], y, WZ - 0.02])
-        beam(m, P, a, a + dn * (Lr + 0.02), 0.024, 0.17, 23, up=upn, dirt=0.35)
-    ex = q["xf"] + dn[0] * Lr + 0.06
-    ez = WZ + dn[2] * Lr - 0.02
+        beam(m, "PaintRed", a, a + DOWN * (SLOPE + 0.02), 0.024, 0.17, 23, up=UP, dirt=0.35)
+
+
+def verandah_drain(m):
+    """The gutter, and the downpipe on its straps."""
+    y0, y1 = q["y0"], q["y1"]
+    ex = q["xf"] + DOWN[0] * SLOPE + 0.06
+    ez = WZ + DOWN[2] * SLOPE - 0.02
     with m.piece("verandah gutter"):
-        gutter(m, (ex, y0 - 0.12, ez), (ex, y1 + 0.12, ez))
+        gutter(m, (ex, y0 - 0.12, ez), (ex, y1 + 0.12, ez), rng)
     yy = y1 + 0.02
-    dx = bx + POST / 2 + 0.045
+    dx = XP + POST / 2 + 0.045
     g0 = float(surface(dx, yy))
     with m.piece("verandah downpipe"):
         downpipe(
@@ -616,12 +576,17 @@ def verandah(m):
     for z in (F + 0.5, F + 1.7):
         with m.piece("verandah downpipe straps"):
             beam(m, "PaintRed", (dx - 0.006, yy - 0.09, z), (dx - 0.006, yy + 0.05, z), 0.1, 0.025, dirt=0.4)
+
+
+def verandah_rail(m):
+    """Closes the low end of the deck, where it stands well above the yard."""
+    y0 = q["y0"]
     for z in (F + 0.5, F + 0.95):
-        beam(m, C, (q["xf"], y0 + 0.05, z - 0.035), (x, y0 + 0.05, z - 0.035), 0.05, 0.07, 31, dirt=0.35)
-    for xx in np.arange(q["xf"] + 0.12, x - 0.06, 0.115):
+        beam(m, "PaintCream", (q["xf"], y0 + 0.05, z - 0.035), (XP, y0 + 0.05, z - 0.035), 0.05, 0.07, 31, dirt=0.35)
+    for xx in np.arange(q["xf"] + 0.12, XP - 0.06, 0.115):
         beam(
             m,
-            C,
+            "PaintCream",
             (xx, y0 + 0.05, F + 0.02),
             (xx, y0 + 0.05, F + 0.92),
             0.022,
@@ -631,9 +596,11 @@ def verandah(m):
             dirt=0.35,
             seg=0.4,
         )
-    for i, (x0, x1, h) in enumerate(gb.steps()):
-        pass
-    for x0, x1, h in gb.steps():
+
+
+def steps_to_door(m):
+    """Solid stone steps from the street to the deck."""
+    for x0, x1, h in door_steps():
         with m.piece("door steps"):
             block(
                 m,
@@ -646,60 +613,37 @@ def verandah(m):
                 paint=lambda V, N: (0.3 + 0.2 * noise(V, 0.3, 5), 0.25 + 0.2 * noise(V, 0.2, 6)),
                 seed=4,
             )
+
+
+def sign(m):
+    """The painted board on top of the verandah beam, bolted to battens."""
+    y0, y1 = q["y0"], q["y1"]
     sb = (y0 + 1.35, y1 - 1.35)
     zc = BZ + 0.46
     with m.piece("sign"):
         block(
-            m, "Sign", (VR + 0.015, VR + 0.042), sb, (zc - 0.2, zc + 0.2), 0.2, 0.0015
+            m, "Sign", (VERANDAH_FRONT + 0.015, VERANDAH_FRONT + 0.042), sb, (zc - 0.2, zc + 0.2), 0.2, 0.0015
         )  # the board stands on the beam, in front of the gutter line
     with m.piece("sign brackets"):  # battens up the back of the board, bolted to the face of the beam
         for y in np.linspace(sb[0] + 0.35, sb[1] - 0.35, 3):
-            beam(m, "GreyWood", (VR + 0.0015, y, BZ + 0.04), (VR + 0.0015, y, zc + 0.12), 0.05, 0.03, 45, up=(1, 0, 0), dirt=0.4)
+            beam(
+                m,
+                "GreyWood",
+                (VERANDAH_FRONT + 0.0015, y, BZ + 0.04),
+                (VERANDAH_FRONT + 0.0015, y, zc + 0.12),
+                0.05,
+                0.03,
+                45,
+                up=(1, 0, 0),
+                dirt=0.4,
+            )
     V = m.parts.pop("Sign")
     m.parts["Sign"] = [(p, n, np.c_[(sb[1] - p[:, 1]) / (sb[1] - sb[0]), (zc + 0.2 - p[:, 2]) / 0.4], c, f) for p, n, u, c, f in V]
 
 
-def gutter(m, a, b, r=0.058, mat="PaintRed"):
-    a, b = np.array(a, float), np.array(b, float)
-    d = b - a
-    L = np.linalg.norm(d)
-    d /= L
-    s = np.cross(d, [0, 0, 1])
-    n = int(L / 0.3) + 2
-    for gt in np.arange(0.25, L, 0.85):  # strap brackets, each bent round by hand
-        aa = np.linspace(-0.15, math.pi + 0.15, 9) + rng.normal(0, 0.03)
-        c0 = a + d * gt
-        tube(
-            m,
-            "BlackIron",
-            [c0 + s * math.cos(v) * (r + 0.004) - np.array([0, 0, 1]) * math.sin(v) * (r + 0.004) for v in aa],
-            0.0045,
-            6,
-        )
-    an = np.linspace(-0.05, math.pi + 0.05, 12)
-    sec = np.r_[np.c_[np.cos(an) * r, -np.sin(an) * r], np.c_[np.cos(an[::-1]) * (r - 0.003), -np.sin(an[::-1]) * (r - 0.003)]]
-    k = len(sec)
-    t = np.linspace(0, L, n)
-    V = (
-        a
-        + t[:, None, None] * d
-        + sec[None, :, :1] * s
-        + (sec[None, :, 1:] + (0.006 * noise(np.c_[t, t * 0], 1.7, 8))[:, None, None]) * [0, 0, 1]
-    ).reshape(-1, 3)
-    i, j = np.meshgrid(range(n - 1), range(k), indexing="ij")
-    p, w = (i * k + j).ravel(), (i * k + (j + 1) % k).ravel()
-    f = np.r_[np.c_[p, w, w + k], np.c_[p, w + k, p + k]]
-    N = normals(V, f)
-    mid = np.tile(np.r_[np.ones(12), -np.ones(12)], n)
-    rad = V - np.repeat(a + t[:, None] * d, k, 0)
-    if ((N * rad).sum(1) * mid).mean() < 0:
-        f = f[:, ::-1]
-        N = -N
-    m.tris(mat, V, f, uv=np.c_[np.repeat(t, k), np.tile(np.arange(k) * 0.02, n)], col=col(len(V), 0.5, 0.4, 0.1), nrm=N)
-
-
 def roof(m):
-    ov = 0.3
+    """Iron on both slopes, with fascia, gutters, a downpipe and the ridge."""
+    ov = SHOP_OVERHANG
     y0, y1, ym = q["y0"], q["y1"], q["ym"]
     xa, xb = q["xb"] - 0.22, q["xf"] - T + 0.03
     th = math.atan(q["pitch"])
@@ -707,10 +651,10 @@ def roof(m):
     for s, yo in ((1, y1), (-1, y0)):
         dn = np.array([0, s * math.cos(th), -math.sin(th)])
         up = np.array([0, s * math.sin(th), math.cos(th)])
-        corr(m, "Iron", np.array([xa, ym, q["ridge"]]) + up * 0.03, (1, 0, 0), dn, xb - xa, L, seed=11 + s, nd=14)
+        corrugated_iron(m, "Iron", np.array([xa, ym, q["ridge"]]) + up * 0.03, (1, 0, 0), dn, xb - xa, L, seed=11 + s, nd=14)
         e = np.array([0, yo + s * ov, q["eave"] - ov * q["pitch"]])
         with m.piece(f"eaves gutter {s:+d}"):
-            gutter(m, (xa, e[1] + s * 0.045, e[2] - 0.005), (xb + T + 0.02, e[1] + s * 0.045, e[2] - 0.005))
+            gutter(m, (xa, e[1] + s * 0.045, e[2] - 0.005), (xb + T + 0.02, e[1] + s * 0.045, e[2] - 0.005), rng)
         with m.piece(f"eaves fascia {s:+d}"):
             beam(
                 m,
@@ -745,7 +689,6 @@ def roof(m):
                     e[2] - 0.063,
                 )
     t = np.linspace(xa, xb, 20)
-    an = np.linspace(-1, 1, 9)
     for s in (1, -1):
         dn = np.array([0, s * math.cos(th), -math.sin(th)])
         up = np.array([0, s * math.sin(th), math.cos(th)])
@@ -797,10 +740,10 @@ def lamp(m, gl):
         m.tris(I, roofq, [(0, 1, 2), (0, 2, 3)], col=col(4, 0.5, 0.45, 0.75))
         m.tris(I, roofq - [0, 0, 0.003], [(0, 2, 1), (0, 3, 2)], col=col(4, 0.4, 0.5, 0.1))
         beam(m, I, ev[i], vt[i], 0.008, 0.008, **k)  # hipped cap with rolled seams
-        s_ = -out * 0.003
+        inward = -out * 0.003
         gl.tris(
             "LampGlass",
-            np.array([lo[i], lo[j], hi[j], hi[i]]) + s_,
+            np.array([lo[i], lo[j], hi[j], hi[i]]) + inward,
             [(0, 1, 2), (0, 2, 3)],
             uv=[(0, 0), (1, 0), (1, 1), (0, 1)],
             col=col(4, 0.5, 0.3),
@@ -848,42 +791,33 @@ def lamp(m, gl):
             (0, -0.184),
         ],
     )  # oil reservoir and burner
-    gl.tris(
-        "LampGlass",
-        *(lambda t: (t.vertices + c, t.faces))(
-            trimesh.creation.revolve(
-                np.array([(0.018, -0.184), (0.029, -0.155), (0.027, -0.13), (0.016, -0.095), (0.015, -0.05)]),
-                sections=20,
-            )
-        ),
-        uv=None,
-        col=None,
-    )  # chimney
-
-
-GLASS = Mesh("CN_LampGlass")
+    profile = [(0.018, -0.184), (0.029, -0.155), (0.027, -0.13), (0.016, -0.095), (0.015, -0.05)]
+    chimney = trimesh.creation.revolve(np.array(profile), sections=20)
+    gl.tris("LampGlass", chimney.vertices + c, chimney.faces)
 
 
 def shop():
-    m = Mesh("CN_Shop")
+    """The building, and the see-through panes of its lantern as a mesh of their own."""
+    m, glass = Mesh("CN_Shop"), Mesh("CN_LampGlass")
     with m.piece("shop walls"):
-        walls(m)
-    doors(m)
-    verandah(m)
-    roof(m)
-    with m.piece("lantern"), GLASS.piece("lantern glass"):
-        lamp(m, GLASS)
+        for build in (masonry, quoins, coping, chimney):
+            build(m)
+    for build in (front_door, passage, loft_door):
+        build(m)
+    for build in (verandah_deck, verandah_skirt, verandah_posts_and_beam, verandah_roof, verandah_drain, verandah_rail):
+        build(m)
+    for build in (steps_to_door, sign, roof):
+        build(m)
+    with m.piece("lantern"), glass.piece("lantern glass"):
+        lamp(m, glass)
     for n, a, b, c, d in front_openings()[1:3]:
         with m.piece(f"window {n}"):
             window(m, fr_front, a, b, c, d, 0.8 if n == "win_w" else 0.0)
     for n, a, b, c, d in side_openings():
         with m.piece(f"window {n}"):
             window(m, fr_side, a, b, c, d, 0.9)
-    return m
+    return m, glass
 
 
 if __name__ == "__main__":
-    i = shop().write()
-    g = GLASS.write()
-    json.dump([i, g], open(os.path.join(OUT, "manifest_shop.json"), "w"))
-    print(i)
+    write_manifest("shop", *shop())
