@@ -10,9 +10,9 @@
 
 You describe a place. An AI assistant such as Claude Code plans it with you, builds it in Unreal Engine, checks it, and shows it to you. You can walk through it, take pictures, or have a walk filmed.
 
-- **You decide what the world is.** The assistant asks one short round of questions, shows you plain grey shapes first, and finishes them once you like the proportions.
+- **You decide what the world is.** The assistant asks one short round of questions, shows you plain grey shapes first, and finishes them once you like the proportions. Ask it to carry on by itself, and it does.
 - **It thinks like a builder.** Every pipe reaches its gutter, every rail its post, every sign its wall. A program measures that after each step.
-- **It gets a second opinion.** A critic who has not seen the work looks at the pictures, and you hear the verdict, also when it is bad.
+- **It gets a second opinion.** A critic who has not seen the work looks at the pictures, and you hear the verdict, also when it is bad. What gave the pictures away is the next thing it works on.
 - **Your own editor stays yours.** The assistant works in an editor window of its own, and waits while somebody plays.
 - **It tells you what still looks fake,** what it has only estimated, and what nobody has tested.
 
