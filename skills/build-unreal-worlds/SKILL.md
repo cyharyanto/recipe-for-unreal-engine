@@ -42,7 +42,7 @@ A scene needs both, in this order, at every stage and again before every long re
 
 Look at any reference pictures first. Ask one short round of questions, at most four, each with concrete choices and your suggestion first: which building matters most, how worn it is, what you see beyond it, what signs of life there are. Then write down what was chosen and what was left to you.
 
-Settle what "finished" means, because it decides what you check:
+Settle what "finished" means, because it decides what you check and when you may stop. When the person has said it, as in "until somebody who grew up there would recognise it", write that down as the check:
 
 | Purpose | Finished means | Known so far |
 |---|---|---|
@@ -69,7 +69,7 @@ Research only the sizes this place needs. When a short search finds no good sour
 
 ### 4. Show it in grey
 
-Generate plain shapes at true size and walk through them at eye level, 1.65 m. Look for proportion: a street of 4.2 m was reasonable on paper and a plaza at eye level; 3.5 m read as a street. Show the person this stage and wait. A wrong boundary costs minutes here and hours later.
+Generate plain shapes at true size and walk through them at eye level, 1.65 m. Look for proportion: a street of 4.2 m was reasonable on paper and a plaza at eye level; 3.5 m read as a street. A wrong boundary costs minutes here and hours later, so show the person this stage and wait for their word. When they have asked you to carry on by yourself, send the pictures, keep this stage as a point to return to, and go on.
 
 ### 5. Finish it, one step at a time
 
@@ -89,9 +89,36 @@ As soon as the first detailed pieces stand, render a preview walk with `scripts/
 
 Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then ask a second question: does it make sense for this place, this year and this hour, and how does it feel?
 
+The list is the next round of work. Take the worst first, go back to step 5, and ask a new reviewer.
+
 ### 7. Show it honestly
 
-Deliver the pictures or the film, how to walk through it, and three short lists: what was tested and how, what still looks fake with the worst first, and what is only estimated. Then stop, and let the person decide what comes next.
+Deliver the pictures or the film, how to walk through it, and three short lists: what was tested and how, what still looks fake with the worst first, and what is only estimated. Then the person decides what comes next.
+
+A picture on the way is welcome at any time. It tells the person where the work is, and the work goes on meanwhile.
+
+## When to go on, and when to ask
+
+What should hold: **the person comes back to a place that is as good as you can make it, and is asked only what they alone can answer.**
+
+Go on while the check from step 1 fails and you know something that would bring it closer. Stop for one of these reasons, and say which one it is:
+
+- **It holds.** The check from step 1 has passed, judged by fresh eyes where belief is the question.
+- **It has stopped getting better.** Two rounds in a row left the verdict and its reasons as they were. Say how far it came, what is in the way, and what would get past it.
+- **A limit is reached** that the person set or would want to know about, such as time, disk space or money.
+- **Everything that is left needs the person.** As long as something else is open, ask your question and work on that.
+
+| Decide, do it, and tell it afterwards | Ask first |
+|---|---|
+| the order of the work, and which fault comes next | what the place is, when two answers would make two different worlds |
+| looking whether a tool or a model is there and would work | installing, buying, signing in, accepting terms |
+| switching on a part of the engine that is already installed, in this project | settings of the computer, or anything in the person's own editor |
+| sizes, colours and places that one number changes back | deleting or replacing what the person made |
+| another round, another review, another preview | publishing, or sending something out of the computer |
+
+- **Bring questions together,** each with what you would choose. Then do what needs no answer.
+- **"Shall I go on?" answers itself** when the check still fails. So does a list called "next" that holds only your own work.
+- **An aim that is out of reach is still a direction.** Say once how far you expect to come, then go as far as you can.
 
 ## The tools
 

@@ -7,7 +7,10 @@ Whoever built a scene sees what they meant. In the first world the builder calle
 1. Put four or five of your pictures and as many real photographs of similar places into one folder. Give them neutral names and the same size, in mixed order.
 2. Give the folder to a reviewer who knows nothing of the project. The `scene-critic` helper is made for this. Ask for each picture: photograph or render, how sure, and what gives it away, strongest first.
 3. Keep the person's private photographs on their computer.
-4. Repeat with a new reviewer, new names and another mix after the next round of work.
+4. Work on what gave the pictures away, the strongest reason first.
+5. Repeat with a new reviewer, new names and another mix.
+
+One round tells what is wrong. The rounds after it make the place better, so a verdict that is reported and left there has done half its work. Compare each verdict with the one before: a reason that is gone is progress, even while every render is still found. `SKILL.md` says when to end, under "When to go on, and when to ask".
 
 ## Going through the pieces
 

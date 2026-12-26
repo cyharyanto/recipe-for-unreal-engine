@@ -51,6 +51,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | Old frames that stay in a folder pass for new ones. Twice a finished take was judged by pictures of the one before. | Live |
 | Walk tests with real key presses find what traces miss, such as a walker who climbs loose stones. | Live |
 | A test must stop the job when it fails. A filtered log once hid a refused import, and the next test passed against the old wall. | Live |
+| An agent stops where its guide says stop. One was asked to go on until somebody from the place would recognise it. A blind review found all of its pictures, and it reported that and ended its turn, as the guide told it to. The film after that went out without a second review. Later it asked before it looked whether a tool was there, and before it switched on a part of the engine in its own project. Now the guide says when to go on. | Read, in the record of the session, after the person noticed |
 | One walk test read an eye height of 1.36 m. It has not come back, and the cause is unknown. | Live, open |
 | Hidden pieces still count. A hidden tripod stopped the camera's path until its collision was off for the whole actor. | Live |
 | Leaving folders out of a copy by name also leaves out others of the same name. Skipping the downloaded `cutouts` lost the leaf textures in `Content`. | Live |
