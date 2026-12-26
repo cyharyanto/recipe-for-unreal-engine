@@ -118,7 +118,7 @@ The geometry is generated in Python, outside the engine. So it is built in secon
 
 ## Contributing
 
-Pull requests are welcome, from people and their agents alike. [AGENTS.md](AGENTS.md) explains how. Especially useful: other assistants, models and computers, better landscapes, and worlds of your own, however large.
+Reports and pull requests are welcome, from people and their agents alike. [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and [AGENTS.md](AGENTS.md) holds the standards. There is no contributor agreement to sign. Especially useful: other assistants, models and computers, better landscapes, and worlds of your own, however large.
 
 ## Thanks
 
