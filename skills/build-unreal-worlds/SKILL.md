@@ -40,7 +40,7 @@ A scene needs both, in this order, at every stage and again before every long re
 |---|---|---|
 | Asks | Is it the right place, hour and mood? Does it make sense, and does it feel as it was meant to? | What holds this? What does it touch? Does it go through something? Would it move? |
 | Looks at | the draft film, the overview, the eye-level views | each rest of the camera in full quality, cut into close views |
-| Tools | `film.py render ... preview`, `look.py`, fresh eyes | `microscope.py`, `film.py spot`, `joins.py` |
+| Tools | `film.py render ... preview`, `look.py`, fresh eyes | the world's own `scene_checks.py`, `joins.py`, `microscope.py`, `film.py spot` |
 | Has found | two lights that read as two places, a sad mood, a post behind a head | an arm through a board, a lantern held by nothing, candles beside their twigs |
 
 **What moves is looked at over time as well.** A car, a walker and an animal's head can be right in every picture that you took, and wrong between two of them. `references/reviewing.md` says what should hold, under "Along the way".
@@ -53,7 +53,9 @@ A scene needs both, in this order, at every stage and again before every long re
 
 Look at any reference pictures first. Ask one short round of questions, at most four, each with concrete choices and your suggestion first: which building matters most, how worn it is, what you see beyond it, what signs of life there are. Then write down what was chosen and what was left to you.
 
-Settle what "finished" means, because it decides what you check and when you may stop. When the person has said it, as in "until somebody who grew up there would recognise it", write that down as the check:
+**Write down what they mean, in their own words.** `intent.json` in the world folder holds each wish as it was said, how you understood it, what a program has to measure about it, and what a reviewer has to judge. It also says who is there and what rules the world keeps: a person on a street, an ant under a leaf, an eagle, somebody adrift among moons. Show them your reading, because a wrong one is cheapest to correct now. `references/intent.md` tells how, with four worlds as examples. Everything you check later is held against this, and whatever they notice later becomes a new line.
+
+Settle what "finished" means, because it decides when you may stop. When the person has said it, as in "until somebody who grew up there would recognise it", it is a line of the intent:
 
 | Purpose | Finished means | Known so far |
 |---|---|---|
@@ -71,6 +73,7 @@ For a real place, an imagined world, a place from history, or one that may grow 
 
 ### 3. Write the place as data
 
+- `intent.json` holds what the person means, from step 1.
 - `world.json` holds what stands where: streets, buildings, boundaries, sun, views. Everything has an ID.
 - `dimensions.json` holds every size in millimetres, with how it is known: `sourced` (you opened the document), `derived` or `estimated`.
 - `joins.json` holds what must meet what.
@@ -80,7 +83,7 @@ Research only the sizes this place needs. When a short search finds no good sour
 
 ### 4. Show it in grey
 
-Generate plain shapes at true size and walk through them at eye level, 1.65 m. Look for proportion: a street of 4.2 m was reasonable on paper and a plaza at eye level; 3.5 m read as a street. A wrong boundary costs minutes here and hours later, so show the person this stage and wait for their word. When they have asked you to carry on by yourself, send the pictures, keep this stage as a point to return to, and go on.
+Generate plain shapes at true size and go through them as the viewer does: for a person on foot at eye level, 1.65 m. Look for proportion: a street of 4.2 m was reasonable on paper and a plaza at eye level; 3.5 m read as a street. A wrong boundary costs minutes here and hours later, so show the person this stage and wait for their word. When they have asked you to carry on by yourself, send the pictures, keep this stage as a point to return to, and go on.
 
 ### 5. Finish it, one step at a time
 
@@ -88,7 +91,7 @@ Work through ground, buildings, boundaries, planting, props, light and sound. Af
 
 1. **Check** the geometry: the world's own checks, then `scripts/joins.py`.
 2. **Import** it, and look with `scripts/look.py`: from above, at eye level and close up. `references/building.md` tells how a world gets into Unreal, and what its level has to hold.
-3. **Put it under the microscope.** `scripts/microscope.py` finds what floats and what pokes through, without being told where to look.
+3. **Measure the finished scene against the intent.** You write the code for it, in the world's own `scene_checks.py`, because only you know what was meant. `scripts/scene_check.py` reads the level as it stands and moves, runs your checks, and then breaks the scene in secret to see whether they notice. Nothing is rendered for this. `scripts/microscope.py` looks at the parts within a model.
 4. **Go through the picture part by part.** For each visible thing: what holds it, what feeds it, does its material belong to it? Judging the picture as a whole hides faults that are in plain sight.
 5. **Write down** each finding, and close it: fixed, disproved or open.
 
@@ -102,7 +105,7 @@ As soon as the first detailed pieces stand, render a preview walk with `scripts/
 
 ### 6. Let fresh eyes judge
 
-Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then ask a second question: does it make sense for this place, this year and this hour, and how does it feel?
+Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then give them the brief that `scripts/intent.py brief` writes: first, cold, where this is and what it feels like; after that the person's own words, one by one. Write each answer down with `intent.py verdict`.
 
 The list is the next round of work: take the worst first, and go back to step 5. "When to go on, and when to ask" below says when the rounds end.
 
@@ -114,7 +117,7 @@ When the reviewer or the person is satisfied, deliver the pictures or the film, 
 
 What should hold: **the work goes on until it is good, the person always knows where it stands, and they are asked only what they alone can answer.**
 
-**The work is finished when a reviewer with fresh eyes, or the person, is satisfied** that the check from step 1 holds. Until then a failed review is the start of the next round. Besides a word from the person and their look at the grey stage, only two things pause it, and you say which one it is:
+**The work is finished when a reviewer with fresh eyes, or the person, is satisfied** that the intent from step 1 holds. `scripts/intent.py show` tells for each line who has looked after it since the last change, and which one nobody looks after. Until then a failed review is the start of the next round. Besides a word from the person and their look at the grey stage, only two things pause it, and you say which one it is:
 
 - **A limit is reached:** the review budget, another limit that the person set, or one of the computer, such as a disk that is nearly full.
 - **Everything that is left needs the person.** As long as something else is open, ask your question and work on that.

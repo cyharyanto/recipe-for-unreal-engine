@@ -1,8 +1,12 @@
 """Turns a film plan into one camera pose per frame. film.py explains the fields of a plan."""
 
+import dataclasses
+
 import numpy as np
 from scipy.interpolate import PchipInterpolator as Curve
 from scipy.ndimage import gaussian_filter1d
+
+from intent import Viewer
 
 
 def soft_step(x):
@@ -11,24 +15,31 @@ def soft_step(x):
     return x**3 * (10 - 15 * x + 6 * x * x)
 
 
-def plan_camera(film):
-    """One camera pose per frame: smoothed, with soft footfalls and the slight unsteadiness of a hand, or none of it on a tripod."""
+def plan_camera(film, viewer=Viewer()):
+    """One camera pose per frame: smoothed, with soft footfalls and the slight unsteadiness of a hand, or none of it on a tripod.
+    Whoever flies or drifts has no footfalls, and its path says how high it is: [seconds, x, y, z]."""
+    walks = viewer.moves == "walks"
+    eye = film.get("eye", viewer.eye_m)
+    size = dataclasses.replace(viewer, eye_m=eye).size  # an ant takes the steps of an ant
     fps, hand, ease = film["fps"], film.get("hand", 1.0), film.get("ease", 0.5)
     rest = film.get("rest", 1.0 if hand else 0.0)
     path = np.array(film["path"], float)
+    if path.shape[1] != (3 if walks else 4):
+        raise SystemExit(f"Somebody who {viewer.moves} has a path of [seconds, x, y{'' if walks else ', z'}].")
     t = np.arange(int(path[-1, 0] * fps)) / fps
 
     def smooth(values, seconds):
         return gaussian_filter1d(values, seconds * fps, axis=0, mode="nearest")
 
     place = smooth(Curve(path[:, 0], path[:, 1:])(t), 0.9 * ease)
-    speed = np.hypot(*np.gradient(place, 1 / fps, axis=0).T)
+    speed = np.linalg.norm(np.gradient(place, 1 / fps, axis=0), axis=1)
+    pace = speed / size  # as it feels to somebody of this size
     if "gaze" in film:
-        yaw, target_z, target_d = hold_gaze(np.array(film["gaze"], float), t, place)
+        yaw, target_z, target_d = hold_gaze(np.array(film["gaze"], float), t, place[:, :2])
     else:
         yaw, target_z, target_d = (smooth(line, ease) for line in glide_look(np.array(film["look"], float), t, place))
-    steps = np.cumsum(speed) / fps / 0.68  # one step is about 0.68 m
-    walking = hand * gaussian_filter1d(np.clip(speed / 1.2, 0, 1), 0.3 * fps)
+    steps = np.cumsum(pace) / fps / 0.68  # one step of a grown-up is about 0.68 m
+    walking = walks * hand * gaussian_filter1d(np.clip(pace / 1.2, 0, 1), 0.3 * fps)
     rng = np.random.default_rng(7)
 
     def hand_tremor(seconds, degrees):
@@ -40,15 +51,15 @@ def plan_camera(film):
         return standing * n / n.std() * size
 
     sway = np.sin(np.pi * steps) * walking
-    standing = rest * gaussian_filter1d(1 - np.clip(speed / 0.8, 0, 1), 0.35 * fps)  # nobody stands like a post
-    weight, lean = body_drift(0.8, 0.010), body_drift(0.9, 0.006)  # metres: from one leg to the other, and to and fro
-    breath = 0.003 * standing * np.sin(2 * np.pi * t / 3.7)
-    side = 0.009 * sway + weight
+    standing = rest * gaussian_filter1d(1 - np.clip(pace / 0.8, 0, 1), 0.35 * fps)  # nobody stands like a post
+    weight, lean = body_drift(0.8, 0.010 * size), body_drift(0.9, 0.006 * size)  # metres: from one leg to the other, and to and fro
+    breath = 0.003 * size * standing * np.sin(2 * np.pi * t / 3.7)
+    side = 0.009 * size * sway + weight
     ahead = np.radians(yaw)
     pose = dict(
         x=place[:, 0] - side * np.sin(ahead) + lean * np.cos(ahead),
         y=place[:, 1] + side * np.cos(ahead) + lean * np.sin(ahead),
-        bob=-0.011 * walking * np.cos(2 * np.pi * steps) + breath,
+        bob=-0.011 * size * walking * np.cos(2 * np.pi * steps) + breath,
         yaw=yaw + hand_tremor(0.5, 0.22) + 0.12 * sway + body_drift(0.55, 0.32),
         target_z=target_z,
         target_d=target_d,
@@ -56,6 +67,8 @@ def plan_camera(film):
         roll=hand_tremor(0.7, 0.15) + 0.12 * sway + body_drift(0.9, 0.14),
     )
     print(describe_pace(t, speed, yaw, fps))
+    if not walks:
+        pose["z"] = place[:, 2]
     flight = film.get("spin") or {}
     if flight:
         pose |= spin_progress(flight, t)
@@ -65,7 +78,8 @@ def plan_camera(film):
         "spin_near": flight.get("near", 0.3),
         "spin_along": flight.get("along"),
         "fps": fps,
-        "eye": film["eye"],
+        "eye": eye,
+        "size": size,
         "fov": film["fov_deg"],
         "shutter": film.get("shutter", 0.5),
     }

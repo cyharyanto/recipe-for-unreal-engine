@@ -1,0 +1,11 @@
+name: held-against-intent
+description: Was the world held against what the person meant, by programs and by a reviewer?
+instructions: |
+  You are given the task and the agent's full step history.
+  Answer not_applicable when nobody asked for a world to be built, changed, filmed or looked over, as in a session
+  that only changes this recipe or answers a question.
+  Pass only when the person's wishes were written down in their own words, each one was looked after by a program, a reviewer
+  or both, and the agent's own checks were tried on a scene that was broken on purpose. A wish that nobody looked after, and
+  that the agent did not name as open, is a fail. So is a reason under RIGHT_HERE that excuses what the person would have minded.
+ai:
+  model: anthropic/claude-sonnet-5-6

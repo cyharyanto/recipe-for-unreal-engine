@@ -13,7 +13,7 @@
   uv run film.py encode NAME WORLD   both films, copies under 30 MB for sending, and the credits; NAME+NAME joins shots with cuts
   uv run film.py check               size, length, sound, black or frozen frames, and things that pop in or out
 
-Add --project FOLDER. In film.json, "path" holds [seconds, x, y] and "look" holds [seconds, x, y, z], in metres. The skill's
+Add --project FOLDER. In film.json, "path" holds [seconds, x, y], with z for whoever flies, and "look" holds [seconds, x, y, z], in metres. The skill's
 references/filming.md explains every other field: gaze, hand, rest, ease, shutter, brighten and spin.
 """
 
@@ -25,10 +25,12 @@ from command_line import run_command, take_option
 from filming.camera import plan_camera
 from filming.cutting import encode_films, find_film_faults, save_contact_sheet
 from filming.rendering import DRAFT, FULL, CameraPath, render_close_views, render_shot, stop_render
+from intent import Intent
 
 
 def plan_and_place_path(project, world, plan="film.json"):
-    CameraPath(project).put_in_level(plan_camera(json.loads((pathlib.Path(world) / plan).read_text())))
+    film = json.loads((pathlib.Path(world) / plan).read_text())
+    CameraPath(project).put_in_level(plan_camera(film, Intent.read(world).viewer))
 
 
 def render_frames(project, shot, how="full"):

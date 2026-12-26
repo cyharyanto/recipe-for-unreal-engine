@@ -29,7 +29,7 @@ A place that could never exist is believed when it keeps its own rules.
 - **A few more questions pay off early:** what is it made of, and where did that come from? How do people get about, and get water, food and light? How old is it? Should it feel possible, or like a dream?
 - **Borrow from the nearest real things.** For a city in the clouds: cliff monasteries, rope bridges, ship's rigging, mountain weather.
 - **Keep to human size what a hand or a foot touches.** Doors, steps and handrails that fit a person make the impossible around them easier to believe.
-- **Write the rules down,** for example in `world.json`. If some parts may float, say which, so that the join check can still speak for all the others.
+- **Write the rules down** in `intent.json`, and hold the finished scene to them in `scene_checks.py`. If some parts may float, say which, so that the checks can still speak for all the others.
 
 ## A place from history
 

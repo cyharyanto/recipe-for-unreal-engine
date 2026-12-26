@@ -40,6 +40,13 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | What holds | How it is known |
 |---|---|
 | A check finds what somebody thought of. Sizes, slopes and boundaries passed while a pipe hung 22 mm below its gutter. The join check came from that. | Eye, then live |
+| Programs that check the parts pass a scene whose parts are in each other. A street light stood inside a bus stop, and cars went through planters, while every check of the generated parts was green. What counts is the finished level, over time, whoever put a thing there. | Eye, by the person |
+| Neither the checks nor the reviewer had ever been told what the person meant. The checks held the world against the agent's own plan, and the reviewer looked for signs of a computer. The person asked why. | Eye, by the person |
+| The first run on the finished store corner found what three reviews and every earlier check had passed: trees that stand beyond the edge of the land, a basket 1 cm above its crate, plants that hang in empty pots, and a broom that goes 36 mm into the boards. | Live |
+| For a model that Nanite draws, Unreal hands out a coarse stand-in when it is asked for what it renders. A ground of 436,464 triangles came out with 595, up to 1.8 m beside the one that is seen. Ask for the source. | Live |
+| Unreal's function that lists an actor's places over time gave one place for every moment, for a car that moves in a sequence inside the film's sequence. Moving the clock and reading each place gave the right ones. | Live |
+| A program that looks for faults can be wrong in the same way as the world. Of the first findings on the corner, more than a thousand were the tool's own: it took the pivot of a scan for its foot. Measuring one of them in another way showed it. | Live |
+| An agent that knew only the guide and a few sentences of a person wrote checks that no recipe could hold: the plants stand in a row, the car keeps its direction and passes the walker, "a few" boxes are at least three. They found every planted fault, and a car 2 m long. The agent also found that our trial of its checks flattered them. | Live, one agent on one small scene |
 | On its first run the join check found two more faults: straps that ended 11 mm short of a post, and a shop sign that nothing held up. | Live |
 | A finding without an ending comes back. A reviewer had described the lamp's missing glass; it was neither fixed nor listed. | Eye |
 | The same facts give the same bytes, so a rewrite can be proven to change nothing. | Live, 18 files compared |

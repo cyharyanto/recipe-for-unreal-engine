@@ -11,13 +11,14 @@
 You describe a place. Your AI assistant plans it with you, builds it in Unreal Engine, checks it, and shows it to you. You can walk through it, take pictures, or have a walk filmed.
 
 - **You decide what the world is.** The assistant asks one short round of questions, shows you plain grey shapes first, and finishes them once you like the proportions. Ask it to carry on by itself, and it does. It has opinions, says why, and leaves the choice to you. A real place keeps the names and landmarks that people know it by.
-- **It thinks like a builder.** Every pipe reaches its gutter, every rail its post, every sign its wall. A program measures that after each step.
-- **It gets a second opinion.** A critic who has not seen the work looks at the pictures, and you hear the verdict, also when it is bad. What gave the pictures away is the next thing it works on.
+- **Your words are the measure.** The assistant writes down what you said and how it understood you, and holds the world against that to the end. A wish that nobody looks after yet is shown as such.
+- **Programs find what can be measured.** Every pipe reaches its gutter, nothing hangs in the air that should not, and no car drives through a planter at any second of the walk. The assistant writes these checks for your world, and the recipe breaks the scene in secret to see whether they notice.
+- **Fresh eyes judge the rest.** A critic who has not seen the work says where this is and how it feels, and then whether it is what you asked for. You hear the verdict, also when it is bad.
 - **It keeps going, and you know where it stands.** It works in rounds until the critic or you are satisfied. After each round it says what is done, what is not, and whether it is getting better. After three rounds it stops and asks, unless you set another limit. Say stop at any time, and it leaves everything saved and working.
 - **Your own editor stays yours.** The assistant works in an editor window of its own, and waits while somebody plays.
 - **It tells you what still looks fake,** what it has only estimated, and what nobody has tested.
 
-It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed, from one quiet corner to a whole city that you can get lost in. Today it has finished one corner and filmed it twice, and an agent new to the project is building a second place. [ROADMAP.md](ROADMAP.md) shows what comes next.
+It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed, seen by a person, an ant or an eagle, from one quiet corner to a whole city that you can get lost in. Today it has finished one corner and filmed it twice, and an agent new to the project is building a second place. [ROADMAP.md](ROADMAP.md) shows what comes next.
 
 Everything learned on the way is here, mistakes included. Take it, and build something bigger than we did.
 
@@ -30,12 +31,12 @@ Since version 5.9, Unreal can connect agents such as Claude Code directly to the
 | With Unreal, an agent can | The discipline says |
 |---|---|
 | build almost anything | agree first on what the place is, and find out how such things are really built |
-| look at the scene | look after every step, from above, at eye level and close up, part by part |
+| look at the scene | look after every step, from above, at eye level and close up, and measure the whole scene over time |
 | place and change objects | measure that every part meets what holds it, and stop when it does not |
 | keep a project | keep the facts as data, so that the world can be checked, changed and built again |
 | generate images and models | label what an AI model made, and keep its original and its prompt |
 | render for hours | find faults with the cheapest look first, and stop when something is broken |
-| finish quickly | let fresh eyes judge it, and say what still looks fake |
+| finish quickly | hold it against what was asked for, line by line, and say what does not hold yet |
 
 ### Every fault teaches twice
 

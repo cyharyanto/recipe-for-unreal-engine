@@ -32,10 +32,21 @@ uv run $F check
 
 Without Unreal, `build.py --out FOLDER check` makes the geometry and checks it.
 
+To hold the finished level against what was asked for, with the editor open for the first line only:
+
+```sh
+C=skills/build-unreal-worlds/scripts/scene_check.py
+uv run $C read 2
+uv run $C run
+uv run $C prove
+```
+
 ## What is where
 
 | File | Holds |
 |---|---|
+| `intent.json` | what was asked for, how it was understood, and who looks after it |
+| `scene_checks.py` | what that means in numbers for the finished level |
 | `world.json` | what stands where: street, buildings, boundary, sun, props, views |
 | `dimensions.json` | every size in millimetres, and how it is known |
 | `joins.json` | what must meet what |
@@ -62,5 +73,13 @@ What still looks fake, worst first:
 6. **The windows** show a painted curtain and a painted dark room.
 7. **The sky** is an empty gradient.
 8. **The sound** is wind and a distant sea made in code. It has no birds and no footsteps, and nobody has reported listening to it.
+
+What its own checks found in the finished level, and nobody had seen before. All of it is open:
+
+- **Trees stand beyond the edge of the land,** 1 to 3 m past it, some 160 m from the corner.
+- **The basket hangs 1 cm above its crate.**
+- **The flowers hang in empty pots:** there is no soil, and the stems touch nothing.
+- **A broom goes 36 mm into the boards** that it stands on.
+- **Some weeds and flowers beside the shop** have their foot above the ground, and two tufts of grass are three times as large as their kind.
 
 Only the size of the paving stones comes from a document. Most other sizes are estimates, and `dimensions.json` marks them so.
