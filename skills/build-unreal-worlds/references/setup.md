@@ -39,6 +39,7 @@ What should hold: after a restart at any moment, nothing is lost that took time 
 - **A helper's task names the place for its files,** in the world's folder. Its program may tell it to use the scratch folder, and it follows that when nobody says otherwise. When it is done, look whether its files are there.
 - **What must not be published stays out of the commits.** Photographs of other people that serve as reference are kept on this computer, and left out of git.
 - **Work on a branch belongs in a commit** before the next long job starts.
+- **What Unreal has made counts as made when its files are on the disk.** New assets can live in the editor's memory only, where everything looks finished until the editor closes. Save after each step that makes assets, then look into `Content` for the files.
 
 ## When something crashes
 

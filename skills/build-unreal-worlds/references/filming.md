@@ -17,6 +17,8 @@ uv run scripts/film.py check
 - **Every material compiles before a long render.** Unreal goes on without one that does not, and draws something plain in its place. It names it only in its log. `render` and `spot` read that log and stop at the first one, so a `spot` of the places with new materials is the cheap way to know.
 - **The path is tested in the level.** `path` puts the eye 1.65 m above the real ground and reports anything that a shoulder would hit.
 - **Spend the time on what is good.** Turn towards the strongest view, and pass the weakest one quickly.
+- **Aim at where things really stand.** A generator or a planting tool may move a thing to the nearest free spot. Read its place from what was made, and not from what was asked for, or the camera rests on empty ground.
+- **Nobody keeps the camera company by chance.** Somebody who walks the same way at the same pace stays in the picture for the whole film, and the viewer waits for a story about them. Give them another pace or another way.
 - **Watch the first frames.** Plants and textures need time to load; the renderer warms up for that.
 - **The film looks better than the live scene,** because every frame gets twelve samples. Say so when you show it.
 - The sound is the world's own. Add footsteps only when they are good. For more than that, see the part on sound below.
