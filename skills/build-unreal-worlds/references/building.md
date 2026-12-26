@@ -39,6 +39,7 @@ What should hold: **everyone in the scene seems to have somewhere to be, and no 
 - **A pace of their own.** Age, a heavy bag, the heat and the hour decide it. Some hurry past the others. People who belong together walk together, and not in step.
 - **An eye for the way.** They step aside for a post, a puddle, a stall and each other, and slow down before a kerb. They do it in time, as somebody does who has seen it.
 - **The habits of the place.** Where do people cross, how close do they pass, what do they carry, where do they wait? Films of people walking in that place at that hour answer this better than a general idea of a street.
+- **What makes them known.** An escort is known by its flashing lights and its sirens, a delivery rider by the box. Without that sign the viewer sees only traffic.
 
 The same holds for a flock on a hill and for cars in a queue, each in its own way.
 
@@ -48,6 +49,7 @@ How to tell: watch one spot for some minutes, from above and at eye level. The p
 
 ## Light and sound
 
+- **Settle the light of the whole before the detail.** Put a view beside photographs of such a place at that hour, and compare how bright the sky is against the ground, how deep the shade is and what colour the distance has. A few quick trials of sun, sky, haze and exposure show which way to go, and every surface is judged in that light afterwards.
 - Set the sun for the view that matters. Late morning left the wall at the bend in shade, and just after midday lit it.
 - Confirm global illumination with `editor/light_check.py`: the shade under a roof gets clearly darker with it off.
 - Confirm that sound plays, and say whether a person has listened to it.
