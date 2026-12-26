@@ -19,3 +19,6 @@ Assets and AI:
 <!-- New third-party assets with their licence, or "none". AI media in this repository: none. -->
 
 -
+
+<!-- Last line, written by you and not by your agent. CONTRIBUTING.md says what it means. The owner needs none. -->
+Signed-off-by:

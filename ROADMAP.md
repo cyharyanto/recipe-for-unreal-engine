@@ -4,7 +4,11 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 ## Next
 
-**An agent that has never seen this project builds a new place with it.** A first agent is trying it on a city street, with a person who steers, and its lessons come back as pull requests. Nobody has compared the result with one made without the recipe. *For example: three places described in plain words, built with and without the skill, and graded with the judges.*
+**The recipe shows whether it helps.** What should hold: an agent with the recipe leaves fewer faults behind and knows better what it has missed, also in its worst run. Nobody has measured that yet. A first agent that is new to the project is building a city street, with a person who steers, and its lessons come back as pull requests. *For example, in `evals/`, from cheap to dear:*
+
+- *Habits. Small situations with a planted fault and a pretended editor, each run many times with and without the recipe: a lamp that stands inside a bus stop, a material that is broken although its script reports success, a review that fails, and one where everything is fine. They need neither Unreal nor a graphics card.*
+- *Worlds. One small street, built several times each way within the same limits, and judged by people and by the critic. The worst results are compared, and how often "done" was said while faults were left.*
+- *Fairness. Each agent runs in a fresh box that holds only what it was given. Leaks are blocked where that is possible, and otherwise detected and counted. The pass mark is written down first, and the result is published either way.*
 
 **The skill alone takes a new world from its facts to a level that can be walked.** Today the sun, the views and the shared material that the tools count on are made by scripts of the first example, and a new world starts from a copy of them. *For example: a level builder and the shared surface material move into the skill, and what differs between worlds becomes data.*
 

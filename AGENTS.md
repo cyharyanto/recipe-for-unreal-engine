@@ -40,6 +40,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 - A person's own worlds, references and recordings stay with them. Bring the general lesson, and examples made for this repository.
 - Keep personal paths, names, credentials and generated tokens out.
 - What a session learns about building worlds belongs in the skill's [lessons](skills/build-unreal-worlds/references/lessons.md), through a pull request, where everyone can read it.
+- A contributor's `Signed-off-by` line is a promise that a person makes. Leave it for them, and remind them of it. [CONTRIBUTING.md](CONTRIBUTING.md) says what it means.
 - Credit the human author. **Limit:** no "generated with" lines and no AI co-author trailers.
 
 ## How a change gets in
