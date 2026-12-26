@@ -15,7 +15,7 @@ uv run scripts/film.py check
 - **Plan in seconds and metres.** In `film.json`, `path` says where the walker is and `look` what they look at. A calm walk is about 1 to 1.4 m/s, with a pause where there is something to see.
 - **Know early how long it takes.** `render` tells every minute how long the rest takes. When that is far more than a small trial promised, end the render with `film.py stop NAME` and find out why.
 - **Every material compiles before a long render.** Unreal goes on without one that does not, and draws something plain in its place. It names it only in its log. `render` and `spot` read that log and stop at the first one, so a `spot` of the places with new materials is the cheap way to know.
-- **The path is tested in the level.** `path` puts the eye 1.65 m above the real ground and reports anything that a shoulder would hit.
+- **The path is tested in the level.** `path` puts the eye above the real ground, as high as the viewer's, and reports anything that a shoulder would hit.
 - **Spend the time on what is good.** Turn towards the strongest view, and pass the weakest one quickly.
 - **Aim at where things really stand.** A generator or a planting tool may move a thing to the nearest free spot. Read its place from what was made, and not from what was asked for, or the camera rests on empty ground.
 - **Nobody keeps the camera company by chance.** Somebody who walks the same way at the same pace stays in the picture for the whole film, and the viewer waits for a story about them. Give them another pace or another way.
@@ -44,7 +44,7 @@ The basic movements of cinema are proven ways to get there. Choose the one that 
 | Passing alongside | a row of shops, a feeling of depth as near things pass before far ones | `path` runs beside, and `look` runs with it |
 | Going round | the shape of a statue or a tree | `path` curves round, and `gaze` stays on it |
 | Walking as a visitor | being there | `hand` between 0.2 and 1 |
-| Rising or sinking | arriving, leaving, the size of a place | not in the film tool yet: the eye keeps one height above the ground |
+| Rising or sinking | arriving, leaving, the size of a place | for a viewer who flies or drifts, `path` holds the height too: `[seconds, x, y, z]`. A walker keeps the height of the eyes above the ground |
 
 One movement at a time is easiest to follow.
 

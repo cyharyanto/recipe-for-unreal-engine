@@ -7,8 +7,8 @@ import math
 import unreal
 import in_editor
 
-SHOULDERS = 22  # centimetres: how wide somebody is who walks here
-BODY = (0, -50, -90)  # centimetres from the eye: head, shoulders, hips
+SHOULDERS = 22  # centimetres to each side: how wide a grown-up is
+BODY = (0, -50, -90)  # centimetres from the eye: head, shoulders, hips of somebody who walks
 
 
 def smooth(values, spread):
@@ -19,22 +19,22 @@ def smooth(values, spread):
 
 
 def ground_under(x, y):
-    height = in_editor.ground_height(x, y, above=2.15, below=-3, beside=sun)
+    height = in_editor.ground_height(x, y, above=2.15, below=-3, beside=sun)  # from below the roofs
     if height is None:
         raise RuntimeError(f"no ground at {x:.2f},{y:.2f}")
     return height
 
 
-def bumps(places, fps):
-    """{what is touched: [seconds]} for somebody who walks through these places."""
+def bumps(places, fps, size, body):
+    """{what is touched: [seconds]} for somebody of this size who moves through these places."""
     touched = {}
     for i in range(0, len(places) - 3, 3):
-        for height in BODY:
+        for height in (size * part for part in body):
             hit = unreal.SystemLibrary.sphere_trace_single(
                 sun,
                 places[i] + unreal.Vector(0, 0, height),
                 places[i + 3] + unreal.Vector(0, 0, height),
-                SHOULDERS,
+                size * SHOULDERS,
                 unreal.TraceTypeQuery.TRACE_TYPE_QUERY1,
                 True,
                 [],
@@ -112,11 +112,14 @@ with open(ARGS[0]) as file:
 sun = in_editor.find_actor("Sun")
 if not sun:
     raise RuntimeError("The level has no actor that is called Sun. Run the world's scene script first.")
-ground = [ground_under(x, y) for x, y in zip(plan["x"], plan["y"])]
-eyes = [height + plan["eye"] for height in smooth(ground, 0.16 * plan["fps"])]
+if "z" in plan:  # flies or drifts, and needs no ground
+    eyes, body = plan["z"], (0,)
+else:
+    ground = [ground_under(x, y) for x, y in zip(plan["x"], plan["y"])]
+    eyes, body = [height + plan["eye"] for height in smooth(ground, 0.16 * plan["fps"])], BODY
 places = [unreal.Vector(x * 100, y * 100, (eye + bob) * 100) for x, y, eye, bob in zip(plan["x"], plan["y"], eyes, plan["bob"])]
-touched = bumps(places, plan["fps"])
-print("ground", round(min(ground), 2), round(max(ground), 2), "bumped into", touched or "nothing")
+touched = bumps(places, plan["fps"], plan["size"], body)
+print("eyes from", round(min(eyes), 3), "to", round(max(eyes), 3), "m, bumped into", touched or "nothing")
 if touched:
     raise RuntimeError(f"The camera would touch something, at these seconds: {touched}. Move the path in film.json.")
 pitches = [

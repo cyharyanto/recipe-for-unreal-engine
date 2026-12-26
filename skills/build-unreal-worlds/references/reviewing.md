@@ -2,7 +2,30 @@
 
 Whoever built a scene sees what they meant. In the first world the builder called a view "indistinguishable from a photograph"; three reviewers who had not seen the work then picked out every render, each time.
 
+## Two ways to hold a world against what was meant
+
+The measure is the person's intent, in `intent.json`. It is looked after in two ways, and neither replaces the other:
+
+- **A program finds what can be measured:** what floats, collides, stands frozen, is missing or has the wrong size. It computes that from shapes, places and times, looks at every thing at every moment, and needs no picture.
+- **A reviewer judges what cannot be measured:** whether somebody would believe to be there, know the place, feel the heat.
+
+`intent.md` tells how the wishes are written down, how the checks are written, and how to know that they are any good.
+
+## Asking a reviewer about the intent
+
+What should hold: **the reviewer judges what was meant, and tells it before being told.**
+
+1. **Give them the walk as it is lived:** stills in order, one every few seconds, with the second of each, and close views of what matters. Six good stills hide what goes wrong between them.
+2. **Ask the cold questions first,** with the pictures alone: where is this, when, what does it feel like, and where does that break first?
+3. **Then give them the rest of the brief,** with the person's words, and ask of each line: holds, fails or unsure, and which picture shows it. Keep how it was made to yourself.
+4. **Ask whether it is better.** Show the last version beside this one, without saying which is new.
+
+`intent.py brief WORLD` writes the questions, and `intent.py verdict` keeps the answers. An answer from before the last change of the world no longer counts.
+
 ## The blind test
+
+This one is a yardstick for places that are to look like photographs. An imagined world has no photograph to stand beside; there the measure is whether it keeps its own rules.
+
 
 1. Put four or five of your pictures and as many real photographs of similar places into one folder. Give them neutral names and the same size, in mixed order. The whole path is neutral too: a folder inside the project tells its name, and with it the city or the answer.
 2. Give the folder to a reviewer who knows nothing of the project. The `scene-critic` helper is made for this. Ask for each picture: photograph or render, how sure, and what gives it away, strongest first.
@@ -18,6 +41,7 @@ Take each close view and each frame of the preview walk, and go from part to par
 
 - What holds it? What does it touch, and is there a gap, or does it cut through?
 - If it carries water, weight or people, where do they come from and where do they go?
+- What is it for, and could it do that here? A sign can be read by those it is meant for, a lamp lights something, a seat looks at something, a foot holds what leans.
 - Does the material belong to this thing, at this size?
 - Is it repeated, evenly spaced, perfectly straight or perfectly clean?
 - Does it meet the ground?
@@ -34,7 +58,7 @@ uv run scripts/film.py spot draft SECOND...
 - **`microscope.py` measures.** It follows the contacts from part to part and reports whatever is held by nothing, and whatever passes through a solid and comes out behind it. Nobody has to list the parts first. One finely modelled building took a little over a minute on sixteen cores, and a whole street with every cobble in it takes many. `--only CN_Shop,CN_Walk` looks at some meshes, and what they rest on should be among them.
 - **`film.py spot` shows.** It renders the moments that you name in full quality and cuts each one into nine views. Open every view.
 - **Close every line of both.** Fix it, or write into `joins.json` under `intended` why it is right: a bolt goes through its board.
-- **What the microscope cannot see** is what is placed by other means: scanned plants, models and props. Give it a stand-in with `Mesh.stand_in()`, or check their feet against the ground.
+- **What the microscope cannot see** is what is placed by other means: scanned plants, models, props and people. That is the part of the world's own `scene_checks.py`, which reads the finished level.
 
 ## Along the way
 
@@ -49,9 +73,8 @@ How to tell: for every moving thing you can say how near it comes to anything el
 
 **A check reaches as far as the thing it checks.** It takes the length, the parts and the places from the same facts as the thing itself, and says how much it looked at, as in "247 of 247 seconds". A number written into the check stays behind when the film or the street grows, and the check goes on passing.
 
-*For example: take the outline of the vehicle, length and width included, and move it along its path, in the plan or with a sweep inside Unreal. A sweep leaves nothing out. Steps have to be shorter than the thinnest thing in the way, because in half a second a car is past a post. Report the second, the place and the name of whatever it touches. `film_sequence.py` sweeps the way of the person who holds the camera, and tells what they would touch and when. Then watch the busiest place for one whole round of the movement, from above and at eye level.*
+*For example: `scene.on_the_way(car, others)` in the world's own checks. It moves the whole shape along its path in steps shorter than the thinnest post, because in half a second a car is past one, and tells how deep it goes into what, where and at which second. `film_sequence.py` sweeps the way of the person who holds the camera, and tells what they would touch and when. Then watch the busiest place for one whole round of the movement, from above and at eye level.*
 
-`microscope.py` sees things where they stand, so it cannot answer this.
 
 ## Does it make sense?
 

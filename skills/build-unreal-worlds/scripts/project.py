@@ -94,6 +94,16 @@ class Project:
         return self.folder / "Saved/Logs"
 
     @property
+    def checks(self):
+        """What each check last looked at and found, and what reviewers said."""
+        return self.folder / "Saved/Checks"
+
+    @property
+    def scene_copy(self):
+        """The finished level as shapes and movements, for the check of the scene."""
+        return self.folder / "Intermediate/scene"
+
+    @property
     def film_work(self):
         return self.folder / "Intermediate/film"
 

@@ -13,7 +13,8 @@ The grey stand-ins (GB_...) are left out. --only looks at some of the meshes; wh
 
 joins.json says what must meet what. The same file may hold "intended": [{"piece": "...", "through": "..."}] for a bolt
 that really passes a board, and [{"piece": "...", "floats": "why"}] for a part that really hangs free, such as a star
-held by a scan. Every other line of the report is looked at, and ends fixed or on one of these two lists.
+held by a scan. Every other line of the report is looked at, and ends fixed or on one of these two lists. When an intent.json
+beside joins.json names another viewer than a person on foot, everything is measured in that viewer's size.
 """
 
 import fnmatch
@@ -27,6 +28,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from command_line import take_option
+from intent import Intent
 from joins import load_pieces, measure_gap
 from kit.surfaces import bounds, pieces_in_box, scatter_points, triangle_areas
 
@@ -285,8 +287,9 @@ def is_inside(points, tris):
     ]  # askew, so that no line runs along an edge
     points, tris = points @ turn, tris.astype(float) @ turn
     crossed = np.zeros(len(points), int)
+    workers = -1 if len(points) > 5000 else 1  # for a few points, starting the threads costs more than the work
     for some, reach in by_size(tris):
-        near = cKDTree(some[..., :2].mean(1)).query_ball_point(points[:, :2], reach, workers=-1)
+        near = cKDTree(some[..., :2].mean(1)).query_ball_point(points[:, :2], reach, workers=workers)
         q, k = np.repeat(np.arange(len(points)), [len(n) for n in near]), np.concatenate([*near, []]).astype(int)
         (a, b, c), at = some[k].transpose(1, 0, 2), points[q]
         of_a, of_b, of_c = (
@@ -330,20 +333,29 @@ def signed_volume(tris):
     return (a * np.cross(b, c)).sum() / 6
 
 
-def look_closely(pieces, intended=()):
-    """The findings as text, without those that the world calls intended."""
+def look_closely(pieces, intended=(), scale=1.0):
+    """The findings as text, without those that the world calls intended. scale: of the viewer."""
+    pieces = {name: tris / scale for name, tris in pieces.items()} if scale != 1 else pieces
     parts, p, n, owner = survey_shells(pieces)
     out = []
     for names, count, away, at in find_floating(parts, p, owner):
         if not all(any("floats" in r and fnmatch.fnmatch(name, r["piece"]) for r in intended) for name in names):
-            how = f"{'at most ' if count > 1 else ''}{away * 1000:.0f} mm" if away < CELL else f"more than {CELL * 1000:.0f} mm"
+            how = (
+                f"{'at most ' if count > 1 else ''}{away * scale * 1000:.3g} mm"
+                if away < CELL
+                else f"more than {CELL * scale * 1000:.3g} mm"
+            )
             places = f" in {count} places," if count > 1 else ","
-            out.append(f"{', '.join(names)} floats{places} {how} from anything that is held, at {np.round(at, 2).tolist()}")
+            out.append(f"{', '.join(names)} floats{places} {how} from anything that is held, at {place(at, scale)}")
     for (one, other), where in find_passing_through(parts, p, n, owner).items():
         if not any("through" in r and fnmatch.fnmatch(one, r["piece"]) and fnmatch.fnmatch(other, r["through"]) for r in intended):
             times = f" in {len(where)} places, first" if len(where) > 1 else ""
-            out.append(f"{one} goes through {other}{times} at {np.round(where[0], 2).tolist()}")
+            out.append(f"{one} goes through {other}{times} at {place(where[0], scale)}")
     return out
+
+
+def place(at, scale):
+    return [float(f"{x * scale:.4g}") for x in at]
 
 
 def load_meshes(folder, only=()):
@@ -367,7 +379,8 @@ if __name__ == "__main__":
     if not arguments or "--help" in arguments:
         sys.exit(__doc__)
     rules = json.load(open(arguments[1], encoding="utf-8")).get("intended", []) if len(arguments) > 1 else []
+    viewer = Intent.read(pathlib.Path(arguments[1]).parent if len(arguments) > 1 else ".").viewer
     all_pieces = load_meshes(arguments[0], only.split(",") if only else ())
-    faults = look_closely(all_pieces, rules)
+    faults = look_closely(all_pieces, rules, viewer.scale)
     print("\n".join("LOOK " + f for f in faults) or f"{len(all_pieces)} pieces: nothing floats and nothing goes through")
     sys.exit(bool(faults))

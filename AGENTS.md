@@ -67,6 +67,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 
 - **The skill is for every world, an example is for one.** What only the store corner needs lives in its folder. A setting that differs between worlds is data.
 - **Facts are data with one home.** Sizes in `dimensions.json`, layout in `world.json`, joins in `joins.json`, sources in `assets.csv`. Meshes and levels are made from them.
+- **The recipe measures, and a world judges.** What is right differs between a street, a dream and outer space, so a rule about the content of a world lives with that world. The recipe holds helpers, and the trial that tells whether a world's checks notice anything.
 - **State what must hold apart from how it is reached.** Rules live in data and tests, and generators may change freely underneath.
 - **Recommend, and leave the choice.** Advice on craft names the outcome, tells how to see whether it holds, and gives the way we would take as an example with its reason. What good looks like belongs to the person.
 - **A failure stops the job and says what to do next.**
@@ -91,7 +92,9 @@ Read the current standard before you change the parts it covers. `scripts/check.
 | Where things lie in a project | `project.py` in the skill's `scripts/` |
 | Building blocks | `scripts/kit/` in the skill |
 | What the tests share | `tests/support.py` |
-| Checks of the geometry | `joins.py` and `microscope.py` in the skill's `scripts/` |
+| What the person means, and who is there | `intent.py` in the skill's `scripts/`, and `references/intent.md` |
+| Checks of the parts | `joins.py` and `microscope.py` in the skill's `scripts/` |
+| Checks of the finished scene | `scene.py` measures, `scene_check.py` runs and tries what a world's agent wrote. The checks themselves belong to each world |
 | Filming | `film.py` in the skill's `scripts/`, and `scripts/filming/` for its parts |
 | Rules on assets, AI media and training | `asset_list.py` in the skill's `scripts/`, and `references/assets.md` |
 | The first example | `examples/store-corner/` |

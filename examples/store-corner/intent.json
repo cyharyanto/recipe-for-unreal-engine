@@ -1,0 +1,29 @@
+{
+ "world": {
+  "is": "a street corner in an invented village of the 1800s in southern Australia, just after midday in summer",
+  "rules": ["things fall, and stand on the ground or hang from something", "there is a light wind"]
+ },
+ "viewer": {"who": "a grown-up on foot", "moves": "walks", "eye_m": 1.65},
+ "lines": [
+  {
+   "id": "standing-there",
+   "said": "a street corner that I would believe I am standing on",
+   "reading": "Everything holds together for somebody who walks past it, and nothing in it says that it was made.",
+   "measured": "Every thing is held by the ground through what it touches, nothing stands inside another thing, and each prop is of a size that a person of that time could use.",
+   "reviewer": ["Do you believe that you are standing there? Where does that break first?"]
+  },
+  {
+   "id": "the-corner-itself",
+   "said": "one complete building seen from the street, and one plain neighbour, a dry-stone wall, a few props and a few plants",
+   "reading": "These parts are there, and nobody has to look for them.",
+   "measured": "The store, its neighbour, the wall, the fence, the gate and every prop of world.json stand in the level, as many as were asked for."
+  },
+  {
+   "id": "wind",
+   "said": "midday sun, wind and quiet ambient sound",
+   "reading": "The light is that of midday, and leaves and grass stir.",
+   "measured": "Every kind of plant that is painted into the place moves a little, and at most by a third of its height.",
+   "reviewer": ["What hour is it, and what is the weather? What tells you?"]
+  }
+ ]
+}

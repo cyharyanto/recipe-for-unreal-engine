@@ -12,6 +12,10 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 **The skill alone takes a new world from its facts to a level that can be walked.** Today the sun, the views and the shared material that the tools count on are made by scripts of the first example, and a new world starts from a copy of them. *For example: a level builder and the shared surface material move into the skill, and what differs between worlds becomes data.*
 
+**The checks of a finished scene have carried more than one world.** The helpers and the trial of a world's own checks have run on the store corner and on a small yard with one car, and on made-up scenes for an ant, an eagle and a drifting ship. *For example: a city street with its traffic and its crowd, read from the engine in a few minutes; a real world seen by somebody very small or very large; the pose of a walker at every moment.*
+
+**A reviewer who is told what was meant finds more of what the person finds.** That is the reason for the new questions, and nobody has measured it yet. *For example: give one film to reviewers with the old questions and with the new ones, and count how many of the person's own finds each brings.*
+
 **Every change is looked at up close before it gets in.** The close check is still too slow to run on the whole example each time. *For example: a faster check, or one that looks only at what changed.*
 
 **Work goes on over many sessions and with several agents.** Each one finds what was decided, what is done and what is open. *For example: notes for the next session, and a folder plan for projects with several scenes.*

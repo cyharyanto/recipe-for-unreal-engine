@@ -114,6 +114,29 @@ def wind_reach(material, height):
     return 1 + 100 * (1.5 * sway * max(height, 0) ** 1.35 + flutter)
 
 
+def declared_reach(material):
+    """How far a material says that it moves things, in centimetres. An instance may say it itself, or leave it to its parent."""
+    while isinstance(material, unreal.MaterialInstance):
+        own = material.get_editor_property("base_property_overrides")
+        if own.get_editor_property("override_max_world_position_offset_displacement"):
+            return own.get_editor_property("max_world_position_offset_displacement")
+        material = material.get_editor_property("parent")
+    return material.get_editor_property("max_world_position_offset_displacement") if material else 0.0
+
+
+def moves_its_points(material):
+    base = material.get_base_material()
+    offset = unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET
+    return bool(base and materials.get_material_property_input_node(base, offset))
+
+
+def shows_time(material):
+    """Does the picture on the surface change with time, as on running water, a screen or a flame?"""
+    base = material.get_base_material()
+    nodes = materials.get_material_expressions(base) if base else []
+    return any(isinstance(node, (unreal.MaterialExpressionTime, unreal.MaterialExpressionPanner)) for node in nodes)
+
+
 def ground_height(x, y, above, below, beside):
     """The height in metres of the first solid thing under a place, looked for between two heights. None when there is none.
     `beside` is any actor of the level; Unreal asks for one."""
