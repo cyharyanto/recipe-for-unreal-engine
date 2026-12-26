@@ -26,6 +26,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | People cut out of a photograph look pasted in when the light differs. Moving them from hard sun into open shade did more than any correction of colour. | Live |
 | Each format is a film of its own. A tree and a shelf of figures were made for the tall film, and the wide one cut both off. The square frames held them, so a crop that glides up and down between the rests was enough, and nothing was rendered again. | Eye |
 | A transition holds when the eye keeps its place and the movement keeps its speed. A turn between two shots jerked while each half had a speed of its own, and gave itself away while its two middles differed. With both put right it carried the viewer across. | Eye, twice |
+| Cars drove through planters, and the person saw it while walking there. Each car and each planter was right by itself. Only the camera's path had ever been checked against what stands in the way. | Eye, by the person |
 | Movement that is switched on may still not be seen. Animals had breathed and nodded through three versions of a film; measured against the sway of the camera it was a few pixels, and a whole flock had no movement of the head at all. | Eye, then live |
 | Two lights in one walk read as two places. A film that went from noon to evening was taken for a mix of two scenes. | Eye |
 | A camera that rests on each main thing, turns slowly and keeps its shutter open longer was asked for as soon as somebody watched the film as a film. | Eye |
