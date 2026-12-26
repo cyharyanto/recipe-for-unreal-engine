@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# dependencies = ["numpy", "pillow"]
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0"]
 # ///
 """Downloads the Poly Haven assets named in a world's assets.csv into the project, and checks every file's checksum.
 

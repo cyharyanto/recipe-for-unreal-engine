@@ -7,6 +7,7 @@ S=skills/build-unreal-worlds/scripts
 python3 $S/doctor.py                                     # is everything here that a world needs?
 python3 $S/new_project.py /mnt/e/MyWorld --port 8010     # once
 export WORLD_PROJECT=/mnt/e/MyWorld
+python3 $S/ue.py world path/to/world                     # once: the folder with world.json
 python3 $S/ue.py launch
 python3 $S/ue.py wait
 python3 $S/ue.py exec 'import unreal; print(unreal.SystemLibrary.get_engine_version())'

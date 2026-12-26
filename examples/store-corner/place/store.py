@@ -12,68 +12,74 @@ from roofing import corrugated_iron, gutter
 
 rng = np.random.default_rng(SEED + 21)
 brackets = np.random.default_rng(SEED + 7)  # how the straps of the gutters are bent
+BOARDS = "Weatherboard"
 
 
-def store():
-    m = Mesh("CN_Store")
+def board_wall(m, p, d, n, L, top, holes):
+    """Overlapping boards from p along d, facing n, up to top(distance along), and round the holes (start, end, bottom, top)."""
+    f, lap, hb = NB["floor"], 0.148, 0.178
+    z = f - 0.32
+    i = 0
+    while z < top(L / 2) + 0.01:
+        cuts = [(h[0], h[1]) for h in holes if h[2] - 0.06 < z + lap and z < h[3] + 0.05]
+        e = [0.0]
+        for c0, c1 in sorted(cuts):
+            e += [c0, c1]
+        e.append(L)
+        for s0, s1 in zip(e[::2], e[1::2]):
+            zc = z + hb / 2
+            lo = next((t for t in np.linspace(0, L / 2, 200) if top(t) > zc), None)
+            if lo is None:
+                continue
+            s0, s1 = max(s0, lo), min(s1, L - lo)
+            while s1 - s0 > 0.05:
+                b = s1 if s1 - s0 < 4.2 else s0 + rng.uniform(2.2, 3.8)
+                o = np.array([*(p + d * (s0 + 0.001)), zc + rng.normal(0, 0.002)])
+                r = np.array([*(p + d * (b - 0.001)), zc + rng.normal(0, 0.002)])
+                beam(
+                    m,
+                    BOARDS,
+                    o + [*(n * 0.012), 0],
+                    r + [*(n * 0.012), 0],
+                    0.024,
+                    hb,
+                    i,
+                    up=(-n[0] * 0.125, -n[1] * 0.125, 1),
+                    moss=np.clip(0.5 - (z - f) * 0.6, 0, 0.6),
+                    rough=0.0014,
+                    bev=0.003,
+                    seg=0.22,
+                    dirt=0.3 + 0.4 * np.clip(1 - (z - f) / 0.6, 0, 1),
+                )
+                s0 = b
+                i += 1
+        z += lap
+
+
+def boards(m):
+    """All four walls. The two at the ends rise to the ridge."""
     q = NB
-    B = "Weatherboard"
-    lap = 0.148
-    hb = 0.178
-    f = q["floor"]
-    k = dict(rough=0.0014, bev=0.003, dirt=0.35, seg=0.22)
-    front = store_openings()
-
-    def wall(p, d, n, L, top, holes):
-        z = f - 0.32
-        i = 0
-        while z < top(L / 2) + 0.01:
-            cuts = [(h[0], h[1]) for h in holes if h[2] - 0.06 < z + lap and z < h[3] + 0.05]
-            e = [0.0]
-            for c0, c1 in sorted(cuts):
-                e += [c0, c1]
-            e.append(L)
-            for s0, s1 in zip(e[::2], e[1::2]):
-                zc = z + hb / 2
-                lo = next((t for t in np.linspace(0, L / 2, 200) if top(t) > zc), None)
-                if lo is None:
-                    continue
-                s0, s1 = max(s0, lo), min(s1, L - lo)
-                while s1 - s0 > 0.05:
-                    b = s1 if s1 - s0 < 4.2 else s0 + rng.uniform(2.2, 3.8)
-                    o = np.array([*(p + d * (s0 + 0.001)), zc + rng.normal(0, 0.002)])
-                    r = np.array([*(p + d * (b - 0.001)), zc + rng.normal(0, 0.002)])
-                    beam(
-                        m,
-                        B,
-                        o + [*(n * 0.012), 0],
-                        r + [*(n * 0.012), 0],
-                        0.024,
-                        hb,
-                        i,
-                        up=(-n[0] * 0.125, -n[1] * 0.125, 1),
-                        moss=np.clip(0.5 - (z - f) * 0.6, 0, 0.6),
-                        **{**k, "dirt": 0.3 + 0.4 * np.clip(1 - (z - f) / 0.6, 0, 1)},
-                    )
-                    s0 = b
-                    i += 1
-            z += lap
-
-    sl = lambda half: lambda t: q["eave"] + q["pitch"] * min(t, 2 * half - t)
+    gable = lambda half: lambda t: q["eave"] + q["pitch"] * min(t, 2 * half - t)
     flat = lambda t: q["eave"]
     W, Lx = D("neighbour_length"), D("neighbour_depth")
     A = lambda *v: np.array(v, float)
-    wall(
+    board_wall(
+        m,
         A(q["xf"], q["y0"]),
         A(0, 1),
         A(-1, 0),
         W,
         flat,
-        [(a - q["y0"] - 0.055, b - q["y0"] + 0.055, c, d + 0.05) for a, b, c, d in front],
+        [(a - q["y0"] - 0.055, b - q["y0"] + 0.055, c, d + 0.05) for a, b, c, d in store_openings()],
     )
-    wall(A(q["xf"], q["y1"]), A(1, 0), A(0, 1), Lx, sl(Lx / 2), [])
-    wall(A(q["xf"], q["y0"]), A(1, 0), A(0, -1), Lx, sl(Lx / 2), [])
-    wall(A(q["xb"], q["y0"]), A(0, 1), A(1, 0), W, flat, [])
+    board_wall(m, A(q["xf"], q["y1"]), A(1, 0), A(0, 1), Lx, gable(Lx / 2), [])
+    board_wall(m, A(q["xf"], q["y0"]), A(1, 0), A(0, -1), Lx, gable(Lx / 2), [])
+    board_wall(m, A(q["xb"], q["y0"]), A(0, 1), A(1, 0), W, flat, [])
+
+
+def frame(m):
+    """The dark inside, corner boards, piers, and the skirt that closes the space under the floor."""
+    q, f = NB, NB["floor"]
     e = 0.03
     m.slab(
         "Dark",
@@ -118,6 +124,12 @@ def store():
         if f - 0.3 - g > 0.04:
             foot, head = (q["xf"] - 0.004, yy, g + 0.02), (q["xf"] - 0.004, yy, f - 0.27)
             beam(m, "GreyWood", foot, head, 0.018, 0.13, i, up=(0, 1, 0), rough=0.002, dirt=0.7, moss=0.5)
+
+
+def openings(m):
+    """A boarded door and a shuttered window, each with its frame."""
+    q, f = NB, NB["floor"]
+    front = store_openings()
     x = q["xf"]
     for a, b, c, d in front:
         for yy in (a - 0.03, b + 0.03):
@@ -132,7 +144,7 @@ def store():
                 up=(1, 0, 0),
                 dirt=0.45,
             )
-        beam(m, B, (x + 0.002, a - 0.07, d + 0.19), (x + 0.002, b + 0.07, d + 0.19), 0.012, 0.3, 7, dirt=0.35)
+        beam(m, BOARDS, (x + 0.002, a - 0.07, d + 0.19), (x + 0.002, b + 0.07, d + 0.19), 0.012, 0.3, 7, dirt=0.35)
         beam(m, "PaintCream", (x - 0.035, a - 0.1, d + 0.06), (x - 0.035, b + 0.1, d + 0.06), 0.05, 0.1, 6, dirt=0.45)
         n = int(round((b - a) / 0.16))
         w = (b - a) / n
@@ -171,9 +183,14 @@ def store():
     )
     a, b, c, d = front[1]
     beam(m, "PaintCream", (x - 0.05, a - 0.1, c - 0.03), (x - 0.05, b + 0.1, c - 0.03), 0.1, 0.05, 9, dirt=0.5)
+
+
+def roof(m):
+    """Iron on both slopes, with gutters, barge boards, rafter ends and the ridge."""
+    q = NB
     th = math.atan(q["pitch"])
     ov = NB_OVERHANG
-    L = (Lx / 2 + ov) / math.cos(th)
+    L = (D("neighbour_depth") / 2 + ov) / math.cos(th)
     for s, xe in ((-1, q["xf"]), (1, q["xb"])):
         dn = np.array([s * math.cos(th), 0, -math.sin(th)])
         up = np.array([s * math.sin(th), 0, math.cos(th)])
@@ -183,7 +200,7 @@ def store():
             np.array([q["xm"], q["y0"] - 0.2, q["ridge"]]) + up * 0.07,
             (0, 1, 0),
             dn,
-            W + 0.4,
+            D("neighbour_length") + 0.4,
             L,
             seed=31 + s,
             nd=10,
@@ -208,6 +225,12 @@ def store():
         g=0.4,
         b=0.4,
     )
+
+
+def store():
+    m = Mesh("CN_Store")
+    for build in (boards, frame, openings, roof):
+        build(m)
     return m
 
 

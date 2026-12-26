@@ -20,12 +20,13 @@ class Project:
     name: str = ""
     port: int = 0  # of the control server in this project's own editor
     engine: str = ""  # the engine's folder, as Windows writes it
+    world: str = ""  # the world folder, which holds the facts
 
     @classmethod
     def open(cls, folder):
         folder = pathlib.Path(folder)
         settings = json.loads((folder / SETTINGS_FILE).read_text(encoding="utf-8"))
-        return cls(folder, settings["name"], settings["port"], settings["engine"])
+        return cls(folder, settings["name"], settings["port"], settings["engine"], settings.get("world", ""))
 
     @classmethod
     def find(cls, start=None):
@@ -37,13 +38,23 @@ class Project:
         raise SystemExit(f"No Unreal project at {here}. Name it with --project or WORLD_PROJECT, or make one with new_project.py.")
 
     def save_settings(self):
-        settings = {"name": self.name, "port": self.port, "engine": self.engine}
+        settings = {"name": self.name, "port": self.port, "engine": self.engine, "world": self.world}
         (self.folder / SETTINGS_FILE).write_text(json.dumps(settings, indent=1), encoding="utf-8")
 
-    def copy_world(self, world):
-        """Gives the project's editor a copy of the world's facts. The world folder stays the original."""
-        shutil.rmtree(self.world_copy, ignore_errors=True)
-        shutil.copytree(world, self.world_copy, ignore=shutil.ignore_patterns("__pycache__"))
+    def use_world(self, folder):
+        """Remembers which world folder this project shows. Returns the project that knows it."""
+        folder = pathlib.Path(folder).resolve()
+        if not (folder / "world.json").exists():
+            raise SystemExit(f"There is no world.json in {folder}.")
+        project = dataclasses.replace(self, world=str(folder))
+        project.save_settings()
+        return project
+
+    def refresh_world_copy(self):
+        """Gives the editor the facts as they are now. The world folder stays the original."""
+        if self.world:
+            shutil.rmtree(self.world_copy, ignore_errors=True)
+            shutil.copytree(self.world, self.world_copy, ignore=shutil.ignore_patterns("__pycache__"))
 
     # Every place in the project that a tool outside the editor uses has its name here.
 
@@ -88,6 +99,10 @@ class Project:
     @property
     def step_pictures(self):
         return self.folder / "Captures/steps"
+
+    @property
+    def light_pictures(self):
+        return self.folder / "Captures/gi"
 
     @property
     def recordings(self):

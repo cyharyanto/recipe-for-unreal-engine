@@ -1,28 +1,23 @@
 """The filmed walk keeps a human pace and starts and ends where its plan says."""
 
 import json
-import pathlib
-import sys
 import tempfile
 import unittest
 from unittest import mock
 
 import numpy as np
+from PIL import Image
 
-ROOT = pathlib.Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+import support
+import film
 from filming import camera, cutting, rendering
-from project import Project
+from support import a_project
 from ue import ScriptFailed
-
-
-def a_project(folder):
-    return Project(pathlib.Path(folder), "Mine", 8020, "C:\\UE")
 
 
 class Path(unittest.TestCase):
     def test_every_example_walks_at_a_human_pace(self):
-        for file in (ROOT / "examples").glob("*/film.json"):
+        for file in (support.ROOT / "examples").glob("*/film.json"):
             plan = json.loads(file.read_text())
             p = camera.plan_camera(plan)
             speed = np.hypot(np.gradient(p["x"]), np.gradient(p["y"])) * p["fps"]
@@ -31,7 +26,7 @@ class Path(unittest.TestCase):
             self.assertLess(np.hypot(p["x"][-1] - plan["path"][-1][1], p["y"][-1] - plan["path"][-1][2]), 0.2, file)
 
     def test_the_same_plan_gives_the_same_walk(self):
-        plan = json.loads((ROOT / "examples/store-corner/film.json").read_text())
+        plan = json.loads((support.ROOT / "examples/store-corner/film.json").read_text())
         self.assertEqual(camera.plan_camera(plan), camera.plan_camera(plan))
 
 
@@ -150,6 +145,36 @@ class Render(unittest.TestCase):
                 (shot / "done.txt").write_text(said)
                 with self.assertRaisesRegex(SystemExit, "without all its frames"):
                     rendering.wait_for_render(project, "take", 2, shot / "done.txt")
+
+    def test_a_slip_of_the_pen_starts_no_render(self):
+        with mock.patch.object(film, "render_shot") as render:
+            for word in ("previw", "4k", ""):
+                with self.assertRaisesRegex(SystemExit, "Nothing was rendered"):
+                    film.render_frames("project", "take", word)
+            render.assert_not_called()
+            for how, size, samples in (((), *rendering.FULL), (("preview",), *rendering.DRAFT), (("3840",), 3840, rendering.FULL[1])):
+                film.render_frames("project", "take", *how)
+                render.assert_called_with("project", "take", size, samples)
+
+    def test_close_views_of_an_earlier_scene_are_gone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = a_project(tmp)
+            old = project.films / "take_spot/002.0s_1a.jpg"
+            old.parent.mkdir(parents=True)
+            old.touch()
+            frame = project.film_work / "take_spot/00900.png"
+            frame.parent.mkdir(parents=True)
+            Image.new("RGB", (90, 90)).save(frame)
+            path = mock.Mock(read=lambda: {"fps": 30})
+            with mock.patch.multiple(
+                rendering, CameraPath=lambda _: path, CardWatch=mock.MagicMock(), start_render=mock.Mock(), wait_for_render=mock.Mock()
+            ):
+                rendering.render_close_views(project, "take", ["30"], 90)
+            self.assertEqual({view.name.split("_")[0] for view in old.parent.iterdir()}, {"030.0s"})
+
+    def test_a_shot_without_frames_has_no_contact_sheet(self):
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, "no frames yet"):
+            cutting.save_contact_sheet(a_project(tmp), "typo")
 
     def test_a_path_that_was_refused_is_not_filmed(self):
         with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(SystemExit, "path"):

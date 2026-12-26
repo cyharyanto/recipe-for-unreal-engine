@@ -1,12 +1,11 @@
 """An option is read the same way by every command, and a forgotten value is named."""
 
-import pathlib
-import sys
+import tempfile
 import unittest
 
-ROOT = pathlib.Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
-from command_line import asks_for_help, take_option
+import support  # noqa: F401 - it lets the tests find the tools
+from command_line import asks_for_help, run_command, take_option
+from support import a_project
 
 
 class Options(unittest.TestCase):
@@ -22,6 +21,17 @@ class Options(unittest.TestCase):
     def test_naming_only_the_project_shows_the_help(self):
         self.assertTrue(asks_for_help(["--project", "/mnt/e/World"]))
         self.assertFalse(asks_for_help(["wait", "--project", "/mnt/e/World"]))
+
+    def test_a_command_with_a_word_missing_or_too_many_says_how_to_use_it(self):
+        ran = []
+        commands = {"run": lambda project, file: ran.append(file)}
+        with tempfile.TemporaryDirectory() as folder:
+            a_project(folder).save_settings()
+            for words in (["run"], ["run", "a", "b"], ["walk"]):
+                with self.assertRaisesRegex(SystemExit, "how to use it"):
+                    run_command([*words, "--project", folder], commands, "how to use it")
+            run_command(["run", "a", "--project", folder], commands, "how to use it")
+        self.assertEqual(ran, ["a"])
 
 
 if __name__ == "__main__":

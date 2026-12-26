@@ -43,7 +43,7 @@ Without Unreal, `build.py --out FOLDER check` makes the geometry and checks it.
 | `surfaces.json`, `scans.json` | how surfaces look, and how plants are tinted and move in the wind |
 | `scan_sizes.json` | the measured size of each scanned model, so that planting can be worked out without Unreal |
 | `film.json` | the walk that is filmed |
-| `place/` | the generators: grey-box, street, shop, shed, litter, planting, sign, sound, and the checks |
+| `place/` | `layout.py` with everything that follows from the facts, the generators for the grey-box, street, shop, shed, roofing, litter, planting, sign and sound, and the checks |
 | `editor/` | materials, level and walk test, which run inside Unreal |
 
 Mesh names begin with `GB_` for the grey-box and `CN_` for the finished piece. The generators are written as formulas with short names; the docstrings say what each one is for.

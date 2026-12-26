@@ -28,6 +28,8 @@
   {"piece": "verandah downpipe", "through": "verandah downpipe straps", "why": "straps hold the pipe"},
   {"piece": "shop walls", "through": "rest of CN_Shop", "why": "the ledger of the verandah roof is let in behind the corner stones"},
   {"piece": "shop walls", "through": "window win_*", "why": "the sill is let into the wall"},
-  {"piece": "rest of CN_Walk", "through": "rest of CN_Shop", "why": "the walking surface is felt and never seen"}
+  {"piece": "rest of CN_Walk", "through": "rest of CN_Shop", "why": "the walking surface is felt and never seen"},
+  {"piece": "ground", "through": "rest of CN_Wall", "why": "a dry-stone wall stands in the ground and not on it"},
+  {"piece": "rest of CN_Walk", "through": "rest of CN_Wall", "why": "the walking surface runs on under the wall"}
  ]
 }

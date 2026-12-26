@@ -2,12 +2,10 @@
 
 import json
 import pathlib
-import sys
 import tempfile
 import unittest
 
-ROOT = pathlib.Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+import support  # noqa: F401 - it lets the tests find the tools
 import fetch_assets
 
 

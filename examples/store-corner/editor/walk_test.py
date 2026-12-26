@@ -1,7 +1,6 @@
 """Walks the place with real key presses in play mode. Measures speed and eye height, climbs the steps, and pushes at every boundary."""
 
 import asyncio
-import json
 import math
 import time
 import unreal

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# dependencies = ["pillow"]
+# dependencies = ["pillow==13.0.0"]
 # ///
 """The look after every build step: from above, at eye level and close up, side by side in one picture.
 

@@ -6,6 +6,12 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 **An agent that has never seen this project builds a new place with it.** So far the only agent that has used it is the one that wrote it. *For example: three places described in plain words, built with and without the skill, and graded with the judges.*
 
+**The skill alone takes a new world from its facts to a level that can be walked.** Today the sun, the views and the shared material that the tools count on are made by scripts of the first example, and a new world starts from a copy of them. *For example: a level builder and the shared surface material move into the skill, and what differs between worlds becomes data.*
+
+**Every change is looked at up close before it gets in.** The close check is still too slow to run on the whole example each time. *For example: a faster check, or one that looks only at what changed.*
+
+**Work goes on over many sessions and with several agents.** Each one finds what was decided, what is done and what is open. *For example: notes for the next session, and a folder plan for projects with several scenes.*
+
 **A hillside holds up as well as a house.** The landscape is the weakest part of the first example. *For example: plants that grow where water, wind and grazing would let them, soil with stones and roots, and more species.*
 
 **A dry-stone wall looks laid instead of heaped.** *For example: courses, through stones and copes, fitted face to face.*
@@ -18,7 +24,7 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 **The same way of working serves a game.** Routes, collision, frame rate and packaging are checked as strictly as looks. Nobody has tried it here yet.
 
-**A film moves like a film.** One shot can carry the viewer into the next, with a cut or a flight so far. Still open: other transitions, such as fades, music in the film tool, lenses for each shot, light that a plan sets for each shot, framing for each format, and things that move.
+**A film moves like a film.** One shot can carry the viewer into the next, with a cut or a flight so far. Still open: other transitions, such as fades, music in the film tool, lenses for each shot, light that a plan sets for each shot, framing for each format, things that move, and colours, lens and sound that belong to the plan and not to the tool.
 
 **A place can be entered.** Interiors to the same standard as the street.
 

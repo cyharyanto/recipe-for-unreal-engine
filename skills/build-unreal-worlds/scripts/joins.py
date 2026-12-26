@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# dependencies = ["numpy", "scipy"]
+# dependencies = ["numpy==2.5.5", "scipy==1.18.1"]
 # ///
 """Checks that visible parts really meet: a pipe its gutter, a rail its two posts, a lantern its wall.
 
@@ -24,7 +24,7 @@ import sys
 import numpy as np
 from scipy.spatial import cKDTree
 
-from kit.surfaces import bounds, scatter_points, triangle_areas
+from kit.surfaces import bounds, pieces_in_box, scatter_points, triangle_areas
 
 TOLERANCE = 0.010
 SPACING = 0.003
@@ -43,7 +43,7 @@ def load_pieces(folder, files="*.pieces.npz"):
 
 def sample_surface(tris, lo, hi):
     """Points spread over the part of a surface that lies inside a box."""
-    tris = tris[((tris.max(1) >= lo) & (tris.min(1) <= hi)).all(1)].astype(float)
+    tris = pieces_in_box(tris.astype(float), lo, hi, longest=max(np.max(hi - lo), 0.1))
     if not len(tris):
         return np.empty((0, 3))
     count = np.ceil(triangle_areas(tris) / SPACING**2)

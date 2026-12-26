@@ -10,7 +10,7 @@ Whoever built a scene sees what they meant. In the first world the builder calle
 4. Work on what gave the pictures away, the strongest reason first.
 5. Repeat with a new reviewer, new names and another mix.
 
-One round tells what is wrong. The rounds after it make the place better, so a verdict that is reported and left there has done half its work. Compare each verdict with the one before: a reason that is gone is progress, even while every render is still found. Go round until the reviewer or the person is satisfied, or the review budget is used up: three rounds, unless the person sets another. Each reviewer is new and hears nothing of the rounds before, so that a yes is worth something. `SKILL.md` names what may pause the rounds, under "When to go on, and when to ask".
+One round tells what is wrong. The rounds after it make the place better, so a verdict that is reported and left there has done half its work. Compare each verdict with the one before: a reason that is gone is progress, even while every render is still found. Each reviewer is new and hears nothing of the rounds before, so that a yes is worth something. `SKILL.md` says how many rounds there are and what may pause them, under "When to go on, and when to ask".
 
 ## Going through the pieces
 
@@ -27,11 +27,11 @@ Take each close view and each frame of the preview walk, and go from part to par
 The look at the whole comes first: is it the right place, light and mood? Then every part is looked at up close, and that is where a scene is won. Two tools share the work.
 
 ```sh
-uv run --with-requirements scripts/requirements.txt python scripts/microscope.py PROJECT/Source_Assets/gen joins.json
+uv run scripts/microscope.py PROJECT/Source_Assets/gen joins.json
 uv run scripts/film.py spot draft SECOND...
 ```
 
-- **`microscope.py` measures.** It follows the contacts from part to part and reports whatever is held by nothing, and whatever passes through a solid and comes out behind it. Nobody has to list the parts first. A building takes about a minute; `--only CN_Shop,CN_Walk` looks at some meshes, which is quicker than a whole street with every cobble in it.
+- **`microscope.py` measures.** It follows the contacts from part to part and reports whatever is held by nothing, and whatever passes through a solid and comes out behind it. Nobody has to list the parts first. MICROTIME
 - **`film.py spot` shows.** It renders the moments that you name in full quality and cuts each one into nine views. Open every view.
 - **Close every line of both.** Fix it, or write into `joins.json` under `intended` why it is right: a bolt goes through its board.
 - **What the microscope cannot see** is what is placed by other means: scanned plants, models and props. Give it a stand-in with `Mesh.stand_in()`, or check their feet against the ground.

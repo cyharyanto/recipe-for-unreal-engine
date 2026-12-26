@@ -151,7 +151,9 @@ class ScannedModel:
 def plant_material(model, entry):
     """An instance of the shared leaf or bark material for one material of the model."""
     leaves = entry.get("alphaMode", "OPAQUE") != "OPAQUE" or model.name in RULES["always_cut_out"]
-    colour = entry["pbrMetallicRoughness"].get("baseColorTexture")
+    colour = entry.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+    if not colour:
+        raise RuntimeError(f"{model.name}: {entry['name']} has no colour picture. Leave that surface out in assets.csv, or give it one.")
     diffuse, normal = model.texture(colour), model.texture(entry.get("normalTexture"))
     if leaves:
         diffuse = cut_out(model.picture_name(colour).split("_diff")[0]) or diffuse

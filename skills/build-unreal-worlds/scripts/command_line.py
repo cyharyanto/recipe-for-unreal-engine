@@ -1,4 +1,6 @@
-"""What the commands have in common: how an option is read, and how the project is named."""
+"""What the commands have in common: how an option is read, how the project is named, and how a command is chosen."""
+
+import inspect
 
 from project import Project
 
@@ -23,3 +25,18 @@ def asks_for_help(arguments):
     """No command at all counts too, with or without a project."""
     others = take_option(arguments, "--project")[1]
     return not others or others[0] in ("-h", "--help")
+
+
+def run_command(arguments, commands, usage, given=lambda project: project):
+    """Runs the one of these commands that is named. Each gets the project, or what `given` makes of it, and then its own arguments."""
+    if asks_for_help(arguments):
+        print(usage)
+        return
+    project, (name, *rest) = take_project(arguments)
+    if name not in commands:
+        raise SystemExit(f"Unknown command {name!r}.\n{usage}")
+    try:
+        inspect.signature(commands[name]).bind(project, *rest)
+    except TypeError as error:
+        raise SystemExit(f"{name}: {error}.\n{usage}") from None
+    commands[name](given(project), *rest)

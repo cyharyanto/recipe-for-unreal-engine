@@ -1,11 +1,8 @@
 """AI media carries a label and the way back to its original, training needs a yes, and nothing here is undeclared."""
 
-import pathlib
-import sys
 import unittest
 
-ROOT = pathlib.Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+import support
 import asset_list
 
 GOOD = dict.fromkeys(asset_list.COLUMNS, "") | dict(
@@ -54,7 +51,7 @@ class Assets(unittest.TestCase):
         self.assertEqual(self.faults(ai_training="yes", ai_training_consent="A. Person, 1 May 2027, for tree models only"), [])
 
     def test_every_world_here_is_declared_and_holds_no_ai_media(self):
-        lists = list((ROOT / "examples").glob("*/assets.csv"))
+        lists = list((support.ROOT / "examples").glob("*/assets.csv"))
         self.assertTrue(lists)
         for file in lists:
             self.assertEqual(asset_list.find_problems(asset_list.read_assets(file), ai_media=False), [], file)

@@ -3,6 +3,7 @@
 
   ue.py launch                   start the editor for this project, on its own port
   ue.py wait [SECONDS]           wait until it answers and has no slow task running
+  ue.py world FOLDER             name the world folder whose facts the editor's scripts read, once for each project
   ue.py run FILE.py [ARGS...]    run a Python file inside the editor
   ue.py exec 'CODE' [ARGS...]    run a snippet
   ue.py tools [TOOLSET]          list the editor's own toolsets, or the tools in one of them
@@ -25,7 +26,7 @@ import subprocess
 import sys
 import time
 
-from command_line import asks_for_help, take_project
+from command_line import run_command
 from control_server import ControlServer, EditorNotAnswering, EditorProblem, RequestRefused
 from project import unreal_folder, unreal_path, windows_path
 
@@ -101,6 +102,7 @@ class Editor:
     def run_file(self, file, *arguments):
         """Runs a file and stops the whole job when it fails, so that no later step builds on a broken one."""
         file = pathlib.Path(file)
+        self.project.refresh_world_copy()
         result = self.run_script(file.read_text(encoding="utf-8"), file.name, arguments)
         print(result.output.rstrip())
         if not result.succeeded:
@@ -162,6 +164,7 @@ def print_and_exit(result):
 
 COMMANDS = {
     "launch": Editor.launch,
+    "world": lambda editor, folder: editor.project.use_world(folder),
     "wait": lambda editor, seconds=240: editor.wait_until_ready(float(seconds)),
     "run": Editor.run_file,
     "exec": lambda editor, code, *values: print_and_exit(editor.run_script(code, arguments=values)),
@@ -172,13 +175,7 @@ COMMANDS = {
 
 
 def main(arguments):
-    if asks_for_help(arguments):
-        print(__doc__)
-        return
-    project, (command, *rest) = take_project(arguments)
-    if command not in COMMANDS:
-        raise SystemExit(f"Unknown command {command!r}.\n{__doc__}")
-    COMMANDS[command](Editor(project), *rest)
+    run_command(arguments, COMMANDS, __doc__, given=Editor)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Has the editor render frames, and waits for them. The graphics card is watched all the while."""
 
 import json
+import shutil
 import time
 
 from PIL import Image
@@ -82,7 +83,8 @@ def render_close_views(project, shot, seconds, size):
         ended = start_render(project, stills, size, CLOSE_VIEW_SAMPLES, "stills", *moments)
         wait_for_render(project, stills, len(moments), ended)
     views = project.films / stills
-    views.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(views, ignore_errors=True)  # an old view must not pass for a new one
+    views.mkdir(parents=True)
     for file in frame_files(project, stills):
         cut_in_nine(file, views, f"{int(file.stem) / fps:05.1f}s")
     print(f"{9 * len(moments)} close views in {views}. Look at each one, and ask of every part what holds it and what it touches.")

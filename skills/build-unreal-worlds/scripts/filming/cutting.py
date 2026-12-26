@@ -58,6 +58,8 @@ def ffmpeg():
 def save_contact_sheet(project, shot):
     """Some twenty-four moments of a shot, each in both formats side by side."""
     files = frame_files(project, shot)
+    if not files:
+        raise SystemExit(f"{shot} has no frames yet. Render it first: film.py render {shot} preview")
     shown = files[:: max(1, len(files) // 24)]
     cell_width, picture_height, cell_height = 640, 270, 276
     sheet = Image.new("RGB", (cell_width * 3, cell_height * -(-len(shown) // 3)))

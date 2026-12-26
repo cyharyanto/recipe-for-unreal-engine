@@ -1,9 +1,13 @@
+#!/usr/bin/env python3
+# /// script
+# dependencies = ["numpy==2.5.5", "scipy==1.18.1"]
+# ///
 """Goes over every part up close, after the place as a whole looks right. It finds what nobody thought of listing:
 
   floats     a part that touches nothing which is held, with the distance to the nearest thing that is
   goes through   a part that enters a solid and comes out on its other side
 
-  uv run python microscope.py GENERATED_FOLDER [joins.json] [--only CN_Shop,CN_Street]
+  uv run microscope.py GENERATED_FOLDER [joins.json] [--only CN_Shop,CN_Street]
 
 The grey stand-ins (GB_...) are left out. --only looks at some of the meshes; what they rest on should be among them.
 
@@ -23,8 +27,8 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from command_line import take_option
-from joins import load_pieces
-from kit.surfaces import bounds, scatter_points, triangle_areas
+from joins import load_pieces, measure_gap
+from kit.surfaces import bounds, pieces_in_box, scatter_points, triangle_areas
 
 STEP = 0.005  # metres between sampled points
 TOUCH = 0.006  # the size of a cell: parts closer than this touch, and from twice this on they do not
@@ -33,6 +37,19 @@ CELL = 0.03  # metres: how near a small part has to be for a large one to be sam
 BLOCK = 0.1  # metres: the blocks in which the points are kept, to find those near a solid quickly
 ALONE = 1.0  # square metres: a larger part is sampled only where a small one is near, or another large one
 MANY = 200_000  # cells
+FEW = 4000  # points that are enough to see whether one large part passes through another
+NEIGHBOURS = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)])
+
+
+def group_linked(pairs, count):
+    """The number of its group for each of so many things, of which these pairs hang together."""
+    links = coo_matrix((np.ones(len(pairs), bool), (pairs[:, 0], pairs[:, 1])), (count, count))
+    return connected_components(links, directed=False)[1]
+
+
+def pack(cells):
+    """One whole number for each cell of space, given by three whole numbers from 0 up to two millions."""
+    return (cells[:, 0] << 42) + (cells[:, 1] << 21) + cells[:, 2]
 
 
 def split_into_shells(tris):
@@ -40,7 +57,7 @@ def split_into_shells(tris):
     corners = np.unique(np.round(tris.reshape(-1, 3) * 1e5).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1, 3)
     n = corners.max() + 1
     a, b = np.r_[corners[:, 0], corners[:, 1]], np.r_[corners[:, 1], corners[:, 2]]
-    label = connected_components(coo_matrix((np.ones(len(a)), (a, b)), (n, n)), directed=False)[1][corners[:, 0]]
+    label = group_linked(np.c_[a, b], n)[corners[:, 0]]
     order = np.argsort(label, kind="stable")
     return [(tris[part], corners[part]) for part in np.split(order, np.flatnonzero(np.diff(label[order])) + 1)]
 
@@ -77,8 +94,7 @@ def sample_points(tris, near=None):
 
 def cell_number(p, size):
     """One whole number for the cell of space in which each point lies."""
-    q = np.floor(p / size).astype(np.int64) + (1 << 20)
-    return (q[:, 0] << 42) + (q[:, 1] << 21) + q[:, 2]
+    return pack(np.floor(p / size).astype(np.int64) + (1 << 20))
 
 
 def survey_shells(pieces):
@@ -89,9 +105,7 @@ def survey_shells(pieces):
     got = {i: sample_points(parts[i][1]) for i in small}
     if small:
         occupied = np.unique(np.floor(np.concatenate([got[i][0] for i in small]) / CELL), axis=0)
-        around = np.unique(
-            (occupied[:, None] + np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)])).reshape(-1, 3), axis=0
-        )
+        around = np.unique((occupied[:, None] + NEIGHBOURS).reshape(-1, 3), axis=0)
     for i, a in enumerate(area):
         if a > ALONE:
             got[i] = sample_points(parts[i][1], around if small else None)
@@ -107,7 +121,7 @@ def find_contacts(p, owner):
     """Which shells share a small cell of space, or lie in neighbouring ones."""
     c = np.floor(p / TOUCH).astype(np.int64)
     c -= c.min(0) - 1
-    key = (c[:, 0] << 42) + (c[:, 1] << 21) + c[:, 2]
+    key = pack(c)
     order = np.lexsort((owner, key))
     key, who = key[order], owner[order]
     first = np.r_[True, (key[1:] != key[:-1]) | (who[1:] != who[:-1])]
@@ -116,8 +130,8 @@ def find_contacts(p, owner):
     links = [np.c_[who[:-1], who[1:]][same]]  # all who share a cell form a chain
     head = np.r_[True, ~same]
     key, who = key[head], who[head]
-    for x, y, z in ((x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) > (0, 0, 0)):
-        there = key + (x << 42) + (y << 21) + z
+    for step in pack(NEIGHBOURS[14:]):  # half of the neighbours: the other half looks back
+        there = key + step
         i = np.minimum(np.searchsorted(key, there), len(key) - 1)
         ok = (key[i] == there) & (who[i] != who)
         links.append(np.unique(np.c_[who[ok], who[i[ok]]], axis=0))
@@ -129,8 +143,7 @@ def find_wide_contacts(parts, pair):
     boxes = np.array([bounds(t) for _, t, _ in parts])
     area = [triangle_areas(t).sum() for _, t, _ in parts]
     large = [i for i, a in enumerate(area) if a > ALONE]
-    links = coo_matrix((np.ones(len(pair), bool), (pair[:, 0], pair[:, 1])), (len(parts), len(parts)))
-    group = connected_components(links, directed=False)[1]
+    group = group_linked(pair, len(parts))
     found = []
     for k, i in enumerate(large):
         for j in large[k + 1 :]:
@@ -156,9 +169,7 @@ def find_floating(parts, p, owner):
     """What no chain of contacts joins to the largest group: names, how many, the largest distance, and where that is."""
     pair = find_contacts(p, owner)
     pair = np.r_[pair, find_wide_contacts(parts, pair)]
-    group = connected_components(
-        coo_matrix((np.ones(len(pair), bool), (pair[:, 0], pair[:, 1])), (len(parts), len(parts))), directed=False
-    )[1]
+    group = group_linked(pair, len(parts))
     size = np.bincount(group, [np.linalg.norm(np.ptp(t.reshape(-1, 3), axis=0)) for _, t, _ in parts])
     held = group == size.argmax()
     if held.all():
@@ -168,12 +179,16 @@ def find_floating(parts, p, owner):
         names.setdefault(group[i], set()).add(parts[i][0])
     loose = np.flatnonzero(~held[owner])
     away = np.minimum(cKDTree(p[held[owner]]).query(p[loose], distance_upper_bound=CELL, workers=-1)[0], CELL)
-    mine = group[owner[loose]]
+    mine, at = group[owner[loose]], p[loose]
+    large = [i for i, (_, tris, _) in enumerate(parts) if triangle_areas(tris).sum() > ALONE]  # these have points only near small parts
+    for i in (i for i in large if not held[i]):
+        gap = min((measure_gap(parts[i][1], parts[j][1], reach=CELL) for j in large if held[j]), default=CELL)
+        away, mine, at = np.r_[away, min(gap, CELL)], np.r_[mine, group[i]], np.r_[at, [np.mean(bounds(parts[i][1]), axis=0)]]
     order = np.lexsort((away, mine))  # the nearest point of every group comes first
     first = order[np.r_[True, np.diff(mine[order]) > 0]]
     kinds = {}  # many loose leaves of one garland are one finding
     for i in first:
-        kinds.setdefault(tuple(sorted(names[mine[i]])), []).append((float(away[i]), p[loose[i]]))
+        kinds.setdefault(tuple(sorted(names[mine[i]])), []).append((float(away[i]), at[i]))
     return sorted(((who, len(every), *max(every, key=lambda x: x[0])) for who, every in kinds.items()), key=lambda x: -x[2])
 
 
@@ -181,7 +196,7 @@ def find_passing_through(parts, p, n, owner):
     """Pairs in which a part of one piece enters a solid of another piece and comes out on the other side."""
     c = np.floor(p / BLOCK).astype(np.int64)
     c -= c.min(0)
-    key = (c[:, 0] << 42) + (c[:, 1] << 21) + c[:, 2]
+    key = pack(c)
     order = np.argsort(key, kind="stable")  # the points block by block, so that a solid only looks at the blocks it reaches
     first = np.flatnonzero(np.r_[True, np.diff(key[order]) != 0])
     last = np.r_[first[1:], len(key)]
@@ -219,11 +234,46 @@ def find_passing_through(parts, p, n, owner):
             its, where = p[start[j] : start[j + 1]], p[inside[owner[inside] == j]]
             if comes_out_again(its, np.isin(np.arange(start[j], start[j + 1]), inside), where.mean(0), *plate):
                 found.setdefault((parts[j][0], name), []).append(where.mean(0))
+    for one, other, where in find_large_crossings(parts):
+        found.setdefault((one, other), []).append(where)
     size = {name: 0.0 for name, _, _ in parts}
     for name, tris, _ in parts:
         size[name] += float(triangle_areas(tris).sum())
     # When two parts are found in each other, the small one goes through the large.
     return {(a, b): at for (a, b), at in found.items() if (b, a) not in found or (size[a], a) < (size[b], b)}
+
+
+def find_large_crossings(parts):
+    """(name, name of the solid, where) for large parts that go through each other far from any small one, where there are no points."""
+    large = [(name, tris, corners, *bounds(tris)) for name, tris, corners in parts if triangle_areas(tris).sum() > ALONE]
+    for other, solid, corners, lo, hi in large:
+        if not is_solid(solid, corners):
+            continue
+        plate = thickness_of(solid)
+        margin = 2 * plate[2] + 0.06
+        for one, tris, _, its_lo, its_hi in large:
+            if one == other or (np.maximum(lo, its_lo) > np.minimum(hi, its_hi)).any():
+                continue
+            near = pieces_in_box(tris.astype(float), lo - margin, hi + margin, longest=max(margin, 0.3))
+            area = triangle_areas(near)
+            points = scatter_points(near, np.ceil(FEW * area / max(area.sum(), 1e-12)).astype(int))[0]
+            within = ((points > lo) & (points < hi)).all(1)
+            inside = np.zeros(len(points), bool)
+            inside[within] = is_inside(points[within], solid)
+            if inside.any() and comes_out_again(points, inside, points[inside].mean(0), *plate):
+                yield one, other, points[inside].mean(0)
+
+
+def is_inside(points, tris):
+    """Whether each point lies inside a closed surface: seen from inside, the triangles cover the whole sky."""
+    out = np.zeros(len(points), bool)
+    for start in range(0, len(points), 64):
+        a, b, c = (tris[None, :, i].astype(float) - points[start : start + 64, None] for i in range(3))
+        la, lb, lc = (np.linalg.norm(v, axis=2) for v in (a, b, c))
+        along = la * lb * lc + (a * b).sum(2) * lc + (b * c).sum(2) * la + (c * a).sum(2) * lb
+        sky = np.arctan2((a * np.cross(b, c)).sum(2), along).sum(1)  # half of the solid angle; the whole sky gives 2 pi
+        out[start : start + 64] = np.abs(sky) > np.pi
+    return out
 
 
 def thickness_of(tris):
