@@ -2,6 +2,7 @@
 
 import concurrent.futures as cf
 import dataclasses
+import os
 import pathlib
 import tempfile
 import unittest
@@ -36,6 +37,15 @@ class WorldCopy(unittest.TestCase):
         (self.world / "world.json").unlink()
         self.project.refresh_world_copy()
         self.assertEqual(self.copied(), {"editor/scene.py": "another", "film.json": "[]"})
+
+    def test_an_edit_counts_even_when_length_and_date_stay_the_same(self):
+        self.project.refresh_world_copy()
+        file = self.world / "editor/scene.py"
+        date = file.stat().st_mtime_ns
+        file.write_text("two")
+        os.utime(file, ns=(date, date))
+        self.project.refresh_world_copy()
+        self.assertEqual(self.copied()["editor/scene.py"], "two")
 
     def test_what_did_not_change_is_not_written_again(self):
         self.project.refresh_world_copy()
