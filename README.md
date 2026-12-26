@@ -35,6 +35,31 @@ Since version 5.9, Unreal can connect agents such as Claude Code directly to the
 | render for hours | find faults with the cheapest look first, and stop when something is broken |
 | finish quickly | let fresh eyes judge it, and say what still looks fake |
 
+### Every fault teaches twice
+
+What is not right yet is mended in this world. When it could happen anywhere, it also becomes a better guide or a better tool, so the next world starts further on.
+
+```mermaid
+flowchart TD
+    wish["What you have in mind"] --> agent["AI agent"]
+    agent --> tools["Tools that build"]
+    tools --> world["The world"]
+    world --> checks["Programs measure it"]
+    world --> critic["Fresh eyes review it"]
+    world --> you["You walk through it"]
+    checks --> faults["What is not right yet"]
+    critic --> faults
+    you --> faults
+    faults --> repair["Mend this world"]
+    faults --> guides["Better guides for every world"]
+    faults --> better["Better tools for every world"]
+    repair --> world
+    guides --> agent
+    better --> tools
+```
+
+The way back into the guides and tools is a pull request, with a check wherever a program can hold the lesson. A person decides what goes in. *For example: one material that was broken without anybody noticing was mended in its street, and since then the film tool stops at the first one and names it.*
+
 As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is being tried for the first time, on a busy city street. So far the place takes shape, the person has had to steer, and a critic still finds every render. A comparison with and without the recipe comes first on the [roadmap](ROADMAP.md).
 
 ## About AI and art
