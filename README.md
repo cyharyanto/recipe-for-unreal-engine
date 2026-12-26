@@ -10,13 +10,14 @@
 
 You describe a place. An AI assistant such as Claude Code plans it with you, builds it in Unreal Engine, checks it, and shows it to you. You can walk through it, take pictures, or have a walk filmed.
 
-- **You decide what the world is.** The assistant asks one short round of questions, shows you plain grey shapes first, and finishes them once you like the proportions. Ask it to carry on by itself, and it does.
+- **You decide what the world is.** The assistant asks one short round of questions, shows you plain grey shapes first, and finishes them once you like the proportions. Ask it to carry on by itself, and it does. It has opinions, says why, and leaves the choice to you. A real place keeps the names and landmarks that people know it by.
 - **It thinks like a builder.** Every pipe reaches its gutter, every rail its post, every sign its wall. A program measures that after each step.
 - **It gets a second opinion.** A critic who has not seen the work looks at the pictures, and you hear the verdict, also when it is bad. What gave the pictures away is the next thing it works on.
+- **It keeps going, and you know where it stands.** It works in rounds until the critic or you are satisfied. After each round it says what is done, what is not, and whether it is getting better. After three rounds it stops and asks, unless you set another limit. Say stop at any time, and it leaves everything saved and working.
 - **Your own editor stays yours.** The assistant works in an editor window of its own, and waits while somebody plays.
 - **It tells you what still looks fake,** what it has only estimated, and what nobody has tested.
 
-It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed. Today it has built one corner and filmed one walk. [ROADMAP.md](ROADMAP.md) shows what comes next.
+It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed. Today it has finished one corner and filmed it twice, and an agent new to the project is building a second place. [ROADMAP.md](ROADMAP.md) shows what comes next.
 
 ## What this adds to Unreal
 
@@ -31,9 +32,10 @@ Since version 5.9, Unreal can connect agents such as Claude Code directly to the
 | place and change objects | measure that every part meets what holds it, and stop when it does not |
 | keep a project | keep the facts as data, so that the world can be checked, changed and built again |
 | generate images and models | label what an AI model made, and keep its original and its prompt |
+| render for hours | find faults with the cheapest look first, and stop when something is broken |
 | finish quickly | let fresh eyes judge it, and say what still looks fake |
 
-As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is still to be shown. That test comes first on the [roadmap](ROADMAP.md).
+As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is being tried for the first time, on a busy city street. So far the place takes shape, the person has had to steer, and a critic still finds every render. A comparison with and without the recipe comes first on the [roadmap](ROADMAP.md).
 
 ## About AI and art
 

@@ -4,7 +4,7 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 ## Next
 
-**An agent that has never seen this project builds a new place with it.** So far the only agent that has used it is the one that wrote it. *For example: three places described in plain words, built with and without the skill, and graded with the judges.*
+**An agent that has never seen this project builds a new place with it.** A first agent is trying it on a city street, with a person who steers, and its lessons come back as pull requests. Nobody has compared the result with one made without the recipe. *For example: three places described in plain words, built with and without the skill, and graded with the judges.*
 
 **The skill alone takes a new world from its facts to a level that can be walked.** Today the sun, the views and the shared material that the tools count on are made by scripts of the first example, and a new world starts from a copy of them. *For example: a level builder and the shared surface material move into the skill, and what differs between worlds becomes data.*
 
