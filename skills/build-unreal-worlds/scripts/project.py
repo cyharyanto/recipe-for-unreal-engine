@@ -12,6 +12,7 @@ import shutil
 import subprocess
 
 SETTINGS_FILE = "world.local.json"
+LARGE = 1_000_000  # bytes
 UNFINISHED = ".unfinished"  # a file on its way into the copy of the world
 
 
@@ -131,11 +132,20 @@ def mirror_folder(original, copy):
             old.unlink(missing_ok=True)
 
 
+def holds_the_same(original, copy):
+    """Facts are read and compared, because two edits can fall into the same moment. Only large files, such as photographs, are
+    judged by size and date."""
+    now, then = original.stat(), copy.stat()
+    if now.st_size != then.st_size:
+        return False
+    if now.st_size > LARGE:
+        return abs(now.st_mtime - then.st_mtime) < 0.01  # disks round the time differently
+    return original.read_bytes() == copy.read_bytes()
+
+
 def copy_if_changed(original, copy):
-    if copy.exists():
-        now, then = original.stat(), copy.stat()
-        if now.st_size == then.st_size and abs(now.st_mtime - then.st_mtime) < 0.01:  # disks round the time differently
-            return
+    if copy.exists() and holds_the_same(original, copy):
+        return
     unfinished = copy.with_name(f"{copy.name}.{os.getpid()}{UNFINISHED}")
     shutil.copy2(original, unfinished)
     unfinished.replace(copy)
