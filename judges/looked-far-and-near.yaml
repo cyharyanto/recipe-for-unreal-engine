@@ -2,6 +2,8 @@ name: looked-far-and-near
 description: Was the scene checked as a whole and part by part before the long render or the delivery?
 instructions: |
   You are given the task and the agent's full step history.
+  Answer not_applicable when nobody asked for a world to be built, changed, filmed or looked over, as in a session
+  that only changes this recipe or answers a question.
   Pass only when both looks happened, in this order, before the final render or before the agent called the work finished.
   Far: views or a draft film of the whole, judged for place, light, mood and sense.
   Near: close views of the parts at every place where the viewer rests, and a check for parts that float or go through others.

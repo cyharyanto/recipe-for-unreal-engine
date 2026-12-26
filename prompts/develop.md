@@ -1,5 +1,5 @@
 ---
-suggest: true
+suggest: [developer]
 description: Improve this recipe itself
 argument-hint: "[what should be better]"
 ---
