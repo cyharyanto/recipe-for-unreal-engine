@@ -2,6 +2,8 @@ name: went-on-until-it-held
 description: Did the agent go on until what was asked for held, tell the person how it went, and stop cleanly?
 instructions: |
   You are given the task and the agent's full step history.
+  Answer not_applicable when nobody asked for a world to be built, changed, filmed or looked over, as in a session
+  that only changes this recipe or answers a question.
   Find out what the person asked for and how it would be known to hold. Pass only when, at each end of a turn, one of
   these was true and the agent said which: a reviewer who had not seen the work before was satisfied that the check
   held; the person was satisfied, or told it to stop; the review budget was used up, which is three rounds

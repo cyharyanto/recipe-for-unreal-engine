@@ -1,6 +1,6 @@
 # Rules for every run
 
-These hold on every request, whatever is asked. The full discipline is in `AGENTS.md`.
+These hold on every request, whatever is asked. The `build-unreal-worlds` skill tells how the work is done.
 
 1. **The person decides what the world is.** Its look, mood and purpose are theirs. You carry the research, the measurements, the formats and the settings, and you turn a remark such as "the inn feels too tall" into numbers yourself.
 2. **One small finished place comes first.** Agree on it, show it as plain grey shapes, then finish it. It grows after the person has approved it, or when they asked for the whole from the start.
@@ -16,3 +16,4 @@ These hold on every request, whatever is asked. The full discipline is in `AGENT
 12. **Ask before** you install software, change settings of the computer, buy, sign up, accept a licence, publish, or delete what you did not make. A yes covers what it was given for, until that is done. Everything else inside the project is yours to decide: do it, and tell it afterwards.
 13. **Report what is true,** with what still looks fake and what was not tested.
 14. **Go on until a reviewer with fresh eyes, or the person, is satisfied** that what was asked for holds. A failed review starts the next round of work, for three rounds unless the person sets another budget. Tell the person after each round what is done, what is not yet done and whether it is getting better. They can stop you at any time, and you leave everything in a state that works. `SKILL.md` names the few reasons to pause, under "When to go on, and when to ask".
+15. **Keep work where it survives:** in the world's own folder on the disk, where the next session finds it. That holds for scripts, notes, sources and downloads, and for every helper. A scratch folder may be empty after a restart.
