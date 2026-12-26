@@ -10,7 +10,7 @@ Whoever built a scene sees what they meant. In the first world the builder calle
 4. Work on what gave the pictures away, the strongest reason first.
 5. Repeat with a new reviewer, new names and another mix.
 
-One round tells what is wrong. The rounds after it make the place better, so a verdict that is reported and left there has done half its work. Compare each verdict with the one before: a reason that is gone is progress, even while every render is still found. Go round until the reviewer is satisfied. Each reviewer is new and hears nothing of the rounds before, so that a yes is worth something. `SKILL.md` names what may pause the rounds, under "When to go on, and when to ask".
+One round tells what is wrong. The rounds after it make the place better, so a verdict that is reported and left there has done half its work. Compare each verdict with the one before: a reason that is gone is progress, even while every render is still found. Go round until the reviewer or the person is satisfied. Each reviewer is new and hears nothing of the rounds before, so that a yes is worth something. `SKILL.md` names what may pause the rounds, under "When to go on, and when to ask".
 
 ## Going through the pieces
 

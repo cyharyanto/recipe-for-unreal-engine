@@ -89,24 +89,30 @@ As soon as the first detailed pieces stand, render a preview walk with `scripts/
 
 Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then ask a second question: does it make sense for this place, this year and this hour, and how does it feel?
 
-The list is the next round of work. Take the worst first, go back to step 5, and ask a new reviewer. Go round until the reviewer is satisfied.
+The list is the next round of work. Take the worst first, go back to step 5, and ask a new reviewer. Go round until the reviewer or the person is satisfied.
 
 ### 7. Show it honestly
 
-When the reviewer is satisfied, deliver the pictures or the film, how to walk through it, and three short lists: what was tested and how, what still looks fake with the worst first, and what is only estimated. Then the person decides what comes next.
-
-A picture on the way is welcome at any time. It tells the person where the work is, and the work goes on meanwhile.
+When the reviewer or the person is satisfied, deliver the pictures or the film, how to walk through it, and three short lists: what was tested and how, what still looks fake with the worst first, and what is only estimated. Then the person decides what comes next.
 
 ## When to go on, and when to ask
 
-What should hold: **the person comes back to a place that is as good as you can make it, and is asked only what they alone can answer.**
+What should hold: **the work goes on until it is good, the person always knows where it stands, and they are asked only what they alone can answer.**
 
-**The work is finished when a reviewer with fresh eyes is satisfied** that the check from step 1 holds. Until then a failed review is the start of the next round. Only two things pause it, and you say which one it is:
+**The work is finished when a reviewer with fresh eyes, or the person, is satisfied** that the check from step 1 holds. Until then a failed review is the start of the next round. Besides a word from the person, only two things pause it, and you say which one it is:
 
 - **A limit is reached:** one that the person set, or one of the computer, such as a disk that is nearly full.
 - **Everything that is left needs the person.** As long as something else is open, ask your question and work on that.
 
 **When a round changes nothing, change the way.** The same reasons twice in a row mean that the method is at its end, and the work is not. Look up how others do it, take another model, material or light, or build that part anew.
+
+**Tell the person how it goes** after every round, and in between when a round is long. The work goes on while they read:
+
+- **Done:** what is new since the last report, with a picture.
+- **Not yet done:** what is still open, the worst first, and what you are working on now.
+- **Is it getting better?** Compare with the round before: which reasons of the reviewer are gone, which remain, which are new. When nothing has moved, say so, and say what you will try instead.
+
+**When the person says stop, stop in a state that works.** Start nothing new. Bring the step in hand to its nearest safe end, or take it back to the last state that worked. Then the project opens, the facts and the scene agree, everything is saved, and no render or helper is left running. Say what is in, what is half done and where to go on. When they need it to end at once, end at once, and say what was left open. The same holds for every pause. Save such a state after every step, so that a crash or a full conversation costs one step at most.
 
 | Decide, do it, and tell it afterwards | Ask first |
 |---|---|
