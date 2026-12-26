@@ -104,7 +104,7 @@ What should hold: **the work goes on until it is good, the person always knows w
 - **A limit is reached:** the review budget, another limit that the person set, or one of the computer, such as a disk that is nearly full.
 - **Everything that is left needs the person.** As long as something else is open, ask your question and work on that.
 
-**The review budget is five rounds, unless the person sets another.** One round is a review by fresh eyes and the work on what it found. Tell them the budget at the start. They can name another number, a time, or no limit at all, and change it on the way. When the fifth round is done, a last review tells where the place stands. If it still fails, pause: show how the verdict changed from round to round, what is still in the way, and what more rounds would work on. The person decides whether to add some.
+**The review budget is three rounds, unless the person sets another.** One round is a review by fresh eyes and the work on what it found. Tell them the budget at the start. They can name another number, a time, or no limit at all, and change it on the way. When the third round is done, a last review tells where the place stands. If it still fails, pause: show how the verdict changed from round to round, what is still in the way, and what more rounds would work on. The person decides whether to add some.
 
 **When a round changes nothing, change the way.** The same reasons twice in a row mean that the method is at its end, and the work is not. Look up how others do it, take another model, material or light, or build that part anew.
 
@@ -112,7 +112,7 @@ What should hold: **the work goes on until it is good, the person always knows w
 
 - **Done:** what is new since the last report, with a picture.
 - **Not yet done:** what is still open, the worst first, and what you are working on now.
-- **Is it getting better?** Say which round this is, as in "round 2 of 5", and compare with the one before: which reasons of the reviewer are gone, which remain, which are new. When nothing has moved, say so, and say what you will try instead.
+- **Is it getting better?** Say which round this is, as in "round 2 of 3", and compare with the one before: which reasons of the reviewer are gone, which remain, which are new. When nothing has moved, say so, and say what you will try instead.
 
 **When the person says stop, stop in a state that works.** Start nothing new. Bring the step in hand to its nearest safe end, or take it back to the last state that worked. Then the project opens, the facts and the scene agree, everything is saved, and no render or helper is left running. Say what is in, what is half done and where to go on. When they need it to end at once, end at once, and say what was left open. The same holds for every pause. Save such a state after every step, so that a crash or a full conversation costs one step at most.
 
