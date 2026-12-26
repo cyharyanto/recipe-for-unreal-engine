@@ -13,6 +13,22 @@ What should hold: **every wish of the person is looked after by a program, a rev
 
 A wish such as "a busy street with everyday imperfections" becomes: *measured:* people walk at different paces, some stand, nobody passes through anything, no two stay side by side for the whole walk. *Reviewer:* does the street feel alive, or staged?
 
+## What is each thing for?
+
+A thing can be there, held, still and in nobody's way, and yet it could never have worked like that. People see this at once, because they use such things every day. So go through the kinds of things in your world before you call it finished, and ask of each: **how would this really stand, point and be fixed here, whom does it serve, and could it?** The answer becomes a line of its own.
+
+| Seen by a person | What the thing is for | Measured as |
+|---|---|---|
+| A pole that runs across the name on its sign | to be read from the pavement | all of the plate can be seen from there: `seen_from` with the other parts of the sign |
+| A traffic light that shows its back to the drivers | to stop those who wait | it looks at the stop line: `turned_to` |
+| Tube lamps that stick out through the wall of a bus stop | to light the platform, fixed to its ceiling | none is in the wall, each touches the ceiling, also where the building bends |
+| A rider who waits with both feet in the air | a foot holds the motorcycle while it stands | one foot is on the ground: `joint` and `below` |
+| A bench with its back to the street | to sit and look at the street | its front looks there: `turned_to` |
+
+One such fault is a kind, and seldom alone. When the person names one, ask the same question of every other thing before you answer them. After one remark about a rider and a traffic light, an agent found seven more in its street this way, from side stands that were down on moving scooters to signs that faced the wrong people.
+
+A shape that is printed in life, such as the bar on a sign, is flat. One that stands out like a relief shows that it was built. That is for a close look.
+
 ## Whose eyes, and which rules
 
 The same way of working serves any world, because the intent says who is there and what holds. A gap counts when this viewer would see it from where they are.
@@ -53,6 +69,7 @@ def nobody_stands_like_a_statue(scene):
 | Is its way free, at every second? | `scene.on_the_way(mover, others)` |
 | Does it move, stir in the wind, or run like water? | `thing.is_frozen`, `thing.stirs`, `thing.runs`, `scene.speeds` |
 | Do the feet stay on the ground? | `scene.joint(person, "foot_l", second)` |
+| Can it do what it is for? | `scene.turned_to`, `scene.seen_from`, `scene.below`, and `thing.parts` for the parts of one model |
 | Would the viewer see it from here? | `scene.notices(where)`, `scene.nearest(thing)`, `scene.eyes` |
 
 A painted plant is called after its actor, its model and its number, as in `InstancedFoliageActor0/grass_large 881`, and `scene.all` also takes the name of a model. Without a film there is one moment, `scene.eyes` is empty, and every gap is judged as if the viewer stood beside it.
@@ -71,7 +88,7 @@ Reading asks the editor for shapes and places; it needs neither a render nor the
 
 ## Know that they are any good
 
-A check that looks busy and sees nothing passes every time. So `prove` breaks the scene on purpose, in secret and differently each time: it lifts things into the air, sinks, enlarges and removes them, pushes one into another, stops what moves and puts something in its way. Whatever your checks miss is listed. For each one:
+A check that looks busy and sees nothing passes every time. So `prove` breaks the scene on purpose, in secret and differently each time: it lifts things into the air, sinks, enlarges, turns and removes them, pushes one into another, stops what moves and puts something in its way. Whatever your checks miss is listed. For each one:
 
 - **Write the check** when the person would have minded.
 - **Say why it is right here** in `RIGHT_HERE`, when they would not. The reason is printed each time, so a poor excuse shows.

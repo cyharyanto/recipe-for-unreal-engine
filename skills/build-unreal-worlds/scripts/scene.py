@@ -20,6 +20,7 @@ scene_check.py runs the checks, and then breaks the scene in secret to see wheth
 
 import dataclasses
 import fnmatch
+import itertools
 import json
 
 import numpy as np
@@ -34,6 +35,10 @@ from microscope import group_linked, is_inside, is_solid
 STRIDE = 0.05  # how far a mover goes between two looks, so that no post is stepped over
 LOOKS = 12  # at most, at one meeting of two things
 POINTS = 1500  # on the part of a surface that is near another
+SKIN = 0.3 * TOLERANCE  # what is no deeper only lies against the other, as on a floor or at a wall
+WAYS_OUT = np.array([w for w in itertools.product((0, 1, -1), repeat=3) if any(w)], float)
+WAYS_OUT = WAYS_OUT[np.argsort(np.abs(WAYS_OUT).sum(1), kind="stable")]
+WAYS_OUT /= np.linalg.norm(WAYS_OUT, axis=1)[:, None]  # the straight ones first
 COPIES = 40  # of one painted plant are read, spread over all
 CHECKS = []
 
@@ -111,17 +116,26 @@ class Shape:
 
     def solids_near(self, lo, hi):
         """Its closed shells that reach into a box: a wall has thousands of stones, and only those near a question are looked at."""
-        if self._shells is None:
-            self._corners = np.unique(np.round(self.tris.reshape(-1, 3) * 1e5).astype(np.int64), axis=0, return_inverse=True)[1]
-            self._corners = self._corners.reshape(-1, 3)
-            links = np.r_[self._corners[:, :2], self._corners[:, 1:]]
-            self._shells = Boxes(self._lows, self._highs, group_linked(links, self._corners.max() + 1)[self._corners[:, 0]])
-        for i in self._shells.near(lo, hi):
+        for i in self._all_shells().near(lo, hi):
             if i not in self._solid:
                 rows = self._shells.rows(i)
                 self._solid[i] = self.tris[rows] if is_solid(self.tris[rows], self._corners[rows]) else None
             if self._solid[i] is not None:
                 yield self._solid[i], self._shells.lo[i], self._shells.hi[i]
+
+    def shells(self):
+        """The triangles of each part that hangs together, the largest part first."""
+        found = self._all_shells()
+        order = np.argsort(-np.linalg.norm(found.hi - found.lo, axis=1), kind="stable")
+        return [self.tris[found.rows(i)] for i in order]
+
+    def _all_shells(self):
+        if self._shells is None:
+            self._corners = np.unique(np.round(self.tris.reshape(-1, 3) * 1e5).astype(np.int64), axis=0, return_inverse=True)[1]
+            self._corners = self._corners.reshape(-1, 3)
+            links = np.r_[self._corners[:, :2], self._corners[:, 1:]]
+            self._shells = Boxes(self._lows, self._highs, group_linked(links, self._corners.max() + 1)[self._corners[:, 0]])
+        return self._shells
 
 
 class Thing:
@@ -132,12 +146,20 @@ class Thing:
     def __init__(self, name, shape, places, mesh="", painted=False, stirs=0.0, runs=False, joints=None, scale=1.0):
         self.name, self.shape, self.places, self.mesh, self.painted = name, shape, places, mesh, painted
         self.stirs, self.runs, self.joints, self._scale = stirs, runs, joints or {}, scale
-        self.moves, self._boxes = len(places) > 1, {}
+        self.moves, self._boxes, self._parts = len(places) > 1, {}, None
 
     def changed(self, **new):
         """The same thing with something else about it. The scene is broken in this way to try the checks."""
         kept = {name: getattr(self, name) for name in ("name", "shape", "places", "mesh", "painted", "stirs", "runs", "joints")}
         return Thing(**{**kept, "scale": self._scale, **new})
+
+    @property
+    def parts(self):
+        """The parts of its model that do not hang together, as things of their own, the largest first: a sign, its pole, its bolts."""
+        if self._parts is None:
+            found = self.shape.shells()
+            self._parts = [self.changed(name=f"{self.name}#{i}", shape=Shape(tris)) for i, tris in enumerate(found)]
+        return self._parts
 
     @property
     def is_frozen(self):
@@ -304,11 +326,48 @@ class Scene:
         way = np.array(thing.joints[name])
         return tuple(np.interp(second, self.seconds, way[:, axis]) for axis in range(3))
 
+    # Whether a thing can do what it is for
+
+    def turned_to(self, thing, where, axis="x", second=0.0):
+        """By how many degrees, seen from above, a thing looks past a place. axis: the side of its model that is its front, such as "-y"."""
+        moment = self._moment(second)
+        front = turn_matrix(thing._at(moment)[3:7])[:, "xyz".index(axis[-1])] * (-1 if axis[0] == "-" else 1)
+        toward = np.array(where) - self.place(thing, second)
+        angle = np.arctan2(toward[1], toward[0]) - np.arctan2(front[1], front[0])
+        return float(abs((np.degrees(angle) + 180) % 360 - 180))
+
+    def seen_from(self, eye, thing, among=(), second=0.0):
+        """How much of the side of a thing that is turned to an eye can be seen from there, from 0 to 1. among: what may stand before it.
+        For what stands before a part of the same model, such as the pole of a sign, give the other parts."""
+        moment, eye = self._moment(second), np.array(eye, float) / self._scale
+        points, facing = look_near(thing, moment, *thing._box(moment))
+        points = points[((eye - points) * facing).sum(1) > 0]
+        if not len(points):
+            return 0.0
+        points = points[np.linspace(0, len(points) - 1, min(len(points), 300)).astype(int)]
+        lo, hi = np.minimum(points.min(0), eye), np.maximum(points.max(0), eye)
+        ends, free = eye + (points - eye) * (1 - 1e-4), np.ones(len(points), bool)
+        for other in among:
+            its_lo, its_hi = other._box(moment)
+            if other is not thing and (its_lo <= hi).all() and (its_hi >= lo).all():
+                free &= ~np.isfinite(meets(np.broadcast_to(eye, points.shape), ends, other._near(moment, lo, hi)))
+        return float(free.mean())
+
+    def below(self, where, among, second=0.0):
+        """How far a place is above the next thing under it, in metres, or infinity. For a foot, a wheel or a lamp."""
+        moment, start = self._moment(second), np.array(where, float) / self._scale + (0, 0, TOLERANCE)
+        lows = [other._box(moment)[0][2] for other in among]
+        end = np.r_[start[:2], min([start[2] - TOLERANCE, *lows]) - TOLERANCE]
+        met = min((meets(start[None], end[None], other._near(moment, end, start))[0] for other in among), default=np.inf)
+        return float((met * (start[2] - end[2]) - TOLERANCE) * self._scale)
+
     # How two things lie to each other
 
     def overlap(self, one, other, second=0.0):
-        """How deep two things are in each other, as a Hit with depth 0 when they are not."""
-        depth, where = self._share_place(one, other, self._moment(second))
+        """How deep two things are in each other: how far they would have to be pulled apart. A Hit with depth 0 when they are not."""
+        moment = self._moment(second)
+        depth, where = self._share_place(one, other, moment)
+        depth = self._pull_apart(one, other, moment, depth)
         return Hit(other, depth * self._scale, second, tuple(where * self._scale) if where is not None else self.place(one, second))
 
     def touch(self, one, other, second=0.0, give=None):
@@ -362,6 +421,7 @@ class Scene:
             some = [moments[i] for i in np.unique(np.linspace(0, len(moments) - 1, min(LOOKS, len(moments))).astype(int))]
             depth, where, moment = max(((*self._share_place(mover, others[k], m), m) for m in some), key=lambda x: x[0])
             if depth:
+                depth = self._pull_apart(mover, others[k], moment, depth)
                 yield Hit(others[k], depth * self._scale, self._second(moment), tuple(where * self._scale))
 
     # Inside
@@ -376,6 +436,12 @@ class Scene:
         key = ("overlap", id(one), id(other), moment)
         if key not in self._known:  # the things are kept beside the answer, so that no other gets their number
             self._known[key] = one, other, share_place(one, other, moment)
+        return self._known[key][2]
+
+    def _pull_apart(self, one, other, moment, depth):
+        key = ("apart", id(one), id(other), moment)
+        if key not in self._known:
+            self._known[key] = one, other, pull_apart(one, other, moment, depth)
         return self._known[key][2]
 
     def _meetings(self, mover, others):
@@ -478,6 +544,41 @@ def how_deep(one, other, moment, lo, hi):
     return depth, points[over][np.abs(side[over]).argmin()]
 
 
+def pull_apart(one, other, moment, depth):
+    """The shortest way that one thing has to go until the two share no space, tried in 26 directions. depth: how deep a point of one
+    lies in the other. For hollow things that says little: two barrels halfway in each other share only their thin staves."""
+    if depth <= SKIN:
+        return depth
+    (lo1, hi1), (lo2, hi2) = one._box(moment), other._box(moment)
+    lo, hi = np.maximum(lo1, lo2), np.minimum(hi1, hi2)
+    end = min((hi1 - lo2).min(), (hi2 - lo1).min())  # so far, and their boxes are apart
+
+    def points_near(far):
+        near = [look_near(thing, moment, lo - far, hi + far)[0] for thing in (one, other)]
+        return [points[np.linspace(0, len(points) - 1, min(len(points), 600)).astype(int)] for points in near]
+
+    def is_free(way, far, near):
+        for points, step, thing in ((near[0], way * far, other), (near[1], -way * far, one)):
+            for some in (points[::8] + step, points + step):  # a few of them often show that it is not
+                within = some[inside_of(thing, moment, some)[0]][:100]
+                if len(within) and (distances(within, thing._near(moment, within.min(0) - SKIN, within.max(0) + SKIN)) > SKIN).any():
+                    return False
+        return True
+
+    far = depth
+    while far < end:
+        near = points_near(far)
+        way = next((way for way in WAYS_OUT if is_free(way, far, near)), None)
+        if way is not None:
+            short = max(far / 2, depth)
+            for _ in range(4):
+                middle = (short + far) / 2
+                short, far = (short, middle) if is_free(way, middle, near) else (middle, far)
+            return float(far)
+        far *= 2
+    return float(max(end, depth))
+
+
 def deepest(points, at_most, thing, moment):
     """(depth, point) of the point that lies farthest from the surface of a thing. at_most: a distance that each one does not exceed.
     With the farthest first, the search ends as soon as no other can be deeper, so few are measured exactly."""
@@ -497,6 +598,8 @@ def distances(points, tris):
     if len(points) > 1 and len(points) * len(tris) > 1_000_000:  # as many at a time as fit into the memory
         half = len(points) // 2
         return np.r_[distances(points[:half], tris), distances(points[half:], tris)]
+    if not len(tris):
+        return np.full(len(points), np.inf)
     a, b, c = (tris[None, :, i] - points[:, None] for i in range(3))
     facing = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
     length = np.linalg.norm(facing, axis=1)
@@ -514,14 +617,28 @@ def distances(points, tris):
 def is_rooted(plant, ground, moment, give):
     """Does a painted copy grow out of a thing? The surface of that thing has to run through it above its foot."""
     foot = put(plant._at(moment), plant.shape.foot[None])[0]
-    low, high = foot - (1e-6, 1e-6, give), np.r_[foot[:2] + 1e-6, plant._box(moment)[1][2]]
-    tris = ground._near(moment, low, high)
-    a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
-    parts = [(v[:, 0] - u[:, 0]) * (foot[1] - u[:, 1]) - (v[:, 1] - u[:, 1]) * (foot[0] - u[:, 0]) for u, v in ((b, c), (c, a), (a, b))]
-    whole = sum(parts)
-    met = (whole != 0) & (np.array(parts) * np.sign(whole) >= 0).all(0)
-    height = (parts[0] * a[:, 2] + parts[1] * b[:, 2] + parts[2] * c[:, 2])[met] / whole[met]
-    return bool(((height >= low[2]) & (height <= high[2])).any())
+    low, high = foot - (0, 0, give), np.r_[foot[:2], plant._box(moment)[1][2]]
+    return bool(np.isfinite(meets(low[None], high[None], ground._near(moment, low, high))).any())
+
+
+def meets(starts, ends, tris):
+    """For each line from a start to an end, how far along it the first of these triangles lies: 0 to 1, or infinity for none."""
+    if len(starts) > 1 and len(starts) * len(tris) > 1_000_000:  # as many at a time as fit into the memory
+        half = len(starts) // 2
+        return np.r_[meets(starts[:half], ends[:half], tris), meets(starts[half:], ends[half:], tris)]
+    if not len(tris):
+        return np.full(len(starts), np.inf)
+    way, (a, one, two) = (ends - starts)[:, None], (tris[:, 0], tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    across = np.cross(way, two[None])
+    size = (across * one).sum(2)
+    flat = np.abs(size) < 1e-15
+    size = np.where(flat, 1, size)
+    from_a = starts[:, None] - a[None]
+    u = (across * from_a).sum(2) / size
+    turned = np.cross(from_a, one[None])
+    v, along = (turned * way).sum(2) / size, (turned * two).sum(2) / size
+    met = ~flat & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9) & (along >= 0) & (along <= 1)
+    return np.where(met, along, np.inf).min(1)
 
 
 def touch(one, other, moment, give):

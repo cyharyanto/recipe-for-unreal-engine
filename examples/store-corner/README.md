@@ -79,6 +79,7 @@ What its own checks found in the finished level, and nobody had seen before. All
 - **Trees stand beyond the edge of the land,** 1 to 3 m past it, some 160 m from the corner.
 - **The basket hangs 1 cm above its crate.**
 - **The flowers hang in empty pots:** there is no soil, and the stems touch nothing.
+- **The bench stands backwards.** Whoever sat down on it would look at the wall. The picture at the top shows its back.
 - **A broom goes 36 mm into the boards** that it stands on.
 - **Some weeds and flowers beside the shop** have their foot above the ground, and two tufts of grass are three times as large as their kind.
 

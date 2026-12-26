@@ -41,6 +41,7 @@ Take each close view and each frame of the preview walk, and go from part to par
 
 - What holds it? What does it touch, and is there a gap, or does it cut through?
 - If it carries water, weight or people, where do they come from and where do they go?
+- What is it for, and could it do that here? A sign can be read by those it is meant for, a lamp lights something, a seat looks at something, a foot holds what leans.
 - Does the material belong to this thing, at this size?
 - Is it repeated, evenly spaced, perfectly straight or perfectly clean?
 - Does it meet the ground?

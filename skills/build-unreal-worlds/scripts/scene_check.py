@@ -14,7 +14,7 @@ Add --project FOLDER. The project has to know its world: ue.py world FOLDER.
 
 What a world means is known to whoever builds it, so its checks are code of its own, made with the helpers in scene.py. What can
 be known here is whether that code would notice a fault. So `prove` lifts a thing into the air, pushes one into another, sinks,
-enlarges, removes, stops and shifts things, and runs the checks each time. In some worlds one of these is no fault: in space
+enlarges, turns, removes, stops and shifts things, and runs the checks each time. In some worlds one of these is no fault: in space
 everything hangs in the air. The world then says so, with the reason:
 
   RIGHT_HERE = {"hangs in the air": "nothing falls in orbit", "is gone: Star *": "nobody counts the stars"}
@@ -28,6 +28,7 @@ import sys
 import traceback
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 import scene as helpers
 from command_line import run_command
@@ -133,6 +134,25 @@ def enlarged(scene, thing, chance):
     return with_places(scene, thing, grow)
 
 
+def turned(scene, thing, chance):
+    """It looks the other way. What looks the same from both sides is no fault, and is left out."""
+    if thing.painted:
+        return None
+    corners = thing._near(0, *thing._box(0)).reshape(-1, 3)
+    middle = np.mean(thing._box(0), axis=0)
+    some = corners[np.linspace(0, len(corners) - 1, min(len(corners), 500)).astype(int)]
+    if cKDTree(corners).query(some * (-1, -1, 1) + middle * (2, 2, 0))[0].max() < 0.05:
+        return None
+
+    def turn(p):
+        for i, place in enumerate(p):
+            place[:2] = 2 * np.mean(thing._box(i), axis=0)[:2] - place[:2]
+            x, y, z, w = place[3:7]
+            place[3:7] = -y, x, w, -z
+
+    return with_places(scene, thing, turn)
+
+
 def removed(scene, thing, chance):
     return [t for t in scene.things if t is not thing]
 
@@ -171,6 +191,7 @@ WAYS = {
     "has sunk out of sight": sunk,
     "stands inside another thing": pushed_into_another,
     "is three times as large": enlarged,
+    "is turned the wrong way": turned,
     "is gone": removed,
     "has stopped": stopped,
     "stands where something comes by": in_the_way,

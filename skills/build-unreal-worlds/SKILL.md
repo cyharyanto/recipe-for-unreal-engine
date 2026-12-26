@@ -92,7 +92,7 @@ Work through ground, buildings, boundaries, planting, props, light and sound. Af
 1. **Check** the geometry: the world's own checks, then `scripts/joins.py`.
 2. **Import** it, and look with `scripts/look.py`: from above, at eye level and close up. `references/building.md` tells how a world gets into Unreal, and what its level has to hold.
 3. **Measure the finished scene against the intent.** You write the code for it, in the world's own `scene_checks.py`, because only you know what was meant. `scripts/scene_check.py` reads the level as it stands and moves, runs your checks, and then breaks the scene in secret to see whether they notice. Nothing is rendered for this. `scripts/microscope.py` looks at the parts within a model.
-4. **Go through the picture part by part.** For each visible thing: what holds it, what feeds it, does its material belong to it? Judging the picture as a whole hides faults that are in plain sight.
+4. **Go through the picture part by part.** For each visible thing: what holds it, what feeds it, does its material belong to it? Whom does it serve, and could it, the way it stands and points? Judging the picture as a whole hides faults that are in plain sight.
 5. **Write down** each finding, and close it: fixed, disproved or open.
 
 **One agent changes the scene.** Others research, write and review.

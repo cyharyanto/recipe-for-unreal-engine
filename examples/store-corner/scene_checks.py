@@ -17,6 +17,8 @@ GREEN = ("pot_plant*", "CN_Litter")  # leaves lie on things and grow through eac
 NEAR = 12  # metres from the walk
 SMALL_ENOUGH = 1.8  # metres: a bench is the largest thing that somebody carried here
 
+FRONT = {"painted_wooden_bench": "y"}  # the side of the scan on which somebody sits down
+
 RIGHT_HERE = {
     "is gone: InstancedFoliageActor*": "one plant among tens of thousands is not missed",
     "is gone: pot_plant*": "a pot holds four, and three fill it as well",
@@ -52,9 +54,22 @@ def nothing_stands_inside_another_thing(scene):
 
 
 @check("standing-there")
-def props_have_a_size_that_people_use(scene):
+def flowers_grow_in_their_own_pot(scene):
+    number = lambda thing: thing.name.rsplit("_", 2)[1]
+    for pot, flower in scene.near(scene.all("planter_pot_clay_*"), scene.all("pot_plant_*")):
+        if number(pot) != number(flower) and scene.overlap(pot, flower).depth > 3 * scene.notices():
+            yield scene.finding("are in each other", (pot, flower))
+
+
+@check("standing-there")
+def props_are_as_large_as_their_scans(scene):
     for thing in props(scene):
-        if max(thing.size) > SMALL_ENOUGH:
+        scan = SCANS.get(thing.mesh)
+        if scan:
+            usual = math.dist(scan["lo"], scan["hi"])
+            if not 0.6 < math.hypot(*thing.size) / usual < 1.6:  # a turned box measures a little more
+                yield scene.finding(f"is {math.hypot(*thing.size):.2f} m from corner to corner, and its scan {usual:.2f} m", thing)
+        elif max(thing.size) > SMALL_ENOUGH:
             yield scene.finding(f"is {max(thing.size):.1f} m large", thing)
 
 
@@ -71,9 +86,21 @@ def the_parts_of_a_prop_are_together(scene):
     """A barrel, its lid and its bung are placed as one, so the zero of each part is at the same spot."""
     first = {}
     for part in props(scene):
-        spot = scene.pivot(first.setdefault(part.name.rsplit("_", 1)[0], part))
-        if math.dist(spot, scene.pivot(part)) > scene.notices():
+        whole = first.setdefault(part.name.rsplit("_", 1)[0], part)
+        north = [scene.turned_to(thing, (1e6, 0, 0)) for thing in (whole, part)]
+        if math.dist(scene.pivot(whole), scene.pivot(part)) > scene.notices() or abs(north[0] - north[1]) > 5:
             yield scene.finding("is apart from the prop that it belongs to", part)
+
+
+@check("standing-there")
+def what_has_a_front_shows_it_to_the_street(scene):
+    for i, prop in enumerate(WORLD["props"]):
+        if prop.get("face") == "street":
+            for part in scene.all(f"{prop['m']}_{i}_*"):
+                x, y, z = scene.place(part)
+                past = scene.turned_to(part, (0, y, z), FRONT[prop["m"]])  # the street runs along x = 0 here
+                if past > 60:
+                    yield scene.finding(f"looks {past:.0f} degrees past the street", part)
 
 
 @check("standing-there")

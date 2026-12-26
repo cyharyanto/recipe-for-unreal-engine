@@ -287,8 +287,9 @@ def is_inside(points, tris):
     ]  # askew, so that no line runs along an edge
     points, tris = points @ turn, tris.astype(float) @ turn
     crossed = np.zeros(len(points), int)
+    workers = -1 if len(points) > 5000 else 1  # for a few points, starting the threads costs more than the work
     for some, reach in by_size(tris):
-        near = cKDTree(some[..., :2].mean(1)).query_ball_point(points[:, :2], reach, workers=-1)
+        near = cKDTree(some[..., :2].mean(1)).query_ball_point(points[:, :2], reach, workers=workers)
         q, k = np.repeat(np.arange(len(points)), [len(n) for n in near]), np.concatenate([*near, []]).astype(int)
         (a, b, c), at = some[k].transpose(1, 0, 2), points[q]
         of_a, of_b, of_c = (

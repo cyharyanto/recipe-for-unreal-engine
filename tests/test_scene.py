@@ -68,6 +68,50 @@ class WhatPeopleFound(unittest.TestCase):
         self.assertEqual([t.is_frozen for t in (still, flag, water)], [True, False, False])
 
 
+class WhatThingsAreFor(unittest.TestCase):
+    """All of these were in their place, held by something and in nothing's way. They could not have worked, and a person saw it."""
+
+    def test_a_traffic_light_that_shows_its_back_to_those_who_wait(self):
+        light, waiting = thing("Light", (0.2, 0.3, 1), (10, 0, 3)), (0, 0, 1.2)
+        back = light.changed(places=np.array([[10, 0, 3, 0, 0, 1, 0, 1, 1, 1]]))  # half a turn
+        world = a_scene(light, back)
+        self.assertAlmostEqual(world.turned_to(light, waiting), 180)
+        self.assertAlmostEqual(world.turned_to(light, waiting, axis="-x"), 0)
+        self.assertAlmostEqual(world.turned_to(back, waiting), 0)
+
+    def test_a_pole_that_runs_across_the_name_on_its_sign(self):
+        plate, pole = support.box((-1, 1), (-0.01, 0.01), (2.5, 3)), support.box((-0.03, 0.03), (-0.08, -0.02), (0, 3.2))
+        shape = Shape(np.concatenate([plate, pole]).astype(float))
+        sign = Thing("Sign", shape, np.array([place(0, 0, 0)]))
+        pole, plate = sorted(sign.parts, key=lambda part: part.size[0])
+        world = a_scene(GROUND, sign)
+        self.assertLess(world.seen_from((0, -6, 1.65), plate, [pole]), 0.99)
+        self.assertEqual(world.seen_from((0, 6, 1.65), plate, [pole]), 1.0)
+
+    def test_a_lamp_that_sticks_out_through_the_wall(self):
+        wall, lamp = thing("Wall", (0.2, 8, 4), (0, 0, 0)), thing("Lamp", (1.2, 0.1, 0.05), (0.4, 0, 3))
+        world = a_scene(GROUND, wall, lamp)
+        self.assertGreater(world.overlap(lamp, wall).depth, 0.02)
+        self.assertLess(world.seen_from((5, 0, 1), lamp, [wall]), 1)
+
+    def test_a_rider_who_waits_with_both_feet_in_the_air(self):
+        feet = {"foot_l": [[0, 0.3, 0.35]], "foot_r": [[0, -0.3, 0.02]]}
+        world = a_scene(GROUND, thing("Rider", (0.5, 0.5, 1.5), (0, 0, 0.1), joints=feet))
+        heights = [world.below(world.joint(world.all("Rider")[0], foot), [GROUND]) for foot in feet]
+        self.assertAlmostEqual(heights[0], 0.35)
+        self.assertAlmostEqual(heights[1], 0.02)
+        self.assertEqual(world.below((90, 0, 1), [GROUND]), np.inf)
+
+    def test_a_thing_that_was_turned_is_tried_on_what_has_a_front(self):
+        shape = Shape(np.concatenate([support.box((0, 1), (0, 1), (0, 0.4)), support.box((0, 0.1), (0, 1), (0, 1))]).astype(float))
+        bench, post = Thing("Bench", shape, np.array([place(3, 0, 0)])), thing("Post", (0.1, 0.1, 2), (0, 0, 0))
+        world = a_scene(GROUND, bench, post)
+        self.assertIsNone(scene_check.turned(world, post, None))
+        other = scene_check.turned(world, bench, None)[1]
+        self.assertAlmostEqual(world.turned_to(other, (9, 0.5, 0)), 180)
+        np.testing.assert_allclose(world.box(other), world.box(bench), atol=1e-9)
+
+
 class Measuring(unittest.TestCase):
     def test_what_hangs_together_with_the_ground_is_held(self):
         post, lamp = thing("Post", (0.1, 0.1, 3), (0, 0, 0)), thing("Lamp", (0.3, 0.3, 0.3), (0.2, 0, 2.5))
@@ -78,13 +122,31 @@ class Measuring(unittest.TestCase):
     def test_a_thing_that_is_wholly_inside_another_is_found(self):
         world = a_scene(thing("Rock", (4, 4, 4), (0, 0, 0)), thing("Coin", (0.1, 0.1, 0.1), (0, 0, 2)))
         rock, coin = world.things
-        self.assertAlmostEqual(world.overlap(coin, rock).depth, 2.0, delta=0.06)
+        self.assertAlmostEqual(world.overlap(coin, rock).depth, 2.0, delta=0.03)  # up and out
         self.assertTrue(world.buried(coin, rock))
+
+    def test_two_hollow_things_that_cross_are_deep_in_each_other(self):
+        """Their walls are 15 mm thick, and for a while that was all that the depth could show."""
+        walls = [
+            ((-0.3, 0.3), (-0.3, -0.285)),
+            ((-0.3, 0.3), (0.285, 0.3)),
+            ((-0.3, -0.285), (-0.285, 0.285)),
+            ((0.285, 0.3), (-0.285, 0.285)),
+        ]
+        crate = Shape(np.concatenate([support.box(x, y, (0, 0.8)) for x, y in walls]).astype(float))
+        one, other = (Thing(f"Crate {i}", crate, np.array([place(0.25 * i, 0.2 * i, 0.3 * i)])) for i in range(2))
+        self.assertGreater(a_scene(one, other).overlap(one, other).depth, 0.1)
+
+    def test_what_stands_on_the_floor_and_against_the_wall_is_not_in_them(self):
+        room = Shape(np.concatenate([support.box((-2, 2), (-2, 2), (-0.1, 0)), support.box((-2, 2), (2, 2.1), (0, 3))]).astype(float))
+        shelf = thing("Shelf", (1, 0.3, 2), (0, 1.852, -0.002))
+        world = a_scene(Thing("Room", room, np.array([place(0, 0, 0)])), shelf)
+        self.assertLess(world.overlap(*world.things).depth, 0.003)
 
     def test_one_thing_that_was_placed_twice_is_found(self):
         post = thing("Post 1", (0.2, 0.2, 2), (0, 0, 0))
         world = a_scene(post, post.changed(name="Post 2"))
-        self.assertAlmostEqual(world.overlap(*world.things).depth, 0.1)
+        self.assertAlmostEqual(world.overlap(*world.things).depth, 0.2)
 
     def test_the_depth_in_a_board_is_exact(self):
         """The first try measured to the nearest sampled point, and called a bucket that stood on a deck 52 mm deep in it."""
@@ -196,7 +258,7 @@ class Trying(unittest.TestCase):
                 if t.size[0] > 1000:
                     yield scene.finding("is enormous", t)
 
-        self.assertEqual(self.missed(), set(scene_check.WAYS))
+        self.assertEqual(self.missed(), set(scene_check.WAYS) - {"is turned the wrong way"})  # all here are boxes, the same from both sides
 
     def test_what_was_wrong_before_does_not_make_a_check_look_good(self):
         """A fresh agent noticed it: a thing that hung in the air already was lifted further, and its old finding counted as a new one."""
