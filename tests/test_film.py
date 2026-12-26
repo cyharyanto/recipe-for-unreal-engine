@@ -149,11 +149,53 @@ class Render(unittest.TestCase):
                     (shot / f"{i:05d}.png").touch()
                 (shot / "done.txt").write_text(said)
                 with self.assertRaisesRegex(SystemExit, "without all its frames"):
-                    rendering.wait_for_render(project, "take", 2, shot / "done.txt")
+                    rendering.wait_for_render(project, "take", 2, shot / "done.txt", mock.Mock())
 
     def test_a_path_that_was_refused_is_not_filmed(self):
         with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(SystemExit, "path"):
             rendering.render_shot(a_project(folder), "take", 960, 1)
+
+    def test_it_tells_how_long_the_rest_takes(self):
+        self.assertIn("about 90 minutes to go", rendering.describe_progress(120, 5520, 60, 60))
+        self.assertEqual(rendering.describe_progress(0, 5520, 0, 60), "0 of 5520 frames")
+
+
+class BrokenMaterial(unittest.TestCase):
+    LINE = "[2026.12.26-06.15.45:812][984]LogShaderCompilers: Warning: Failed to compile Material {} for platform PCD3D_SM6, Default Material will be used in game.\n"
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.project = a_project(folder.name)
+        self.project.editor_logs.mkdir(parents=True)
+        self.file = self.project.editor_logs / "Mine_2.log"
+        self.write(self.LINE.format("/Game/Old.Old"))
+
+    def write(self, text):
+        with self.file.open("a") as file:
+            file.write(text)
+
+    def test_a_render_stops_and_names_the_material(self):
+        def start(project, shot, *_):
+            self.write(self.LINE.format("/Game/World/Materials/MI_Tiles.MI_Tiles") * 3)
+            return project.film_work / shot / "done.txt"  # which never comes
+
+        with mock.patch.object(rendering, "start_render", start), mock.patch.object(rendering.time, "sleep"):
+            with self.assertRaisesRegex(SystemExit, "compile /Game/World/Materials/MI_Tiles and"):
+                rendering.render_and_wait(self.project, "take", 5, 960, 1, 0, 5)
+
+    def test_what_was_broken_before_the_render_and_is_mended_does_not_count(self):
+        log = rendering.EditorLog(self.project)
+        self.write("LogMovieRenderPipeline: all is well\n")
+        log.stop_at_broken_material()
+
+    def test_a_line_that_is_still_being_written_is_read_when_it_is_whole(self):
+        log, line = rendering.EditorLog(self.project), self.LINE.format("/Game/New.New")
+        self.write(line[:95])
+        log.stop_at_broken_material()
+        self.write(line[95:])
+        with self.assertRaisesRegex(SystemExit, "/Game/New"):
+            log.stop_at_broken_material()
 
 
 if __name__ == "__main__":

@@ -70,6 +70,10 @@ class Project:
         return self.folder / "Intermediate/ue"
 
     @property
+    def editor_logs(self):
+        return self.folder / "Saved/Logs"
+
+    @property
     def film_work(self):
         return self.folder / "Intermediate/film"
 

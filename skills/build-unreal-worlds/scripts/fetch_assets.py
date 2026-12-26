@@ -26,7 +26,7 @@ from PIL import Image, ImageFilter
 import asset_list
 from project import Project
 
-AGENT = {"User-Agent": "recipe-for-unreal-engine/0.0 (https://github.com/cyharyanto/recipe-for-unreal-engine)"}
+AGENT = {"User-Agent": "recipe-for-unreal-engine/0.0"}  # Poly Haven asks for a name. It is the tool's, and tells nothing about a person.
 MAPS = (("Diffuse", "jpg"), ("nor_dx", "png"), ("Rough", "png"), ("AO", "png"))
 
 

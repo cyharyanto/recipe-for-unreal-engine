@@ -11,6 +11,7 @@ from ue import INSIDE, Editor
 
 FULL, DRAFT = (1920, 12), (960, 1)  # size of the square frame, and samples per frame
 CLOSE_VIEW_SAMPLES = 8
+BROKEN_MATERIAL = "Failed to compile Material /"  # then its path, a dot, and its name again
 
 
 class CameraPath:
@@ -34,6 +35,33 @@ class CameraPath:
         return json.loads(self.file.read_text())
 
 
+class EditorLog:
+    """What the project's editor writes from now on. While a render runs, it names every material that it cannot compile."""
+
+    def __init__(self, project):
+        logs = sorted(project.editor_logs.glob(f"{project.name}*.log"), key=lambda file: file.stat().st_mtime)
+        self.file = logs[-1] if logs else None
+        self.start = self.file.stat().st_size if logs else 0
+        if not logs:
+            print(f"There is no editor log in {project.editor_logs}, so broken materials will not be noticed.")
+
+    def stop_at_broken_material(self):
+        if not self.file:
+            return
+        with self.file.open("rb") as file:
+            file.seek(self.start)
+            text = file.read()
+        whole_lines = text[: text.rfind(b"\n") + 1]
+        self.start += len(whole_lines)
+        reports = whole_lines.decode("utf-8", "replace").split(BROKEN_MATERIAL)[1:]
+        broken = sorted({"/" + report.split(".")[0] for report in reports})
+        if broken:
+            raise SystemExit(
+                f"Unreal cannot compile {', '.join(broken)} and draws a plain material instead. {self.file} says why. "
+                "If the render is still running, end it with Esc in the editor. Mend the material, and render again."
+            )
+
+
 def frame_files(project, shot):
     return sorted((project.film_work / shot).glob("[0-9]*.png"))
 
@@ -46,31 +74,45 @@ def start_render(project, shot, size, samples, *which):
     return folder / "done.txt"
 
 
-def wait_for_render(project, shot, count, ended, idle=90, first=240):
-    """Waits until all frames are there. Stops when none arrives for `idle` seconds, or `first` seconds before the first one,
-    which waits for shaders."""
-    seen, since, told = 0, time.monotonic(), time.monotonic()
+def describe_progress(frames, count, frames_since, seconds):
+    """How far a render is, and how long it still takes at the pace of the last `seconds`, in which `frames_since` frames came."""
+    if not frames_since:
+        return f"{frames} of {count} frames"
+    return f"{frames} of {count} frames, about {seconds / frames_since * (count - frames) / 60:.0f} minutes to go at this pace"
+
+
+def wait_for_render(project, shot, count, ended, log, idle=90, first=240):
+    """Waits until all frames are there. Stops when a material is broken, or when no frame arrives for `idle` seconds,
+    or `first` seconds before the first one, which waits for shaders."""
+    seen, since, told, told_frames = 0, time.monotonic(), time.monotonic(), 0
     while not ended.exists():
         time.sleep(2)
+        log.stop_at_broken_material()
         now, frames = time.monotonic(), len(frame_files(project, shot))
         if frames > seen:
             seen, since = frames, now
         if now - since > (idle if seen else first):
             raise SystemExit("No new frame arrives. Look at the editor: it may still be in play mode, or the path was not made.")
         if now - told > 60:
-            told = now
-            print(f"{seen} of {count} frames", flush=True)
+            print(describe_progress(seen, count, seen - told_frames, now - told), flush=True)
+            told, told_frames = now, seen
+    log.stop_at_broken_material()
     if ended.read_text() != "True" or len(frame_files(project, shot)) != count:
         raise SystemExit("The render ended without all its frames. Look at the editor's log.")
+
+
+def render_and_wait(project, shot, count, size, samples, *which):
+    log = EditorLog(project)  # opened first, so that it holds everything the render says
+    ended = start_render(project, shot, size, samples, *which)
+    wait_for_render(project, shot, count, ended, log)
 
 
 def render_shot(project, shot, size, samples):
     """Every frame of the camera path."""
     count = len(CameraPath(project).read()["x"])
     with CardWatch(project.recordings, f"render {shot} at {size}"):
-        ended = start_render(project, shot, size, samples, 0, count)
-        wait_for_render(project, shot, count, ended)
-    print(f"All {count} frames are in {ended.parent}")
+        render_and_wait(project, shot, count, size, samples, 0, count)
+    print(f"All {count} frames are in {project.film_work / shot}")
 
 
 def render_close_views(project, shot, seconds, size):
@@ -79,8 +121,7 @@ def render_close_views(project, shot, seconds, size):
     moments = sorted({round(float(s) * fps) for s in seconds})
     stills = f"{shot}_spot"
     with CardWatch(project.recordings, f"close views of {shot} at {size}"):
-        ended = start_render(project, stills, size, CLOSE_VIEW_SAMPLES, "stills", *moments)
-        wait_for_render(project, stills, len(moments), ended)
+        render_and_wait(project, stills, len(moments), size, CLOSE_VIEW_SAMPLES, "stills", *moments)
     views = project.films / stills
     views.mkdir(parents=True, exist_ok=True)
     for file in frame_files(project, stills):
