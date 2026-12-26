@@ -5,7 +5,7 @@ import unreal
 import in_editor
 
 GENERATED = PROJECT + "Source_Assets/gen/"
-MESHES, SURFACES, GREYS = "/Game/World/Meshes", "/Game/World/Materials", "/Game/World/Grey"
+GREYS = in_editor.WORLD_CONTENT + "/Grey"
 DETAILED = 2000  # triangles: from here on a mesh is worth Nanite
 HEAVY = 60_000  # triangles: from here on the version for ray tracing and collision keeps only a part of them
 GREY = {
@@ -39,13 +39,13 @@ def grey_material(surface):
 
 
 def material_for(surface):
-    path = f"{SURFACES}/MI_{surface}"
+    path = f"{in_editor.MATERIALS}/MI_{surface}"
     return unreal.load_asset(path) if finished and in_editor.assets.does_asset_exist(path) else grey_material(surface)
 
 
 def import_mesh(name, triangles):
     options = in_editor.model_import(with_materials=False, nanite=triangles > DETAILED, recompute_normals=False)
-    came_in = in_editor.import_file(f"{GENERATED}{name}.glb", MESHES, name, options)
+    came_in = in_editor.import_file(f"{GENERATED}{name}.glb", in_editor.MESHES, name, options)
     mesh = next((asset for asset in map(unreal.load_asset, came_in) if isinstance(asset, unreal.StaticMesh)), None)
     if not mesh:
         raise RuntimeError(f"{name} was not imported. What came in: {came_in}")

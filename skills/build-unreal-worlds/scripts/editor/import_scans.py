@@ -12,14 +12,10 @@ import in_editor
 MODELS = PROJECT + "Source_Assets/models/"
 CUT_OUTS = PROJECT + "Source_Assets/cutouts/"
 SIZES = PROJECT + "Source_Assets/gen/scan_sizes.json"
-MATERIALS, SCANS = "/Game/World/Materials", "/Game/World/Scans"
+MATERIALS, SCANS = in_editor.MATERIALS, in_editor.WORLD_CONTENT + "/Scans"
 WORDS = {"force", "remake", "retex"}
 Property = unreal.MaterialProperty
 UNNAMED_WIND = (0.03, 1.8, 0.003)  # sway, speed and flutter for a plant that scans.json does not name
-# Metres. W: the point, O: the foot of the plant. The sway grows with height, and leaves flutter besides.
-WIND = """float t = Time; float3 p = W / 100.0; float h = max(p.z - O.z / 100.0, 0); float ph = dot(O.xy, float2(.013, .017));
-float gust = .55 + .45 * sin(t * .43 + p.x * .11 + p.y * .07) * sin(t * .19 + p.y * .05); float sway = Amp * gust * pow(h, 1.35) * (sin(t * Freq + ph) * .7 + sin(t * Freq * 2.3 + ph * 2) * .3 + .5);
-float3 o = float3(-.35, .94, 0) * sway; o += Flut * gust * min(h * 3, 1) * float3(sin(t * 5.1 + dot(p, float3(9, 7, 5))), sin(t * 4.3 + dot(p, float3(6, 11, 8))), sin(t * 6.2 + dot(p, float3(8, 5, 10)))); return o * 100.0;"""
 # No two plants have quite the same colour.
 VARY = "return C * lerp(.78, 1.18, R) * lerp(float3(1.06,.98,.8), float3(.95,1.02,1.0), frac(R * 7.3));"
 
@@ -61,7 +57,7 @@ def shared_material(for_leaves):
     at_rest = unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS
     wind = in_editor.add_code_node(
         material,
-        WIND,
+        in_editor.WIND,
         [
             ("W", in_editor.add_node(material, "WorldPosition", -900, 700, world_position_shader_offset=at_rest), ""),
             ("O", in_editor.add_node(material, "ObjectPositionWS", -900, 800), ""),

@@ -73,17 +73,15 @@ def set_up_camera(plan, place):
     component.set_field_of_view(plan["fov"])
     component.set_editor_property("aspect_ratio", 1.0)
     component.set_editor_property("constrain_aspect_ratio", False)
-    settings = component.get_editor_property("post_process_settings")
-    for name, value in dict(
+    in_editor.override_look(
+        component,
+        "post_process_settings",
         vignette_intensity=0.0,  # the effects of a lens are added after the crop, so each format gets its own
         scene_fringe_intensity=0.0,
         film_grain_intensity=0.0,
         motion_blur_amount=plan["shutter"],
         motion_blur_max=12.0,
-    ).items():
-        settings.set_editor_property("override_" + name, True)
-        settings.set_editor_property(name, value)
-    component.set_editor_property("post_process_settings", settings)
+    )
     return camera
 
 

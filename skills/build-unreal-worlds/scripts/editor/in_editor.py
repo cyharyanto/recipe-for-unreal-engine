@@ -10,8 +10,29 @@ asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 level = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
-FILM_SEQUENCE = "/Game/World/Film/Walk"  # where the camera path lies as a Level Sequence
+WORLD_CONTENT = "/Game/World"  # everything that is built for this world lies below it
+LEVEL = WORLD_CONTENT + "/World"
+MESHES, MATERIALS, TEXTURES = WORLD_CONTENT + "/Meshes", WORLD_CONTENT + "/Materials", WORLD_CONTENT + "/Textures"
+FILM_SEQUENCE = WORLD_CONTENT + "/Film/Walk"  # where the camera path lies as a Level Sequence
 VIEW = "View_"  # the cameras of world.json's views carry this in front of their name
+
+
+def object_path(asset):
+    """The path of the thing inside an asset, which some of Unreal's settings want: /Game/A/B becomes /Game/A/B.B"""
+    return f"{asset}.{asset.rsplit('/', 1)[1]}"
+
+
+def set_properties(thing, **properties):
+    for name, value in properties.items():
+        thing.set_editor_property(name, value)
+
+
+def override_look(owner, settings_name, **values):
+    """Sets values of a camera's or a volume's post-process settings, which count only when each is also marked as overridden."""
+    settings = owner.get_editor_property(settings_name)
+    for name, value in values.items():
+        set_properties(settings, **{"override_" + name: True, name: value})
+    owner.set_editor_property(settings_name, settings)
 
 
 def find_actor(label):
@@ -62,8 +83,7 @@ def model_import(with_materials, nanite, recompute_normals=None):
 def add_node(material, kind, x=0, y=0, **properties):
     """A node in a material's graph, such as add_node(m, "Constant", r=0.5)."""
     node = materials.create_material_expression(material, getattr(unreal, "MaterialExpression" + kind), x, y)
-    for name, value in properties.items():
-        node.set_editor_property(name, value)
+    set_properties(node, **properties)
     return node
 
 
@@ -80,6 +100,18 @@ def add_code_node(material, code, inputs, returns="CMOT_FLOAT3", x=0, y=0):
         if not materials.connect_material_expressions(source, output, node, name):
             raise RuntimeError(f"{material.get_name()}: nothing arrives at {name!r}")
     return node
+
+
+# Metres. W: the point, O: the foot of the plant. The sway grows with height, and leaves flutter besides.
+WIND = """float t = Time; float3 p = W / 100.0; float h = max(p.z - O.z / 100.0, 0); float ph = dot(O.xy, float2(.013, .017));
+float gust = .55 + .45 * sin(t * .43 + p.x * .11 + p.y * .07) * sin(t * .19 + p.y * .05); float sway = Amp * gust * pow(h, 1.35) * (sin(t * Freq + ph) * .7 + sin(t * Freq * 2.3 + ph * 2) * .3 + .5);
+float3 o = float3(-.35, .94, 0) * sway; o += Flut * gust * min(h * 3, 1) * float3(sin(t * 5.1 + dot(p, float3(9, 7, 5))), sin(t * 4.3 + dot(p, float3(6, 11, 8))), sin(t * 6.2 + dot(p, float3(8, 5, 10)))); return o * 100.0;"""
+
+
+def wind_reach(material, height):
+    """The farthest that WIND bends a plant of this height, in centimetres. Sway grows with height, flutter does not."""
+    sway, flutter = (materials.get_material_instance_scalar_parameter_value(material, name) for name in ("WindAmp", "Flutter"))
+    return 1 + 100 * (1.5 * sway * max(height, 0) ** 1.35 + flutter)
 
 
 def ground_height(x, y, above, below, beside):

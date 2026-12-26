@@ -30,8 +30,8 @@ def empty_folder():
 
 def add_job(queue, first, end):
     job = queue.allocate_new_job(unreal.MoviePipelineExecutorJob)
-    job.map = unreal.SoftObjectPath("/Game/World/World.World")
-    job.sequence = unreal.SoftObjectPath(f"{in_editor.FILM_SEQUENCE}.{in_editor.FILM_SEQUENCE.rsplit('/', 1)[1]}")
+    job.map = unreal.SoftObjectPath(in_editor.object_path(in_editor.LEVEL))
+    job.sequence = unreal.SoftObjectPath(in_editor.object_path(in_editor.FILM_SEQUENCE))
     setting = job.get_configuration().find_or_add_setting_by_class
     output = setting(unreal.MoviePipelineOutputSetting)
     output.output_resolution = unreal.IntPoint(int(size), int(size))
