@@ -79,6 +79,8 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | `git add -A` once took 1.9 GB of downloads into a commit. Ignore the heavy folders before the first commit. | Live |
 | Unreal hides pieces of a thing that its material has moved far, unless `max_world_position_offset_displacement` says how far that is. Its own source names this cure. With the limit set, 55 frames that had shown holes had none. | Read, then live |
 | The film renderer looks clearly better than the live view, at about two frames a second. | Live |
+| Things that start by themselves run on a clock of their own. Traffic that played on its own was about two seconds away from the film, and single stills showed yet another moment. As a part of the film's sequence it is the same in every render. | Read, in the record of the session |
+| A walk cycle has its own speed. For a walk of 1.75 m/s the planted foot moved at 1.89, which would have made people skate. It was measured before the street was filled, and the animation set to it. | Read, in the record of the session |
 | A material that does not compile stops nothing. One was broken by one small mistake in its code, and the script that made it reported success. Half an hour later a render of some 1,500 frames crept along at four in two and a half minutes, and the log had named the material over a hundred times. Whether it also caused the slowness is open. | Read, in the log of the session |
 
 ## Licences
