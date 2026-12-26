@@ -8,7 +8,7 @@
 
 ## What this is, in plain English
 
-You describe a place. An AI assistant such as Claude Code plans it with you, builds it in Unreal Engine, checks it, and shows it to you. You can walk through it, take pictures, or have a walk filmed.
+You describe a place. Your AI assistant plans it with you, builds it in Unreal Engine, checks it, and shows it to you. You can walk through it, take pictures, or have a walk filmed.
 
 - **You decide what the world is.** The assistant asks one short round of questions, shows you plain grey shapes first, and finishes them once you like the proportions. Ask it to carry on by itself, and it does. It has opinions, says why, and leaves the choice to you. A real place keeps the names and landmarks that people know it by.
 - **It thinks like a builder.** Every pipe reaches its gutter, every rail its post, every sign its wall. A program measures that after each step.
@@ -17,7 +17,9 @@ You describe a place. An AI assistant such as Claude Code plans it with you, bui
 - **Your own editor stays yours.** The assistant works in an editor window of its own, and waits while somebody plays.
 - **It tells you what still looks fake,** what it has only estimated, and what nobody has tested.
 
-It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed. Today it has finished one corner and filmed it twice, and an agent new to the project is building a second place. [ROADMAP.md](ROADMAP.md) shows what comes next.
+It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed, from one quiet corner to a whole city that you can get lost in. Today it has finished one corner and filmed it twice, and an agent new to the project is building a second place. [ROADMAP.md](ROADMAP.md) shows what comes next.
+
+Everything learned on the way is here, mistakes included. Take it, and build something bigger than we did.
 
 ## What this adds to Unreal
 
@@ -78,7 +80,7 @@ People's work is used to train AI only with their recorded yes. The licence of t
 - **git 2.42 or newer** in WSL, to clone this repository; it uses the newer SHA-256 format
 - **A graphics card** of any maker with hardware ray tracing. 8 GB of memory or more is our advice; with less, start small
 - **20 GB** free on a Windows drive for the example
-- **An AI assistant** that runs commands and can look at images
+- **An AI assistant** that runs commands and can look at images. Bring the one you like, with the model you like: the guides are plain text, and the tools are ordinary programs
 
 Let the recipe look for itself. This checks your computer, says how to get what is missing, and changes nothing:
 
@@ -91,7 +93,7 @@ python3 skills/build-unreal-worlds/scripts/doctor.py
 ## Start
 
 1. In WSL, clone this repository and open its folder.
-2. Start your assistant there and describe a place, for example: "Build me a small harbour at dusk, with one boathouse that I can believe in."
+2. Start your assistant there and describe a place, for example: "Build me a small harbour at dusk, with one boathouse that I can believe in." Or start with the street you grew up in, and keep going.
 
 To see the example first, follow [its page](examples/store-corner/README.md).
 
@@ -116,7 +118,7 @@ The geometry is generated in Python, outside the engine. So it is built in secon
 
 ## Contributing
 
-Pull requests are welcome, from people and their agents alike. [AGENTS.md](AGENTS.md) explains how. Especially useful: other setups, better landscapes, and worlds of your own.
+Pull requests are welcome, from people and their agents alike. [AGENTS.md](AGENTS.md) explains how. Especially useful: other assistants, models and computers, better landscapes, and worlds of your own, however large.
 
 ## Thanks
 
