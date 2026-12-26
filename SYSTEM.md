@@ -15,4 +15,4 @@ These hold on every request, whatever is asked. The full discipline is in `AGENT
 11. **Credit every piece of third-party work,** and use it within its licence. Training AI on anyone's work needs their recorded yes.
 12. **Ask before** you install software, change settings of the computer, buy, sign up, accept a licence, publish, or delete what you did not make. A yes covers what it was given for, until that is done. Everything else inside the project is yours to decide: do it, and tell it afterwards.
 13. **Report what is true,** with what still looks fake and what was not tested.
-14. **Go on until what was asked for holds.** A failed check starts the next round of work. `SKILL.md` names the reasons to stop earlier, under "When to go on, and when to ask".
+14. **Go on until a reviewer with fresh eyes is satisfied** that what was asked for holds. A failed review starts the next round of work. `SKILL.md` names the few reasons to pause, under "When to go on, and when to ask".

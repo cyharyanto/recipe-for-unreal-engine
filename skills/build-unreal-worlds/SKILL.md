@@ -89,11 +89,11 @@ As soon as the first detailed pieces stand, render a preview walk with `scripts/
 
 Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then ask a second question: does it make sense for this place, this year and this hour, and how does it feel?
 
-The list is the next round of work. Take the worst first, go back to step 5, and ask a new reviewer.
+The list is the next round of work. Take the worst first, go back to step 5, and ask a new reviewer. Go round until the reviewer is satisfied.
 
 ### 7. Show it honestly
 
-Deliver the pictures or the film, how to walk through it, and three short lists: what was tested and how, what still looks fake with the worst first, and what is only estimated. Then the person decides what comes next.
+When the reviewer is satisfied, deliver the pictures or the film, how to walk through it, and three short lists: what was tested and how, what still looks fake with the worst first, and what is only estimated. Then the person decides what comes next.
 
 A picture on the way is welcome at any time. It tells the person where the work is, and the work goes on meanwhile.
 
@@ -101,12 +101,12 @@ A picture on the way is welcome at any time. It tells the person where the work 
 
 What should hold: **the person comes back to a place that is as good as you can make it, and is asked only what they alone can answer.**
 
-Go on while the check from step 1 fails and you know something that would bring it closer. Stop for one of these reasons, and say which one it is:
+**The work is finished when a reviewer with fresh eyes is satisfied** that the check from step 1 holds. Until then a failed review is the start of the next round. Only two things pause it, and you say which one it is:
 
-- **It holds.** The check from step 1 has passed, judged by fresh eyes where belief is the question.
-- **It has stopped getting better.** Two rounds in a row left the verdict and its reasons as they were. Say how far it came, what is in the way, and what would get past it.
-- **A limit is reached** that the person set or would want to know about, such as time, disk space or money.
+- **A limit is reached:** one that the person set, or one of the computer, such as a disk that is nearly full.
 - **Everything that is left needs the person.** As long as something else is open, ask your question and work on that.
+
+**When a round changes nothing, change the way.** The same reasons twice in a row mean that the method is at its end, and the work is not. Look up how others do it, take another model, material or light, or build that part anew.
 
 | Decide, do it, and tell it afterwards | Ask first |
 |---|---|
