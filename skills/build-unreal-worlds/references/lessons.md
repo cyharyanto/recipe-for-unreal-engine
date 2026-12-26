@@ -28,6 +28,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | A transition holds when the eye keeps its place and the movement keeps its speed. A turn between two shots jerked while each half had a speed of its own, and gave itself away while its two middles differed. With both put right it carried the viewer across. | Eye, twice |
 | Cars drove through planters, and the person saw it while walking there. Each car and each planter was right by itself. Only the camera's path had ever been checked against what stands in the way. | Eye, by the person |
 | Movement that is switched on may still not be seen. Animals had breathed and nodded through three versions of a film; measured against the sway of the camera it was a few pixels, and a whole flock had no movement of the head at all. | Eye, then live |
+| People who all walk at one pace along one line are noticed at once by somebody who knows the place. In the city that was being built, people stop without warning, some walk much faster, and they go round what is in their way. | Eye, by the person |
 | Two lights in one walk read as two places. A film that went from noon to evening was taken for a mix of two scenes. | Eye |
 | A camera that rests on each main thing, turns slowly and keeps its shutter open longer was asked for as soon as somebody watched the film as a film. | Eye |
 | Things that contradict each other are found by asking about sense, apart from realism: candles lit at noon, a print on the wall before it could be made. | Live, one review |

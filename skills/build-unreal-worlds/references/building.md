@@ -30,6 +30,21 @@
 - Poly Haven's model packages come without the cut-out masks for leaves. `fetch_assets.py` adds them.
 - Plant in clumps with causes: wet hollows, wall feet, the lee of a gate. Even scatter looks like a game.
 
+## People, animals and traffic
+
+What should hold: **everyone in the scene seems to have somewhere to be, and no two go about it in the same way.** Figures that keep one pace on one line look like a machine, however good each of them is.
+
+- **A reason.** Somebody comes from one place and goes to another, and stops for a cause: a telephone, a seller, shade, a friend, a light that is red.
+- **A pace of their own.** Age, a heavy bag, the heat and the hour decide it. Some hurry past the others. People who belong together walk together, and not in step.
+- **An eye for the way.** They step aside for a post, a puddle, a stall and each other, and slow down before a kerb. They do it in time, as somebody does who has seen it.
+- **The habits of the place.** Where do people cross, how close do they pass, what do they carry, where do they wait? Films of people walking in that place at that hour answer this better than a general idea of a street.
+
+The same holds for a flock on a hill and for cars in a queue, each in its own way.
+
+How to tell: watch one spot for some minutes, from above and at eye level. The paces differ, some stand still, and you can say why. Nobody walks through anything, and nobody does the same thing again while you look. Then ask somebody who knows the place whether people move like that there.
+
+*For example: draw up a plan for each figure from a fixed seed, with its way, its pace and its stops. Settle in that plan who gives way to whom, so that the same facts give the same street and a check can run without the engine.*
+
 ## Light and sound
 
 - Set the sun for the view that matters. Late morning left the wall at the bend in shade, and just after midday lit it.
