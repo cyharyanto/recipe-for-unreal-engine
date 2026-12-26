@@ -22,9 +22,11 @@ def band(lo, hi, slope, seed):
 
 def slow(period, seed, p=1.0):
     g = np.random.default_rng(seed)
-    k = np.arange(1, int(T / period) + 1)
-    t = np.arange(n) / n
-    x = sum(g.normal() * np.sin(2 * np.pi * q * t + g.uniform(0, 6.28)) for q in k)
+    waves = np.zeros(n // 2 + 1, complex)
+    for k in range(1, int(T / period) + 1):
+        height, phase = g.normal(), g.uniform(0, 6.28)
+        waves[k] = height * n / 2 * (np.sin(phase) - 1j * np.cos(phase))
+    x = np.fft.irfft(waves, n)
     x = (x - x.min()) / np.ptp(x)
     return x**p
 

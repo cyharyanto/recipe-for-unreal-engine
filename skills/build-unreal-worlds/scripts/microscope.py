@@ -37,7 +37,7 @@ CELL = 0.03  # metres: how near a small part has to be for a large one to be sam
 BLOCK = 0.1  # metres: the blocks in which the points are kept, to find those near a solid quickly
 ALONE = 1.0  # square metres: a larger part is sampled only where a small one is near, or another large one
 MANY = 200_000  # cells
-FEW = 4000  # points that are enough to see whether one large part passes through another
+FEW = 2000  # points that are enough to see whether one large part passes through another
 NEIGHBOURS = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)])
 
 
@@ -50,6 +50,18 @@ def group_linked(pairs, count):
 def pack(cells):
     """One whole number for each cell of space, given by three whole numbers from 0 up to two millions."""
     return (cells[:, 0] << 42) + (cells[:, 1] << 21) + cells[:, 2]
+
+
+class Cells:
+    """A set of cells of space, sorted once, so that very many points can ask whether they lie in one of them."""
+
+    def __init__(self, cells):
+        self.lowest, self.highest = cells.min(0), cells.max(0)
+        self._numbers = np.unique(pack(cells.astype(np.int64) + (1 << 20)))
+
+    def hold(self, points):
+        asked = cell_number(points, CELL)
+        return self._numbers[np.minimum(np.searchsorted(self._numbers, asked), len(self._numbers) - 1)] == asked
 
 
 def split_into_shells(tris):
@@ -75,13 +87,13 @@ def sample_points(tris, near=None):
     """Points on a surface with the direction that it faces, and only within the cells of `near` when that is given."""
     if near is not None:
         lo, hi = np.floor(tris.min(1) / CELL), np.floor(tris.max(1) / CELL)
-        tris = tris[((hi >= near.min(0)) & (lo <= near.max(0))).all(1)]
+        tris = tris[((hi >= near.lowest) & (lo <= near.highest)).all(1)]
     tris = tris.astype(float)
     area = triangle_areas(tris)
     p, on = scatter_points(tris, np.ceil(area / STEP**2).astype(int))
     n = (np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]) / np.maximum(2 * area, 1e-12)[:, None])[on]
     if near is not None:
-        keep = np.isin(cell_number(p, CELL), cell_number((near + 0.5) * CELL, CELL))
+        keep = near.hold(p)
         p, n = p[keep], n[keep]
     if len(p) > 200:  # a finely modelled part needs no more points than a plain one: one for each small patch and direction
         facing = np.abs(n).argmax(1) * 2 + (n[np.arange(len(n)), np.abs(n).argmax(1)] > 0)
@@ -104,8 +116,9 @@ def survey_shells(pieces):
     small = [i for i, a in enumerate(area) if a <= ALONE]
     got = {i: sample_points(parts[i][1]) for i in small}
     if small:
-        occupied = np.unique(np.floor(np.concatenate([got[i][0] for i in small]) / CELL), axis=0)
-        around = np.unique((occupied[:, None] + NEIGHBOURS).reshape(-1, 3), axis=0)
+        cells = np.floor(np.concatenate([got[i][0] for i in small]) / CELL).astype(np.int64)
+        occupied = cells[np.unique(pack(cells + (1 << 20)), return_index=True)[1]]
+        around = Cells((occupied[:, None] + NEIGHBOURS).reshape(-1, 3))
     for i, a in enumerate(area):
         if a > ALONE:
             got[i] = sample_points(parts[i][1], around if small else None)
@@ -158,6 +171,7 @@ def find_wide_contacts(parts, pair):
                 near = np.stack(np.meshgrid(*cells, indexing="ij"), -1).reshape(-1, 3)
             if not len(near):
                 continue
+            near = Cells(near)
             one, other = sample_points(parts[i][1], near)[0], sample_points(parts[j][1], near)[0]
             if len(one) and len(other) and np.isfinite(cKDTree(one).query(other, distance_upper_bound=TOUCH, workers=-1)[0]).any():
                 found.append((i, j))
@@ -265,15 +279,31 @@ def find_large_crossings(parts):
 
 
 def is_inside(points, tris):
-    """Whether each point lies inside a closed surface: seen from inside, the triangles cover the whole sky."""
-    out = np.zeros(len(points), bool)
-    for start in range(0, len(points), 64):
-        a, b, c = (tris[None, :, i].astype(float) - points[start : start + 64, None] for i in range(3))
-        la, lb, lc = (np.linalg.norm(v, axis=2) for v in (a, b, c))
-        along = la * lb * lc + (a * b).sum(2) * lc + (b * c).sum(2) * la + (c * a).sum(2) * lb
-        sky = np.arctan2((a * np.cross(b, c)).sum(2), along).sum(1)  # half of the solid angle; the whole sky gives 2 pi
-        out[start : start + 64] = np.abs(sky) > np.pi
-    return out
+    """Whether each point lies inside a closed surface: a line from it to far away then leaves through one triangle more than it enters."""
+    turn = np.linalg.qr(np.array([[0.31, 0.17, 0.93], [0.88, -0.41, 0.2], [0.1, 0.9, -0.3]]).T)[
+        0
+    ]  # askew, so that no line runs along an edge
+    points, tris = points @ turn, tris.astype(float) @ turn
+    crossed = np.zeros(len(points), int)
+    for some, reach in by_size(tris):
+        near = cKDTree(some[..., :2].mean(1)).query_ball_point(points[:, :2], reach, workers=-1)
+        q, k = np.repeat(np.arange(len(points)), [len(n) for n in near]), np.concatenate([*near, []]).astype(int)
+        (a, b, c), at = some[k].transpose(1, 0, 2), points[q]
+        of_a, of_b, of_c = (
+            (v[:, 0] - u[:, 0]) * (at[:, 1] - u[:, 1]) - (v[:, 1] - u[:, 1]) * (at[:, 0] - u[:, 0]) for u, v in ((b, c), (c, a), (a, b))
+        )
+        area = of_a + of_b + of_c
+        met = (np.sign([of_a, of_b, of_c]) == np.sign(area)).all(0) & (area != 0)
+        height = (of_a * a[:, 2] + of_b * b[:, 2] + of_c * c[:, 2]) / np.where(area == 0, 1, area)
+        crossed += np.bincount(q[met & (height > at[:, 2])], minlength=len(points))
+    return crossed % 2 == 1
+
+
+def by_size(tris):
+    """Triangles in groups of like size, each with the farthest that one of its corners lies from its middle, seen from above."""
+    reach = np.linalg.norm(tris[..., :2] - tris[..., :2].mean(1, keepdims=True), axis=2).max(1)
+    group = np.floor(np.log2(np.maximum(reach, 1e-9)))
+    return [(tris[group == g], reach[group == g].max() + 1e-9) for g in np.unique(group)]
 
 
 def thickness_of(tris):

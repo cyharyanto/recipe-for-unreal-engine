@@ -1,7 +1,6 @@
 """Where things grow and why. Writes instance lists for Unreal: {mesh: [[x, y, z, yaw, pitch, roll, scale], ...]} in metres and degrees."""
 
 import json
-import math
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -21,8 +20,8 @@ def names(prefix, *want):
 
 
 def ue_rot(p, y, r):
-    """Unreal's pitch, yaw, roll in degrees as a matrix whose columns are the turned axes."""
-    (sp, cp), (sy, cy), (sr, cr) = [(math.sin(math.radians(v)), math.cos(math.radians(v))) for v in (p, y, r)]
+    """Unreal's pitch, yaw, roll in degrees as a matrix whose columns are the turned axes. For many turns, the matrices are along the last axis."""
+    (sp, cp), (sy, cy), (sr, cr) = [(np.sin(np.radians(v)), np.cos(np.radians(v))) for v in (p, y, r)]
     return np.array(
         [
             [cp * cy, sr * sp * cy - cr * sy, -(cr * sp * cy + sr * sy)],
@@ -48,14 +47,13 @@ def put(kind, x, y, scale, sink=0.0, tilt=4.0, z=None):
     z = drawn_ground(x, y) if z is None else np.broadcast_to(np.asarray(z, float), (n,))
     k = rng.integers(0, len(kind), n)
     yw = rng.uniform(0, 360, n)
-    for i in range(n):
-        name, q = kind[k[i]], sc[i]
-        pt, rl = rng.normal(0, tilt, 2)
-        # The foot of the plant must land on the ground after turning AND tilting: some scans sit metres from their own pivot.
-        o = ue_rot(pt, yw[i], rl) @ foot_of(name) * q
-        PLACED.setdefault(name, []).append(
-            [round(float(v), 4) for v in (x[i] - o[0], y[i] - o[1], z[i] - o[2] - sink * q, yw[i], pt, rl, q)]
-        )
+    pitch, roll = rng.normal(0, tilt, (n, 2)).T
+    # The foot of the plant must land on the ground after turning AND tilting: some scans sit metres from their own pivot.
+    feet = np.array([foot_of(name) for name in kind])[k]
+    off = np.einsum("ijn,nj->in", ue_rot(pitch, yw, roll), feet) * sc
+    rows = np.stack([x - off[0], y - off[1], z - off[2] - sink * sc, yw, pitch, roll, sc], 1).tolist()
+    for which, row in zip(k.tolist(), rows):
+        PLACED.setdefault(kind[which], []).append([round(v, 4) for v in row])
 
 
 def inside(x, y, pad=0.0):

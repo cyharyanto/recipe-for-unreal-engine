@@ -61,7 +61,7 @@ def measure_gap(one, other, reach=0.05):
     p, q = sample_surface(one, lo, hi), sample_surface(other, lo, hi)
     if not len(p) or not len(q):
         return np.inf
-    return float(cKDTree(q).query(p, distance_upper_bound=reach)[0].min())
+    return float(cKDTree(q).query(p, distance_upper_bound=reach, workers=-1)[0].min())
 
 
 def find_broken_joins(pieces, joins, tolerance=TOLERANCE):

@@ -31,7 +31,7 @@ uv run scripts/microscope.py PROJECT/Source_Assets/gen joins.json
 uv run scripts/film.py spot draft SECOND...
 ```
 
-- **`microscope.py` measures.** It follows the contacts from part to part and reports whatever is held by nothing, and whatever passes through a solid and comes out behind it. Nobody has to list the parts first. MICROTIME
+- **`microscope.py` measures.** It follows the contacts from part to part and reports whatever is held by nothing, and whatever passes through a solid and comes out behind it. Nobody has to list the parts first. One finely modelled building took a little over a minute on sixteen cores, and a whole street with every cobble in it takes many. `--only CN_Shop,CN_Walk` looks at some meshes, and what they rest on should be among them.
 - **`film.py spot` shows.** It renders the moments that you name in full quality and cuts each one into nine views. Open every view.
 - **Close every line of both.** Fix it, or write into `joins.json` under `intended` why it is right: a bolt goes through its board.
 - **What the microscope cannot see** is what is placed by other means: scanned plants, models and props. Give it a stand-in with `Mesh.stand_in()`, or check their feet against the ground.
