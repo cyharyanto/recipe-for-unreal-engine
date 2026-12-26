@@ -12,6 +12,7 @@ from ue import INSIDE, Editor
 
 FULL, DRAFT = (1920, 12), (960, 1)  # size of the square frame, and samples per frame
 CLOSE_VIEW_SAMPLES = 8
+PATIENCE = 90  # seconds: how long a render may take to end when it is asked to
 BROKEN_MATERIAL = "Failed to compile Material /"  # then its path, a dot, and its name again
 
 
@@ -59,7 +60,7 @@ class EditorLog:
         if broken:
             raise SystemExit(
                 f"Unreal cannot compile {', '.join(broken)} and draws a plain material instead. {self.file} says why. "
-                "If the render is still running, end it with Esc in the editor. Mend the material, and render again."
+                "Mend the material, and render again."
             )
 
 
@@ -73,6 +74,22 @@ def start_render(project, shot, size, samples, *which):
     folder.mkdir(parents=True, exist_ok=True)
     Editor(project).run_file(INSIDE / "film_render.py", unreal_path(folder), size, samples, *which)
     return folder / "done.txt"
+
+
+def stop_render(project, shot):
+    """Asks a render to end, and waits until it has. The editor stays open, and the frames so far stay in their folder."""
+    folder = project.film_work / shot
+    ended = folder / "done.txt"
+    if not folder.exists() or ended.exists():
+        return print(f"No render of {shot} is running.")
+    (folder / "stop.txt").touch()
+    until = time.monotonic() + PATIENCE
+    while not ended.exists():
+        if time.monotonic() > until:
+            (folder / "stop.txt").unlink(missing_ok=True)
+            return print(f"The render of {shot} did not answer. Press Esc in the editor, or look whether it still runs.")
+        time.sleep(1)
+    print(f"The render of {shot} has ended early.")
 
 
 def describe_progress(frames, count, frames_since, seconds):
@@ -105,7 +122,12 @@ def wait_for_render(project, shot, count, ended, log, idle=90, first=240):
 def render_and_wait(project, shot, count, size, samples, *which):
     log = EditorLog(project)  # opened first, so that it holds everything the render says
     ended = start_render(project, shot, size, samples, *which)
-    wait_for_render(project, shot, count, ended, log)
+    try:
+        wait_for_render(project, shot, count, ended, log)
+    except (SystemExit, KeyboardInterrupt):
+        if not ended.exists():
+            stop_render(project, shot)  # nobody waits for it any more, and it would keep the card and the editor busy
+        raise
 
 
 def render_shot(project, shot, size, samples):

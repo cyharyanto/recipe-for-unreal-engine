@@ -209,6 +209,29 @@ class BrokenMaterial(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "compile /Game/World/Materials/MI_Tiles and"):
                 rendering.render_and_wait(self.project, "take", 5, 960, 1, 0, 5)
 
+    def test_a_render_that_nobody_waits_for_is_ended(self):
+        def start(project, shot, *_):
+            folder = project.film_work / shot
+            folder.mkdir(parents=True)
+            self.write(self.LINE.format("/Game/Broken.Broken"))
+            return folder / "done.txt"
+
+        def editor(_):  # it looks from time to time, ends when it is asked to, and says so
+            for asked in self.project.film_work.glob("*/stop.txt"):
+                asked.unlink()
+                (asked.parent / "done.txt").write_text("False")
+
+        with mock.patch.object(rendering, "start_render", start), mock.patch.object(rendering.time, "sleep", editor):
+            with self.assertRaisesRegex(SystemExit, "/Game/Broken"):
+                rendering.render_and_wait(self.project, "take", 5, 960, 1, 0, 5)
+        self.assertEqual([f.name for f in (self.project.film_work / "take").iterdir()], ["done.txt"])
+
+    def test_a_render_that_does_not_answer_leaves_no_order_behind(self):
+        (self.project.film_work / "take").mkdir(parents=True)
+        with mock.patch.object(rendering, "PATIENCE", 0):
+            rendering.stop_render(self.project, "take")
+        self.assertEqual(list((self.project.film_work / "take").iterdir()), [])
+
     def test_what_was_broken_before_the_render_and_is_mended_does_not_count(self):
         log = rendering.EditorLog(self.project)
         self.write("LogMovieRenderPipeline: all is well\n")
