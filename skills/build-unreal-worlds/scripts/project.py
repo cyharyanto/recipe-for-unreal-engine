@@ -12,6 +12,7 @@ import shutil
 import subprocess
 
 SETTINGS_FILE = "world.local.json"
+UNFINISHED = ".unfinished"  # a file on its way into the copy of the world
 
 
 @dataclasses.dataclass(frozen=True)
@@ -53,8 +54,7 @@ class Project:
     def refresh_world_copy(self):
         """Gives the editor the facts as they are now. The world folder stays the original."""
         if self.world:
-            shutil.rmtree(self.world_copy, ignore_errors=True)
-            shutil.copytree(self.world, self.world_copy, ignore=shutil.ignore_patterns("__pycache__"))
+            mirror_folder(pathlib.Path(self.world), self.world_copy)
 
     # Every place in the project that a tool outside the editor uses has its name here.
 
@@ -112,6 +112,33 @@ class Project:
     def recordings(self):
         """What monitor.py saw of the graphics card."""
         return self.folder / "Saved/Monitor"
+
+
+def mirror_folder(original, copy):
+    """Makes `copy` hold what `original` holds, without its history and other hidden files. Only what differs is touched, and every
+    file changes in one step. So this costs little before each script, and two that run at once do not break each other's copy."""
+    wanted = set()
+    for folder, inside, files in os.walk(original):
+        inside[:] = [name for name in inside if not name.startswith(".") and name != "__pycache__"]
+        here = pathlib.Path(folder).relative_to(original)
+        (copy / here).mkdir(parents=True, exist_ok=True)
+        for name in files:
+            if not name.startswith("."):
+                wanted.add(here / name)
+                copy_if_changed(original / here / name, copy / here / name)
+    for old in [path for path in copy.rglob("*") if not path.is_dir()]:
+        if old.relative_to(copy) not in wanted and not old.name.endswith(UNFINISHED):
+            old.unlink(missing_ok=True)
+
+
+def copy_if_changed(original, copy):
+    if copy.exists():
+        now, then = original.stat(), copy.stat()
+        if now.st_size == then.st_size and abs(now.st_mtime - then.st_mtime) < 0.01:  # disks round the time differently
+            return
+    unfinished = copy.with_name(f"{copy.name}.{os.getpid()}{UNFINISHED}")
+    shutil.copy2(original, unfinished)
+    unfinished.replace(copy)
 
 
 def windows_path(path):
