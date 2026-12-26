@@ -1,18 +1,22 @@
 """Checks properties of the place, not of the code: can it be walked, does it stand on the ground, do the parts fit."""
 
-import sys, numpy as np
-from layout import *
-import greybox as gb
+import math
+import sys
+
+import numpy as np
+
+from kit.mesh import D, WORLD
+from layout import EDGE, R, SHOP, X1, Y0, YB, door_steps, front_openings, ground, street, street_at_door, surface, wall_line
 
 bad = []
 
 
 def ok(name, cond, val):
     print(("pass " if cond else "FAIL ") + name + "  " + str(val))
-    cond or bad.append(name)
+    if not cond:
+        bad.append(name)
 
 
-s = np.linspace(Y0, 30, 900)
 a = np.array(
     [(0, v) for v in np.linspace(Y0, YB - R, 200)]
     + [(-R + R * math.cos(t), YB - R + R * math.sin(t)) for t in np.linspace(0, math.pi / 2, 80)]
@@ -28,10 +32,8 @@ ok(
     gr.min() > -0.002 and gr.max() < 0.07 and np.abs(np.diff(gr)).max() < 0.01,
     (round(float(gr.min()), 3), round(float(gr.max()), 3)),
 )
-f, d = SHOP["deck"], D("deck_step_top")
-st = gb.steps()
-g = float(surface(SHOP["xd"] + 0.3, SHOP["ym"]))
-r = np.diff([g] + [h for *_, h in st] + [f])
+f = SHOP["deck"]
+r = np.diff([street_at_door(), *(top for *_, top in door_steps()), f])
 ok("door steps equal, 120-190 mm", np.ptp(r) < 0.005 and 0.12 <= r.min() and r.max() <= 0.19, r.round(3))
 ok("deck never below the street", f > SHOP["low"], round(f - SHOP["low"], 2))
 for n, a0, a1, b0, b1 in front_openings():
@@ -56,14 +58,9 @@ ok(
     (np.abs(dw) - D("wall_base") / 2).min() > EDGE,
     round(float((np.abs(dw) - D("wall_base") / 2 - EDGE).min()), 2),
 )
-i = np.gradient(surface(np.full(400, 0.0), np.linspace(Y0 - 8, YB - R, 400)))
 X, Y = np.meshgrid(np.linspace(-14, 10, 200), np.linspace(-10, 22, 260))
 j = ground(X, Y)
 vis = ~((X < SHOP["xf"]) & (Y < SHOP["y1"]))
 jmp = np.abs(np.diff(j, axis=0))[vis[1:] & vis[:-1]].max()
 ok("no cliffs in the ground outside buildings", jmp < 0.2, round(float(jmp), 3))
-import json, os
-from kit.mesh import OUT
-
-json.dump(dict(deck=SHOP["deck"]), open(os.path.join(OUT, "levels.json"), "w"))
 sys.exit(1 if bad else 0)

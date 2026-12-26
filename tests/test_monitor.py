@@ -2,14 +2,11 @@
 
 import datetime
 import io
-import pathlib
-import sys
 import tempfile
 import time
 import unittest
 
-ROOT = pathlib.Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+import support  # noqa: F401 - it lets the tests find the tools
 import monitor
 
 CALM, FULL = "9000, 24576, 90, 70, 300, 1800,20000,1,9000,0\n", "23500, 24576, 99, 91, 350, 1700,9000,2,30000,0\n"

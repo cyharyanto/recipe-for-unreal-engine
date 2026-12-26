@@ -1,14 +1,11 @@
 """The join check has to find a gap that a person would see, and accept parts that meet."""
 
-import pathlib
-import sys
 import unittest
 
 import numpy as np
 import trimesh
 
-ROOT = pathlib.Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+import support  # noqa: F401 - it lets the tests find the tools
 import joins
 
 
@@ -53,6 +50,13 @@ class Joins(unittest.TestCase):
         ground = np.array([[[-200, -200, 0], [200, -200, 0], [200, 200, 0]], [[-200, -200, 0], [200, 200, 0], [-200, 200, 0]]], float)
         hovering = trimesh.creation.box(bounds=[[-0.1, -0.1, 0.03], [0.1, 0.1, 1]]).triangles
         self.assertEqual(len(joins.find_broken_joins({"post": hovering, "ground": ground}, [{"piece": "post", "meets": "ground"}])), 1)
+
+    def test_a_post_on_a_wide_field_of_two_triangles_stands_on_it(self):
+        ground = np.array([[[-25, -25, 0], [25, -25, 0], [25, 25, 0]], [[-25, -25, 0], [25, 25, 0], [-25, 25, 0]]], float)
+        posts = {
+            f"post {x} {y}": trimesh.creation.box(bounds=[[x, y, 0], [x + 0.05, y + 0.05, 1]]).triangles for x in (-9, 3) for y in (-7, 5)
+        }
+        self.assertEqual(joins.find_broken_joins({**posts, "ground": ground}, [{"piece": "post *", "meets": "ground"}]), [])
 
 
 if __name__ == "__main__":

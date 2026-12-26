@@ -13,12 +13,13 @@ if command -v ruff >/dev/null; then ruff=(ruff); elif command -v uvx >/dev/null;
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-echo "== tests"
-for t in tests/test_*.py; do "${py[@]}" "$t" >"$work/log" 2>&1 || bad "$t" "$(cat "$work/log")"; done
-
-echo "== the example's geometry, and that its parts meet"
-"${py[@]}" examples/store-corner/build.py --out "$work/corner" check >"$work/log" 2>&1 || bad "store corner" "$(cat "$work/log")"
-tail -1 "$work/log"
+echo "== tests, and the example's geometry"  # side by side, because none needs another
+declare -A jobs
+start() { local name="$1"; shift; "$@" >"$work/${name//\//_}.log" 2>&1 & jobs[$name]=$!; }
+for t in tests/test_*.py; do start "$t" "${py[@]}" "$t"; done
+start corner "${py[@]}" examples/store-corner/build.py --out "$work/corner" check
+for name in "${!jobs[@]}"; do wait "${jobs[$name]}" || bad "$name" "$(cat "$work/${name//\//_}.log")"; done
+tail -1 "$work/corner.log"
 
 echo "== assets are declared"
 for f in examples/*/; do

@@ -1,12 +1,14 @@
 """Quiet outdoor sound, synthesised: wind over open ground, grass and leaves, and a very distant sea. Loops without a seam."""
 
-import numpy as np, wave, os
-from kit.mesh import OUT, WORLD
+import wave
+
+import numpy as np
+
+from kit.mesh import PROJECT
 
 sr = 48000
 T = 48
 n = sr * T
-r = np.random.default_rng(WORLD["seed"])
 f = np.fft.rfftfreq(n, 1 / sr)
 f[0] = 1
 
@@ -20,9 +22,11 @@ def band(lo, hi, slope, seed):
 
 def slow(period, seed, p=1.0):
     g = np.random.default_rng(seed)
-    k = np.arange(1, int(T / period) + 1)
-    t = np.arange(n) / n
-    x = sum(g.normal() * np.sin(2 * np.pi * q * t + g.uniform(0, 6.28)) for q in k)
+    waves = np.zeros(n // 2 + 1, complex)
+    for k in range(1, int(T / period) + 1):
+        height, phase = g.normal(), g.uniform(0, 6.28)
+        waves[k] = height * n / 2 * (np.sin(phase) - 1j * np.cos(phase))
+    x = np.fft.irfft(waves, n)
     x = (x - x.min()) / np.ptp(x)
     return x**p
 
@@ -35,13 +39,11 @@ for c in (0, 1):
     sea = band(60, 700, 0.5, 40 + c) * (0.35 + 0.65 * slow(7, 50))
     out.append(0.55 * wind + 0.2 * leaf + 0.16 * sea)
 x = np.stack(out, 1)
-SOUND = os.path.join(OUT, "..", "sound")
 x = x / np.abs(x).max() * 0.5
-os.makedirs(SOUND, exist_ok=True)
-w = wave.open(os.path.join(SOUND, "ambience.wav"), "wb")
-w.setnchannels(2)
-w.setsampwidth(2)
-w.setframerate(sr)
-w.writeframes((x * 32767).astype("<i2").tobytes())
-w.close()
+PROJECT.sound.mkdir(parents=True, exist_ok=True)
+with wave.open(str(PROJECT.sound / "ambience.wav"), "wb") as file:
+    file.setnchannels(2)
+    file.setsampwidth(2)
+    file.setframerate(sr)
+    file.writeframes((x * 32767).astype("<i2").tobytes())
 print("seconds", T, "loop seam jump", abs(x[0] - x[-1]).max().round(4), "rms dB", (20 * np.log10(x.std())).round(1))

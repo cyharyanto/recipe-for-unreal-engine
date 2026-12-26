@@ -10,6 +10,25 @@
 - Compute heights as one smooth function of the plan. A height taken from the nearest point of a street jumps on the inside of a bend, and made a hidden step of 0.4 m.
 - Separate what is seen from what is touched. Feet walk on a smooth hidden surface; otherwise a walker climbs every loose stone.
 
+## Into Unreal
+
+`ue.py world FOLDER` names the world folder once for each project. From then on every script reads the facts as they are at that moment. Then, in this order, with `ue.py run scripts/editor/...`:
+
+1. **`import_scans.py MODEL...`** brings in what `fetch_assets.py` downloaded. It writes the size of every model to `Source_Assets/gen/scan_sizes.json`. Copy that file into the world folder: planting is worked out from it, without Unreal.
+2. **`import_meshes.py MANIFEST.json`** brings in what a generator listed with `write_manifest`. A surface gets the material `MI_` with its name from `/Game/World/Materials`, and plain grey as long as there is none.
+3. **The world's own scene script** builds the level. The tools count on finding in it:
+
+   | In the level | Who needs it |
+   |---|---|
+   | the level itself at `/Game/World/World` | the film |
+   | a directional light called `Sun` | the camera's path, the height of the ground |
+   | a camera `View_...` for each view of `world.json` | `look.py`, `light_check.py`, `frame_rate.py` |
+   | ground with collision | the visitor, the camera's path |
+
+4. **`plant.py`** plants the lists in `Source_Assets/gen/plants.json`, and **`visitor.py`** makes the walking person.
+
+A generator runs with `WORLD_DIR` (the world folder), `WORLD_PROJECT` (the Unreal project) and the skill's `scripts` in `PYTHONPATH`. `examples/store-corner/build.py` does all of this in order, and `editor/scene.py` and `editor/materials.py` beside it are a level and a set of materials to start from.
+
 ## How builders do it
 
 - Pavers take a curve by fanning the courses and slipping in extra ones on the outside.
@@ -49,5 +68,5 @@ How to tell: watch one spot for some minutes, from above and at eye level. The p
 ## Light and sound
 
 - Set the sun for the view that matters. Late morning left the wall at the bend in shade, and just after midday lit it.
-- Confirm global illumination with `editor/light_check.py`: the shade under a roof gets clearly darker with it off.
+- Confirm global illumination with `light_check.py`. It measures the shade of one view with and without it, and stops when there is no difference.
 - Confirm that sound plays, and say whether a person has listened to it.

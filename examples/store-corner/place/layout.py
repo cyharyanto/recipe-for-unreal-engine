@@ -1,15 +1,17 @@
 """Everything derived from dimensions.json and world.json: the street line, ground heights and building positions."""
 
-import math, numpy as np
+import math
+
+import numpy as np
+
 from kit.mesh import D, WORLD
 
-ST = WORLD["streets"][0]
-Y0 = ST["start_y"]
-X1 = ST["end_x"]
+_street, (_shop_facts, _neighbour_facts) = WORLD["streets"][0], WORLD["buildings"]
+Y0, X1 = _street["start_y"], _street["end_x"]  # where the two gates stand
 HALF = D("street_width") / 2
 CH = D("street_channel")
 EDGE = HALF + CH
-YB = WORLD["buildings"][0]["y0"] + D("shop_width") + D("shop_setback_side") + EDGE
+YB = _shop_facts["y0"] + D("shop_width") + D("shop_setback_side") + EDGE
 R = D("corner_radius")
 G = D("street_slope_pct") / 100
 S1 = YB - R  # chainage where the bend starts (y = 0 is chainage 0)
@@ -33,6 +35,12 @@ def street(x, y):
     s = np.where(useA, sa, np.where(inB, sb, sc))
     d = np.where(useA, da, np.where(inB, db, dc))
     return s, d
+
+
+def centre_line(bend_points, start, end):
+    """Plan points of the street line: from y = start to the bend, round it, and on to x = end."""
+    a = np.linspace(0, math.pi / 2, bend_points)
+    return np.r_[[(0, start)], np.c_[-R + R * np.cos(a), YB - R + R * np.sin(a)], [(end, YB)]]
 
 
 def smooth(t):
@@ -90,12 +98,8 @@ def ground(x, y):
     return base + hill + 1.7 * smooth(n / 30) - 2.2 * smooth(w / 45) + lump * out
 
 
-SHOP = {}
-
-
 def _shop():
-    b = WORLD["buildings"][0]
-    y0 = b["y0"]
+    y0 = _shop_facts["y0"]
     y1 = y0 + D("shop_width")
     xf = -(EDGE + D("verandah_depth"))
     xb = xf - D("shop_depth")
@@ -104,7 +108,7 @@ def _shop():
     ym = (y0 + y1) / 2
     pitch = math.tan(math.radians(D("shop_roof_pitch_deg")))
     eave = deck + D("shop_eaves")
-    SHOP.update(
+    return dict(
         y0=y0,
         y1=y1,
         ym=ym,
@@ -120,20 +124,18 @@ def _shop():
     )
 
 
-_shop()
-NB = {}
+SHOP = _shop()
 
 
-def _nb():
-    b = WORLD["buildings"][1]
-    y1 = b["y1"]
+def _neighbour():
+    y1 = _neighbour_facts["y1"]
     y0 = y1 - D("neighbour_length")
     xf = EDGE + 0.35
     xb = xf + D("neighbour_depth")
     fl = float(surface(xf, y1)) + 0.12
     ev = fl + D("neighbour_eaves")
     p = math.tan(math.radians(D("neighbour_pitch_deg")))
-    NB.update(
+    return dict(
         y0=y0,
         y1=y1,
         xf=xf,
@@ -146,7 +148,32 @@ def _nb():
     )
 
 
-_nb()
+NB = _neighbour()
+VERANDAH_FRONT = SHOP["xd"] - 0.06  # the outer face of the posts
+CHIMNEY = dict(x=(SHOP["xb"] + 0.9, SHOP["xb"] + 1.45), y=(SHOP["ym"] - 1.6, SHOP["ym"] - 0.75), top=SHOP["ridge"] + 0.8)
+SHOP_OVERHANG, NB_OVERHANG = 0.3, 0.26  # of the two roofs, beyond the walls
+RAIL_HEIGHTS = (0.32, 0.68, 1.04)  # of the post-and-rail fence, above the ground
+GATES = [((-EDGE - 0.15, Y0), (EDGE + 0.2, Y0)), ((X1, YB - EDGE - 0.15), (X1, YB + EDGE + 0.15))]  # each from post to post
+
+
+def verandah_posts():
+    """Where the posts stand along the shop front. There is none in front of the door."""
+    half = D("verandah_post") / 2
+    return np.delete(np.linspace(SHOP["y0"] + half + 0.03, SHOP["y1"] - half - 0.03, 5), 2)
+
+
+def street_at_door():
+    """The street level from which the steps to the door rise."""
+    return float(surface(SHOP["xd"] + 0.3, SHOP["ym"]))
+
+
+def door_steps():
+    """Equal risers from the street to the deck at the door. (x0, x1, top height)"""
+    g = street_at_door()
+    rise = SHOP["deck"] - g
+    n = max(1, math.ceil(rise / 0.19))
+    tread = 0.3
+    return [(SHOP["xd"], SHOP["xd"] + tread * (n - 1 - i), g + rise / n * (i + 1)) for i in range(n - 1)]
 
 
 def front_openings():
@@ -154,7 +181,7 @@ def front_openings():
     f, ym = SHOP["deck"], SHOP["ym"]
     dw, dh = D("door_width") / 2, D("door_height") + D("fanlight_height")
     w = D("window_width") / 2
-    o = 1.95
+    o = _shop_facts["windows_from_door"]
     s = D("window_sill")
     lw = D("loft_door_width") / 2
     lz = D("verandah_wallplate") + 0.42
@@ -171,7 +198,14 @@ def side_openings():
     f = SHOP["deck"]
     w = D("window_width") / 2
     s = D("window_sill")
-    return [("win_s", -8.6 - w, -8.6 + w, f + s, f + s + D("window_height"))]
+    x = _shop_facts["side_window_x"]
+    return [("win_s", x - w, x + w, f + s, f + s + D("window_height"))]
+
+
+def store_openings():
+    """(y0, y1, z0, z1) of the neighbour's door and of its shuttered window."""
+    f = NB["floor"]
+    return [(0.5, 1.45, f, f + 2.02), (-1.75, -0.75, f + 0.85, f + 1.95)]
 
 
 def wall_line(step=0.25):
@@ -203,5 +237,5 @@ def boundary(b, step=0.1):
 def fence_posts(b):
     """Post positions of a rail fence, evenly spaced, one at each end."""
     P, _ = boundary(b, 0.05)
-    n = max(1, round((min(b["to"], 26.5) - b["from"]) / D("fence_bay")))
+    n = max(1, round((b["to"] - b["from"]) / D("fence_bay")))
     return P[np.linspace(0, len(P) - 1, n + 1).round().astype(int)]

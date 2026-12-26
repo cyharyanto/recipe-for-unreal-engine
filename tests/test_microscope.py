@@ -1,20 +1,13 @@
 """The close check finds what floats and what goes through, and leaves honest joints alone."""
 
-import pathlib
-import sys
 import tempfile
 import unittest
 
 import numpy as np
-import trimesh
 
-ROOT = pathlib.Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+import support  # noqa: F401 - it lets the tests find the tools
 import microscope
-
-
-def box(x, y, z):
-    return trimesh.creation.box(bounds=np.array([x, y, z]).T).triangles.astype("f4")
+from support import box
 
 
 FLOOR = box((-1, 1), (-1, 1), (-0.05, 0))
@@ -57,6 +50,28 @@ class Microscope(unittest.TestCase):
         self.assertEqual(microscope.look_closely({"floor": FLOOR, "wall": wall, "ceiling": ceiling}), [])
         found = microscope.look_closely({"floor": FLOOR, "wall": wall, "ceiling": ceiling + np.float32([0, 0, 0.02])})
         self.assertEqual(len(found), 1, found)
+
+    def test_a_large_part_in_the_air_is_found_whatever_else_is_there(self):
+        candle, sheet = box((0.5, 0.52), (0, 0.02), (0, 0.1)), box((-0.75, 0.75), (-0.75, 0.75), (1, 1.02))
+        crumb = box((0.2, 0.21), (0, 0.01), (0.5, 0.51))
+        for others in ({}, {"candle": candle}, {"candle": candle, "crumb": crumb}):
+            found = microscope.look_closely({"floor": FLOOR, "sheet": sheet, **others})
+            self.assertRegex(" ".join(found), "sheet floats, more than 30 mm")
+        close = box((-0.75, 0.75), (-0.75, 0.75), (0.02, 0.04))
+        self.assertRegex(
+            microscope.look_closely({"floor": FLOOR, "sheet": close, "candle": box((0.9, 0.92), (0, 0.02), (0, 0.1))})[0],
+            "sheet floats, 2[0-2] mm",
+        )
+
+    def test_a_large_beam_through_a_wall_is_found_whatever_else_is_there(self):
+        wall, beam = box((0, 0.2), (-1, 1), (0, 2)), box((-1, 1), (-0.1, 0.1), (1, 1.2))
+        candle = box((-0.8, -0.78), (0.8, 0.82), (0, 0.1))
+        for others in ({}, {"candle": candle}):
+            found = microscope.look_closely({"floor": FLOOR, "wall": wall, "beam": beam, **others})
+            self.assertEqual(len(found), 1, found)
+            self.assertIn("beam goes through wall", found[0])
+        beside = box((-1, -0.01), (-0.1, 0.1), (1, 1.2))
+        self.assertNotIn("through", " ".join(microscope.look_closely({"floor": FLOOR, "wall": wall, "beam": beside, "candle": candle})))
 
     def test_a_mesh_that_is_not_there_is_named(self):
         with tempfile.TemporaryDirectory() as folder:

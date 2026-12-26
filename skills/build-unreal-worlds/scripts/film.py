@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# dependencies = ["numpy", "scipy", "pillow", "imageio-ffmpeg"]
+# dependencies = ["numpy==2.5.5", "scipy==1.18.1", "pillow==13.0.0", "imageio-ffmpeg==0.8.2"]
 # ///
 """Films a walk through the world: one square camera, cut to 16:9 and 9:16 from the same frames.
 
@@ -12,21 +12,15 @@
   uv run film.py encode NAME WORLD   both films, copies under 30 MB for sending, and the credits; NAME+NAME joins shots with cuts
   uv run film.py check               size, length, sound, black or frozen frames, and things that pop in or out
 
-Add --project FOLDER. In film.json, "path" holds [seconds, x, y] and "look" holds [seconds, x, y, z], in metres.
-In place of "look", "gaze" holds [from, until, x, y, z]: the eyes rest on that point while the feet walk, and turn to the next one in between.
-"hand" says how much the camera moves by itself: 1 in the hand, 0.2 steadied, 0 on a tripod. "rest" says how alive somebody is who
-stands and looks: 1 is a person, who shifts weight and breathes, and 0 is a post. It is 1 unless the camera is on a tripod. "ease" is how many seconds a start,
-a stop or a turn is softened over. "shutter" is the part of each frame that the shutter is open: 0.5 as in films, more is softer.
-"spin" is one way to carry the viewer from one shot into the next: the camera flies into a thing or out of it while it turns: {"into": [x, y, z]} or {"out_of": [x, y, z]},
-with "from", "fastest" and "until" in seconds of this shot, "turn" in degrees and "near" in metres; "along" [x, y, z] is the side from which the thing is met head-on. Give both shots the same times, as seen
-from their cut, with "fastest" on the cut: then it is one movement, and nothing jumps.
+Add --project FOLDER. In film.json, "path" holds [seconds, x, y] and "look" holds [seconds, x, y, z], in metres. The skill's
+references/filming.md explains every other field: gaze, hand, rest, ease, shutter, brighten and spin.
 """
 
 import json
 import pathlib
 import sys
 
-from command_line import asks_for_help, take_option, take_project
+from command_line import run_command, take_option
 from filming.camera import plan_camera
 from filming.cutting import encode_films, find_film_faults, save_contact_sheet
 from filming.rendering import DRAFT, FULL, CameraPath, render_close_views, render_shot
@@ -36,11 +30,11 @@ def plan_and_place_path(project, world, plan="film.json"):
     CameraPath(project).put_in_level(plan_camera(json.loads((pathlib.Path(world) / plan).read_text())))
 
 
-def render_frames(project, shot, *how):
-    size, samples = DRAFT if "preview" in how else FULL
-    if "preview" not in how:
-        size = next((int(word) for word in how if word.isdigit()), size)
-    render_shot(project, shot, size, samples)
+def render_frames(project, shot, how="full"):
+    if how not in ("full", "preview") and not how.isdigit():  # a slip of the pen must not start the longest job there is
+        raise SystemExit(f"{how!r} is neither preview nor a size in pixels, such as 3840. Nothing was rendered.")
+    size, samples = DRAFT if how == "preview" else FULL
+    render_shot(project, shot, int(how) if how.isdigit() else size, samples)
 
 
 def render_spots(project, shot, *words):
@@ -71,13 +65,7 @@ COMMANDS = {
 
 
 def main(arguments):
-    if asks_for_help(arguments):
-        print(__doc__)
-        return
-    project, (command, *rest) = take_project(arguments)
-    if command not in COMMANDS:
-        raise SystemExit(f"Unknown command {command!r}.\n{__doc__}")
-    COMMANDS[command](project, *rest)
+    run_command(arguments, COMMANDS, __doc__)
 
 
 if __name__ == "__main__":

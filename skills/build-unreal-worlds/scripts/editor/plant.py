@@ -5,15 +5,8 @@ import json
 import unreal
 import in_editor
 
-FOLDER = "/Game/World/Foliage"
+FOLDER = in_editor.WORLD_CONTENT + "/Foliage"
 LOW = 0.6  # metres: what is lower stops moving nearby and gives no indirect light, because there is so much of it
-
-
-def wind_reach(material, height):
-    """The farthest that the wind bends a plant of this height, in centimetres. It follows WIND in import_scans.py: sway grows
-    with height, flutter does not."""
-    sway, flutter = (in_editor.materials.get_material_instance_scalar_parameter_value(material, name) for name in ("WindAmp", "Flutter"))
-    return 1 + 100 * (1.5 * sway * max(height, 0) ** 1.35 + flutter)
 
 
 def declare_reach(material, centimetres):
@@ -32,15 +25,15 @@ def foliage_kind(name, mesh, height):
     )
     body = kind.get_editor_property("body_instance")
     body.set_editor_property("collision_enabled", unreal.CollisionEnabled.NO_COLLISION)
-    for setting, value in dict(
+    in_editor.set_properties(
+        kind,
         mesh=mesh,
         body_instance=body,
         world_position_offset_disable_distance=2500 if height < LOW else 9000,
         cast_shadow=True,
         affect_distance_field_lighting=False,
         affect_dynamic_indirect_lighting=height >= LOW,
-    ).items():
-        kind.set_editor_property(setting, value)
+    )
     in_editor.assets.save_loaded_asset(kind)
     return kind
 
@@ -69,7 +62,7 @@ for name, instances in plants.items():
     for slot in mesh.get_editor_property("static_materials"):
         material = slot.get_editor_property("material_interface")
         if isinstance(material, unreal.MaterialInstanceConstant):
-            reach[material] = max(reach.get(material, 0), wind_reach(material, tallest))
+            reach[material] = max(reach.get(material, 0), in_editor.wind_reach(material, tallest))
     await asyncio.sleep(0)
 for material, centimetres in reach.items():
     declare_reach(material, centimetres)

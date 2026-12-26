@@ -2,15 +2,11 @@
 
 import contextlib
 import io
-import pathlib
 import re
-import sys
 import unittest
 from unittest import mock
 
-ROOT = pathlib.Path(__file__).parent.parent
-SCRIPTS = ROOT / "skills/build-unreal-worlds/scripts"
-sys.path.insert(0, str(SCRIPTS))
+import support
 import doctor
 
 OWN = {"sys.executable", "ffmpeg()", "command", "c", "start"}  # this Python, the ffmpeg that uv brings, and lists built nearby
@@ -18,20 +14,20 @@ OWN = {"sys.executable", "ffmpeg()", "command", "c", "start"}  # this Python, th
 
 class Doctor(unittest.TestCase):
     def test_every_program_that_a_script_starts_is_on_its_list(self):
-        known = (SCRIPTS / "doctor.py").read_text()
-        for file in [*SCRIPTS.rglob("*.py"), *(ROOT / "examples").rglob("*.py")]:
+        known = (support.SCRIPTS / "doctor.py").read_text()
+        for file in [*support.SCRIPTS.rglob("*.py"), *(support.ROOT / "examples").rglob("*.py")]:
             text = file.read_text()
             started = re.findall(r"subprocess\.\w+\(\s*\[\s*([\w.()]+|\"[^\"]+\")", text) + re.findall(r"command = \[\s*(\"[^\"]+\")", text)
             for program in {s.strip('"') for s in started} - OWN:
                 self.assertTrue(f'"{program}"' in known, f"{file.name} starts {program}, and doctor.py does not check it")
 
     def test_every_tool_of_the_checks_is_on_its_list(self):
-        used = set(re.findall(r"command -v (\w+)", (ROOT / "scripts/check.sh").read_text())) - {"uvx"}  # uvx comes with uv
+        used = set(re.findall(r"command -v (\w+)", (support.ROOT / "scripts/check.sh").read_text())) - {"uvx"}  # uvx comes with uv
         for program in used:
-            self.assertIn(f'"{program}"', (SCRIPTS / "doctor.py").read_text())
+            self.assertIn(f'"{program}"', (support.SCRIPTS / "doctor.py").read_text())
 
     def test_the_libraries_it_names_are_those_that_are_fetched(self):
-        for line in (SCRIPTS / "requirements.txt").read_text().split():
+        for line in (support.SCRIPTS / "requirements.txt").read_text().split():
             self.assertIn(line.split("==")[0], doctor.FETCHED)
 
     def test_a_bare_computer_gets_advice_and_a_failure(self):

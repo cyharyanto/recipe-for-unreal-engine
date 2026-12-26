@@ -89,6 +89,7 @@ Read the current standard before you change the parts it covers. `scripts/check.
 | How the editor is driven | `ue.py` in the skill's `scripts/`, and `scripts/editor/` for what runs inside. What those scripts share is in `editor/in_editor.py` |
 | Where things lie in a project | `project.py` in the skill's `scripts/` |
 | Building blocks | `scripts/kit/` in the skill |
+| What the tests share | `tests/support.py` |
 | Checks of the geometry | `joins.py` and `microscope.py` in the skill's `scripts/` |
 | Filming | `film.py` in the skill's `scripts/`, and `scripts/filming/` for its parts |
 | Rules on assets, AI media and training | `asset_list.py` in the skill's `scripts/`, and `references/assets.md` |

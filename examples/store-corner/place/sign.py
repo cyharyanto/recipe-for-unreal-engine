@@ -1,9 +1,11 @@
 """Hand-painted trade board: cream letters on faded green, invented wording, paint worn off by weather."""
 
-import numpy as np, os
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import os
 
-from kit.mesh import OUT
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from kit.mesh import PROJECT
 
 W, H = 2048, 210
 r = np.random.default_rng(3)
@@ -42,7 +44,6 @@ edge = np.minimum(np.arange(H), np.arange(H)[::-1])[:, None] / 30.0
 a = a * np.clip(0.62 + 0.4 * edge, 0, 1)[..., None]
 run = np.asarray(Image.fromarray((r.random((3, W // 9)) * 255).astype("u1")).resize((W, H), Image.BICUBIC)) / 255.0
 a *= (1 - 0.28 * np.clip(run - 0.5, 0, 1) * 2)[..., None]
-TEXTURES = os.path.join(OUT, "..", "textures")
-os.makedirs(TEXTURES, exist_ok=True)
-Image.fromarray(np.clip(a, 0, 255).astype("u1")).save(os.path.join(TEXTURES, "sign_Diffuse.png"))
+PROJECT.textures.mkdir(parents=True, exist_ok=True)
+Image.fromarray(np.clip(a, 0, 255).astype("u1")).save(PROJECT.textures / "sign_Diffuse.png")
 print("sign painted")

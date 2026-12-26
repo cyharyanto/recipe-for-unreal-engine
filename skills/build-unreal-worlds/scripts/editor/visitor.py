@@ -26,11 +26,6 @@ def first_of(kind):
     return next((handle, component) for handle, component in parts.values() if isinstance(component, kind))
 
 
-def set_properties(component, **properties):
-    for name, value in properties.items():
-        component.set_editor_property(name, value)
-
-
 with open(WORLD + "dimensions.json") as file:
     eye_height = json.load(file)["eye_height"]["v"] / 10
 subobjects = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -39,8 +34,8 @@ parts = parts_of(blueprint)
 capsule_handle, capsule = parts["CollisionCylinder"]
 camera_handle, camera = first_of(unreal.CameraComponent)
 print("attach camera to capsule:", subobjects.attach_subobject(capsule_handle, camera_handle))
-set_properties(capsule, capsule_half_height=HALF_HEIGHT, capsule_radius=26.0)
-set_properties(
+in_editor.set_properties(capsule, capsule_half_height=HALF_HEIGHT, capsule_radius=26.0)
+in_editor.set_properties(
     camera,
     relative_location=unreal.Vector(0, 0, eye_height - HALF_HEIGHT - FLOATS),
     relative_rotation=unreal.Rotator(0, 0, 0),
@@ -51,9 +46,9 @@ set_properties(
 )
 for _, component in parts.values():
     if isinstance(component, unreal.SkeletalMeshComponent):
-        set_properties(component, visible=False, hidden_in_game=True, cast_shadow=False, cast_hidden_shadow=False)
+        in_editor.set_properties(component, visible=False, hidden_in_game=True, cast_shadow=False, cast_hidden_shadow=False)
 _, movement = first_of(unreal.CharacterMovementComponent)
-set_properties(
+in_editor.set_properties(
     movement,
     max_walk_speed=140.0,
     max_acceleration=700.0,

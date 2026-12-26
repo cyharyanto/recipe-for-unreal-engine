@@ -87,10 +87,12 @@ Generate plain shapes at true size and walk through them at eye level, 1.65 m. L
 Work through ground, buildings, boundaries, planting, props, light and sound. After each step:
 
 1. **Check** the geometry: the world's own checks, then `scripts/joins.py`.
-2. **Import** it, and look with `scripts/look.py`: from above, at eye level and close up.
+2. **Import** it, and look with `scripts/look.py`: from above, at eye level and close up. `references/building.md` tells how a world gets into Unreal, and what its level has to hold.
 3. **Put it under the microscope.** `scripts/microscope.py` finds what floats and what pokes through, without being told where to look.
 4. **Go through the picture part by part.** For each visible thing: what holds it, what feeds it, does its material belong to it? Judging the picture as a whole hides faults that are in plain sight.
 5. **Write down** each finding, and close it: fixed, disproved or open.
+
+**One agent changes the scene.** Others research, write and review.
 
 As soon as the first detailed pieces stand, render a preview walk with `scripts/film.py`. It takes about a minute and passes close to nearly everything.
 
@@ -102,7 +104,7 @@ As soon as the first detailed pieces stand, render a preview walk with `scripts/
 
 Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then ask a second question: does it make sense for this place, this year and this hour, and how does it feel?
 
-The list is the next round of work. Take the worst first, go back to step 5, and ask a new reviewer. Go round until the reviewer or the person is satisfied.
+The list is the next round of work: take the worst first, and go back to step 5. "When to go on, and when to ask" below says when the rounds end.
 
 ### 7. Show it honestly
 
@@ -112,7 +114,7 @@ When the reviewer or the person is satisfied, deliver the pictures or the film, 
 
 What should hold: **the work goes on until it is good, the person always knows where it stands, and they are asked only what they alone can answer.**
 
-**The work is finished when a reviewer with fresh eyes, or the person, is satisfied** that the check from step 1 holds. Until then a failed review is the start of the next round. Besides a word from the person, only two things pause it, and you say which one it is:
+**The work is finished when a reviewer with fresh eyes, or the person, is satisfied** that the check from step 1 holds. Until then a failed review is the start of the next round. Besides a word from the person and their look at the grey stage, only two things pause it, and you say which one it is:
 
 - **A limit is reached:** the review budget, another limit that the person set, or one of the computer, such as a disk that is nearly full.
 - **Everything that is left needs the person.** As long as something else is open, ask your question and work on that.
@@ -155,11 +157,13 @@ Every tool explains itself with `--help`, or at the top of its file.
 | `scripts/kit/` | meshes with named pieces, stones, timber and pipes |
 | `scripts/joins.py` | measures whether the parts that belong together meet |
 | `scripts/microscope.py` | finds parts that nothing holds and parts that go through others |
+| `scripts/editor/import_meshes.py`, `import_scans.py`, `plant.py` | bring the generated meshes and the scans into Unreal, and plant them |
+| `scripts/editor/visitor.py` | turns the template's character into somebody who walks quietly through the place |
 | `scripts/monitor.py` | records the card and the memory during renders, and `report` tells how the last one went |
 | `scripts/look.py` | pictures of the views in `world.json`, side by side |
 | `scripts/film.py` | a walk or several shots, filmed once and cut to 16:9 and 9:16 |
 | `scripts/editor/check_moving_materials.py` | finds what moves without saying how far, before pieces of it vanish; runs before every film |
-| `scripts/editor/light_check.py` | one view with global illumination on and off, to confirm that it works |
+| `scripts/light_check.py` | measures how much brighter the shade is with global illumination than without |
 | `scripts/editor/frame_rate.py` | frames per second at each eye-level view |
 
 When you do a job by hand for the second time, make it a tool with a test. **Before a long job starts,** know which question it answers, how long it takes, and that a cheaper look could not have answered it.

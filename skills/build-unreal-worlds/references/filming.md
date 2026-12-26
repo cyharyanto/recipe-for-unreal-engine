@@ -18,7 +18,6 @@ uv run scripts/film.py check
 - **The path is tested in the level.** `path` puts the eye 1.65 m above the real ground and reports anything that a shoulder would hit.
 - **Spend the time on what is good.** Turn towards the strongest view, and pass the weakest one quickly.
 - **Watch the first frames.** Plants and textures need time to load; the renderer warms up for that.
-- **`brighten`** opens the exposure a little in deep shade, as a camera would: when it starts and is full, when it fades and ends, and how much.
 - **The film looks better than the live scene,** because every frame gets twelve samples. Say so when you show it.
 - The sound is the world's own. Add footsteps only when they are good. For more than that, see the part on sound below.
 
@@ -58,6 +57,7 @@ A plan can say how the camera moves. Without these it walks like a person with a
 | `gaze` | in place of `look`: `[from, until, x, y, z]`, a point on which the eyes rest while the feet walk | one point for every thing worth seeing |
 | `ease` | seconds over which a start, a stop or a turn is softened | 0.6 |
 | `shutter` | the part of each frame that the shutter is open; more is softer | 0.75 |
+| `brighten` | opens the exposure in deep shade, as a camera would: when it starts and is full, when it fades and ends, and how much | a little, and only where the shade needs it |
 
 - **Stop where there is something to see.** Give each main thing two to four seconds in which the place and the look both rest. The eye needs them more than it needs another view.
 - **Turn slowly.** Below about 50 degrees a second a turn reads as looking; at 97 it was only a blur. `path` prints the fastest one.

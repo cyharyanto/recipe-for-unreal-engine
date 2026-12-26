@@ -8,18 +8,16 @@ import asyncio
 import contextlib
 import io
 import json
-import pathlib
 import sys
 import tempfile
 import types
 import unittest
 from unittest import mock
 
-ROOT = pathlib.Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT / "skills/build-unreal-worlds/scripts"))
+import support  # noqa: F401 - it lets the tests find the tools
 import control_server
 import ue
-from project import Project
+from support import a_project
 
 OURS = "E:/Worlds/Mine/Mine.uproject"
 
@@ -63,7 +61,7 @@ class InAProject(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.project = Project(pathlib.Path(folder.name), "Mine", 8020, "C:\\UE")
+        self.project = a_project(folder.name)
         self.project.save_settings()
         self.script = self.project.folder / "step.py"
         self.script.write_text("import unreal\nunreal.touch('step')\nprint('done', ARGS)")
@@ -90,7 +88,7 @@ class Safety(InAProject):
             "quit": [],
         }
 
-    HARMLESS = {"launch", "wait", "tools"}  # they start an editor of their own, or only look
+    HARMLESS = {"launch", "wait", "tools", "world"}  # they start an editor of their own, only look, or change nothing in one
 
     def test_every_command_is_known_here(self):
         """A new command has to be put in one of the two groups, and so to the test."""
@@ -116,7 +114,7 @@ class Safety(InAProject):
                 self.assertEqual(there.done, [], command)
 
     def test_no_other_file_talks_to_the_editor_directly(self):
-        for file in [*ROOT.glob("skills/**/*.py"), *ROOT.glob("examples/**/*.py")]:
+        for file in [*support.ROOT.glob("skills/**/*.py"), *support.ROOT.glob("examples/**/*.py")]:
             if file.name not in ("ue.py", "control_server.py"):
                 for way in ("ControlServer", "._server", "_open_session", "/mcp"):
                     self.assertNotIn(way, file.read_text(encoding="utf-8"), file)
@@ -157,6 +155,25 @@ class Replies(unittest.TestCase):
         self.assertEqual(control_server.reply_in("Content-Type: text/event-stream", events), {"result": 2})
         self.assertIsNone(control_server.reply_in("", ""))
         self.assertIsNone(control_server.reply_in("", '{"result": '))
+
+
+class Facts(InAProject):
+    def test_a_script_reads_the_facts_as_they_are_now(self):
+        world = self.project.folder / "my world"
+        world.mkdir()
+        facts = world / "world.json"
+        facts.write_text("1")
+        self.assertIsNone(self.ask(None, "world", str(world)))
+        self.script.write_text("import unreal\nimport pathlib\nunreal.touch(pathlib.Path(WORLD, 'world.json').read_text())")
+        there = PretendedEditor()
+        with mock.patch("ue.unreal_folder", lambda path: f"{path}/"):
+            self.ask(there, "run", str(self.script))
+            facts.write_text("2")
+            self.ask(there, "run", str(self.script))
+        self.assertEqual(there.done, ["1", "2"])
+
+    def test_a_folder_without_facts_is_no_world(self):
+        self.assertIn("no world.json", self.ask(None, "world", str(self.project.folder)))
 
 
 if __name__ == "__main__":

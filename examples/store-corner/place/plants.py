@@ -1,13 +1,18 @@
 """Where things grow and why. Writes instance lists for Unreal: {mesh: [[x, y, z, yaw, pitch, roll, scale], ...]} in metres and degrees."""
 
-import json, os
-from kit.parts import *
-from layout import *
-from street import drawn_ground
+import json
 
-S = json.load(open(os.path.join(WORLD_DIR, "scan_sizes.json")))
+import numpy as np
+from scipy.spatial import cKDTree
+
+from kit.mesh import OUT, WORLD, WORLD_DIR
+from kit.parts import SEED, fbm, noise
+from layout import EDGE, HALF, NB, SHOP, X1, Y0, fence_posts, ground, street, wall_line
+from street import XLO, YLO, drawn_ground
+
+S = json.loads((WORLD_DIR / "scan_sizes.json").read_text())
 rng = np.random.default_rng(SEED + 40)
-OUTL = {}
+PLACED = {}  # {mesh: [[x, y, z, yaw, pitch, roll, scale], ...]}
 
 
 def names(prefix, *want):
@@ -15,8 +20,8 @@ def names(prefix, *want):
 
 
 def ue_rot(p, y, r):
-    """Unreal's pitch, yaw, roll in degrees as a matrix whose columns are the turned axes."""
-    (sp, cp), (sy, cy), (sr, cr) = [(math.sin(math.radians(v)), math.cos(math.radians(v))) for v in (p, y, r)]
+    """Unreal's pitch, yaw, roll in degrees as a matrix whose columns are the turned axes. For many turns, the matrices are along the last axis."""
+    (sp, cp), (sy, cy), (sr, cr) = [(np.sin(np.radians(v)), np.cos(np.radians(v))) for v in (p, y, r)]
     return np.array(
         [
             [cp * cy, sr * sp * cy - cr * sy, -(cr * sp * cy + sr * sy)],
@@ -26,24 +31,29 @@ def ue_rot(p, y, r):
     )
 
 
-def put(kind, x, y, scale, sink=0.0, tilt=4.0, z=None, yaw_=None, origin=False):
+def foot_of(name):
+    """Where a scan meets the ground, from its pivot. Most stand in the middle of their own box, and the trees on their pivot."""
+    lo, hi = S[name]["lo"], S[name]["hi"]
+    on_pivot = "island" in name or "jaca" in name
+    middle = (0.0, 0.0) if on_pivot else ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)
+    return np.array([*middle, lo[2] * 0.5])
+
+
+def put(kind, x, y, scale, sink=0.0, tilt=4.0, z=None):
     """kind: list of mesh names, picked at random per instance."""
     x, y = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float))
     n = len(x)
     sc = np.broadcast_to(np.asarray(scale, float), (n,))
     z = drawn_ground(x, y) if z is None else np.broadcast_to(np.asarray(z, float), (n,))
     k = rng.integers(0, len(kind), n)
-    yw = rng.uniform(0, 360, n) if yaw_ is None else np.broadcast_to(np.asarray(yaw_, float), (n,))
-    for i in range(n):
-        s = S[kind[k[i]]]
-        c = (0.0, 0.0) if origin else ((s["lo"][0] + s["hi"][0]) / 2, (s["lo"][1] + s["hi"][1]) / 2)
-        q = sc[i]
-        pt, rl = rng.normal(0, tilt, 2)
-        # The foot of the plant must land on the ground after turning AND tilting: some scans sit metres from their own pivot.
-        o = ue_rot(pt, yw[i], rl) @ np.array([c[0], c[1], s["lo"][2] * 0.5]) * q
-        OUTL.setdefault(kind[k[i]], []).append(
-            [round(float(v), 4) for v in (x[i] - o[0], y[i] - o[1], z[i] - o[2] - sink * q, yw[i], pt, rl, q)]
-        )
+    yw = rng.uniform(0, 360, n)
+    pitch, roll = rng.normal(0, tilt, (n, 2)).T
+    # The foot of the plant must land on the ground after turning AND tilting: some scans sit metres from their own pivot.
+    feet = np.array([foot_of(name) for name in kind])[k]
+    off = np.einsum("ijn,nj->in", ue_rot(pitch, yw, roll), feet) * sc
+    rows = np.stack([x - off[0], y - off[1], z - off[2] - sink * sc, yw, pitch, roll, sc], 1).tolist()
+    for which, row in zip(k.tolist(), rows):
+        PLACED.setdefault(kind[which], []).append([round(v, 4) for v in row])
 
 
 def inside(x, y, pad=0.0):
@@ -54,26 +64,21 @@ def inside(x, y, pad=0.0):
 
 def paved(x, y):
     _, d = street(x, y)
-    return (np.abs(d) < EDGE + 0.04) & (x > XLO_ - 0.3) & (y > YLO_ - 0.3)
+    return (np.abs(d) < EDGE + 0.04) & (x > XLO - 0.3) & (y > YLO - 0.3)
 
-
-from street import XLO as XLO_, YLO as YLO_
 
 W = wall_line(0.05)
-from scipy.spatial import cKDTree
-
-WT = cKDTree(W)
+to_the_wall = cKDTree(W).query  # how far a place is from the boundary
 
 
 def field(n, x0, x1, y0, y1):
     return rng.uniform(x0, x1, n), rng.uniform(y0, y1, n)
 
 
-G1 = names("grass_medium_01", "large", "mid", "small")
+GREEN = names("grass_medium_01", "large", "mid", "small")
 TALL = names("grass_medium_01", "tall")
 TINY = names("grass_medium_01", "tiny")
-G2 = names("grass_medium_02")
-BER = names("grass_bermuda_01", "medium", "flattened", "small", "seedling")
+DRY = names("grass_medium_02")
 LUC = names("searsia_lucida")
 BUR = names("searsia_burchellii")
 
@@ -93,17 +98,17 @@ def turf():
             & (d0 < r1)
             & ~paved(x, y)
             & ~inside(x, y, 0.05)
-            & (rng.random(n) < dens * np.where(x < XLO_, 0.8, np.clip((a - EDGE) / 0.4, 0.12, 1)))
+            & (rng.random(n) < dens * np.where(x < XLO, 0.8, np.clip((a - EDGE) / 0.4, 0.12, 1)))
             & ~(track & (rng.random(n) < 0.8))
         )
         x, y = x[k], y[k]
         h = np.clip(0.62 + 0.28 * fbm(np.c_[x, y], 5, 103, 2) + 0.12 * rng.normal(size=len(x)), 0.3, 1.3) * sc
         dry = noise(np.c_[x, y], 7, 104) + 0.5 * noise(np.c_[x, y], 1.8, 105) + rng.normal(0, 0.42, len(x)) > 0.05
-        put(G1, x[~dry], y[~dry], h[~dry], tilt=7)
-        put(G2, x[dry], y[dry], h[dry] * 0.8, tilt=7)
+        put(GREEN, x[~dry], y[~dry], h[~dry], tilt=7)
+        put(DRY, x[dry], y[dry], h[dry] * 0.8, tilt=7)
     x, y = field(42000, -66, 30, 13.5, 80)
     k = noise(np.c_[x, y], 6, 106) > 0.15
-    put(TALL + G2, x[k], y[k], rng.uniform(1.2, 2.6, k.sum()), tilt=9)  # seed heads on the ungrazed hill
+    put(TALL + DRY, x[k], y[k], rng.uniform(1.2, 2.6, k.sum()), tilt=9)  # seed heads on the ungrazed hill
 
 
 def edges():
@@ -116,14 +121,14 @@ def edges():
     p = W[i] + np.c_[-t[i, 1], t[i, 0]] * o[:, None]
     k = ~paved(*p.T) & ~inside(*p.T) & (np.abs(o) > 0.1) & (noise(p, 1.1, 111) > -0.25)
     p = p[k]
-    put(G1 + TALL + G2, p[:, 0], p[:, 1], rng.uniform(0.6, 1.35, len(p)), tilt=9)
+    put(GREEN + TALL + DRY, p[:, 0], p[:, 1], rng.uniform(0.6, 1.35, len(p)), tilt=9)
     for b in WORLD["boundary"]:
         if b["kind"] == "post-and-rail":
             for q in fence_posts(b):
                 m = 26
                 a = rng.uniform(0, 6.28, m)
                 r = rng.uniform(0.1, 0.28, m)
-                put(TALL + G2 + G1, q[0] + r * np.cos(a), q[1] + r * np.sin(a), rng.uniform(0.7, 1.4, m), tilt=10)
+                put(TALL + DRY + GREEN, q[0] + r * np.cos(a), q[1] + r * np.sin(a), rng.uniform(0.7, 1.4, m), tilt=10)
     s, n_ = SHOP, NB
     e = rng.uniform
     for x, y in [
@@ -132,10 +137,10 @@ def edges():
         (e(n_["xf"], n_["xb"], 500), n_["y1"] + np.abs(rng.normal(0, 0.2, 500)) + 0.03),
     ]:
         k = ~paved(x, y) & (noise(np.c_[x, y], 0.7, 113) > -0.1) & ~((np.abs(y - 0.97) < 0.6) & (x < n_["xf"]) & (x > 1))
-        put(G1 + G2 + TALL, x[k], y[k], rng.uniform(0.4, 1.15, k.sum()), tilt=9)
+        put(GREEN + DRY + TALL, x[k], y[k], rng.uniform(0.4, 1.15, k.sum()), tilt=9)
     x, y = field(2600, -EDGE - 0.9, -EDGE + 0.05, Y0 - 8, s["y0"])
     k = ~paved(x, y)
-    put(G1 + TALL, x[k], y[k], rng.uniform(0.6, 1.25, k.sum()), tilt=8)
+    put(GREEN + TALL, x[k], y[k], rng.uniform(0.6, 1.25, k.sum()), tilt=8)
 
 
 def joints():
@@ -148,7 +153,7 @@ def joints():
         (a - HALF - 0.02) / 0.25, 0, 1
     ) * (noise(np.c_[x, y], 0.8, 123) > 0.1)
     k = (a < EDGE) & (rng.random(n) < p * 0.34)
-    put(TINY + G1[-3:], x[k], y[k], rng.uniform(0.3, 0.75, k.sum()), sink=0.004, tilt=14, z=ground(x[k], y[k]) - 0.018)
+    put(TINY + GREEN[-3:], x[k], y[k], rng.uniform(0.3, 0.75, k.sum()), sink=0.004, tilt=14, z=ground(x[k], y[k]) - 0.018)
     k = (a < EDGE + 0.1) & (a > HALF - 0.1) & (rng.random(n) < 0.006 + 0.02 * (noise(np.c_[x, y], 0.8, 122) > 0.5))
     put(
         names("weed_plant_02") + names("dandelion_01"),
@@ -220,27 +225,21 @@ def shrubs():
         (6, -13, 1.2),
     ]
     for x, y, q in P:  # keep the crown of every bush clear of the fence and the street
-        if WT.query((x, y))[0] > 1.7 * q:
+        if to_the_wall((x, y))[0] > 1.7 * q:
             put(BUR, x, y, q, sink=0.1)
         c = np.c_[x + rng.normal(0, 1.1, 3), y + rng.normal(0, 1.1, 3)]
-        c = c[(WT.query(c)[0] > 1.05) & ~inside(*c.T, 0.6)]
+        c = c[(to_the_wall(c)[0] > 1.05) & ~inside(*c.T, 0.6)]
         put(LUC, c[:, 0], c[:, 1], q * rng.uniform(0.6, 1.0, len(c)), sink=0.08)
 
 
+def plant_trees(prefix, x, y, scale):
+    """Does nothing when this world has not fetched that tree."""
+    kinds = [name for name in names(prefix) if "lite_c" not in name]
+    if kinds:
+        put(kinds, x, y, scale, sink=0.05, tilt=1.0)
+
+
 def trees():
-    T = lambda n, x, y, q: (
-        put(
-            [k for k in names(n) if "lite_c" not in k],
-            x,
-            y,
-            q,
-            sink=0.05,
-            tilt=1.0,
-            origin="island" in n or "jaca" in n,
-        )
-        if names(n)
-        else None
-    )
     for n, x, y, q in [
         ("island_tree_01", 15, 8, 1.35),
         ("island_tree_02", 12, 19, 1.4),
@@ -251,7 +250,7 @@ def trees():
         ("island_tree_01", 24, 24, 1.1),
         ("island_tree_02", -18, -13, 1.1),
     ]:
-        T(n, x, y, q)
+        plant_trees(n, x, y, q)
     for x, y, q in [
         (-26, 50, 1.0),
         (-32, 55, 0.9),
@@ -261,7 +260,7 @@ def trees():
         (6, 62, 1.0),
         (13, 57, 0.9),
     ]:
-        T("fir_tree_lite", x, y, q)
+        plant_trees("fir_tree_lite", x, y, q)
     m = 1100
     a = rng.uniform(0, 2 * np.pi, m)
     r = 70 + 115 * rng.uniform(0, 1, m) ** 1.4
@@ -269,14 +268,14 @@ def trees():
     k = noise(np.c_[a * 9, a * 0], 2.2, 141) > -0.75
     x, y = x[k], y[k]
     u = rng.random(len(x))
-    T("fir_tree_lite", x[u < 0.4], y[u < 0.4], rng.uniform(0.7, 1.2, (u < 0.4).sum()))
-    T(
+    plant_trees("fir_tree_lite", x[u < 0.4], y[u < 0.4], rng.uniform(0.7, 1.2, (u < 0.4).sum()))
+    plant_trees(
         "island_tree_01",
         x[(u >= 0.4) & (u < 0.75)],
         y[(u >= 0.4) & (u < 0.75)],
         rng.uniform(1.3, 2.3, ((u >= 0.4) & (u < 0.75)).sum()),
     )
-    T("jacaranda_tree", x[u >= 0.75], y[u >= 0.75], rng.uniform(0.45, 0.75, (u >= 0.75).sum()))
+    plant_trees("jacaranda_tree", x[u >= 0.75], y[u >= 0.75], rng.uniform(0.45, 0.75, (u >= 0.75).sum()))
 
 
 def scrub():
@@ -292,7 +291,7 @@ def scrub():
     put(LUC[:4], x[k & (u >= 0.6)], y[k & (u >= 0.6)], rng.uniform(0.7, 1.6, (k & (u >= 0.6)).sum()), sink=0.1)
 
 
-def rocks_():
+def boulders():
     C = [
         (-19, 34, 1.5),
         (-14, 39, 1.1),
@@ -315,18 +314,12 @@ def rocks_():
         )
 
 
-for f in (turf, edges, joints, garden, shrubs, trees, scrub, rocks_):
-    f()
-
-
 def feet_on_ground():
     """Property check: the foot of every plant is at the drawn ground, whatever its turn and tilt."""
     worst = 0.0
-    for n, L in OUTL.items():
-        s = S[n]
+    for n, L in PLACED.items():
         L = np.array(L)[:4000]
-        o = "island" in n or "jaca" in n
-        c = np.array([0 if o else (s["lo"][0] + s["hi"][0]) / 2, 0 if o else (s["lo"][1] + s["hi"][1]) / 2, s["lo"][2] * 0.5])
+        c = foot_of(n)
         P = np.array([q[:3] + ue_rot(q[4], q[3], q[5]) @ c * q[6] for q in L])
         gap = P[:, 2] - np.maximum(drawn_ground(P[:, 0], P[:, 1]), ground(P[:, 0], P[:, 1]) - 0.02)
         worst = max(worst, gap.max())
@@ -334,7 +327,10 @@ def feet_on_ground():
     assert worst < 0.06
 
 
-feet_on_ground()
-json.dump(OUTL, open(os.path.join(OUT, "plants.json"), "w"))
-print({k: len(v) for k, v in OUTL.items()})
-print("total", sum(map(len, OUTL.values())))
+if __name__ == "__main__":
+    for grow in (turf, edges, joints, garden, shrubs, trees, scrub, boulders):
+        grow()
+    feet_on_ground()
+    (OUT / "plants.json").write_text(json.dumps(PLACED))
+    print({name: len(places) for name, places in PLACED.items()})
+    print("total", sum(map(len, PLACED.values())))

@@ -22,8 +22,7 @@ sys.path.insert(0, str(TOOLS))
 from project import Project
 from ue import INSIDE, Editor
 
-LIBRARIES = (TOOLS / "requirements.txt").read_text().split()
-GENERATORS = ["greybox", "street", "shop", "store", "litter", "plants", "sign", "sound"]
+GENERATORS = ["levels", "greybox", "street", "shop", "store", "litter", "plants", "sign", "sound"]
 MANIFESTS = [f"manifest_{part}.json" for part in ("street", "ground", "walk", "wall", "fence", "shop", "store", "litter")]
 
 
@@ -31,7 +30,7 @@ def start_python(project, *args):
     """Starts a script of this world with its libraries. With uv they stay out of your system; without it, install requirements.txt."""
     env = {**os.environ, "WORLD_DIR": str(HERE), "WORLD_PROJECT": str(project.folder), "PYTHONPATH": f"{TOOLS}{os.pathsep}{HERE / 'place'}"}
     have_uv = shutil.which("uv") is not None
-    runner = ["uv", "run", "-q", *(w for lib in LIBRARIES for w in ("--with", lib)), "python"] if have_uv else [sys.executable]
+    runner = ["uv", "run", "-q", "--with-requirements", str(TOOLS / "requirements.txt"), "python"] if have_uv else [sys.executable]
     return subprocess.Popen(
         [*runner, *map(str, args)], env=env, cwd=HERE / "place", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
     )
@@ -48,14 +47,15 @@ def finish(job, name):
 def generate_shapes(project):
     """Makes all meshes, plant lists, pictures and sounds from the world's facts. The generators run side by side."""
     project.generated_shapes.mkdir(parents=True, exist_ok=True)
-    print(finish(start_python(project, "checks.py"), "checks.py").rstrip())
     jobs = [(g, start_python(project, f"{g}.py")) for g in GENERATORS]
     for name, job in jobs:
         finish(job, name)
     print("Generated:", ", ".join(GENERATORS))
 
 
-def check_joins(project):
+def check_geometry(project):
+    """Can it be walked, do the sizes fit, and do the parts meet?"""
+    print(finish(start_python(project, "checks.py"), "checks.py").rstrip())
     job = start_python(project, TOOLS / "joins.py", project.generated_shapes, HERE / "joins.json")
     print(finish(job, "joins.py").rstrip())
 
@@ -98,7 +98,7 @@ def run_recipe_script(script, *arguments, project):
 STEPS = {  # in order; each gets the project and its editor
     "fetch": lambda project, editor: run_recipe_script("fetch_assets.py", HERE, project=project),
     "generate": lambda project, editor: generate_shapes(project),
-    "check": lambda project, editor: check_joins(project),
+    "check": lambda project, editor: check_geometry(project),
     "start": lambda project, editor: start_editor(editor),
     "surfaces": lambda project, editor: editor.run_file(HERE / "editor/materials.py"),
     "meshes": lambda project, editor: import_meshes(editor),
@@ -120,13 +120,12 @@ def main():
     if unknown:
         raise SystemExit(f"No such step: {', '.join(unknown)}. Steps: {', '.join(STEPS)}")
     if a.out:
-        shapes_only = Project(a.out.resolve(), name="", port=0, engine="")
+        shapes_only = Project(a.out.resolve())
         generate_shapes(shapes_only)
-        check_joins(shapes_only)
+        check_geometry(shapes_only)
         return
-    project = Project.find(a.project)
+    project = Project.find(a.project).use_world(HERE)
     editor = Editor(project)
-    project.copy_world(HERE)
     for step in a.steps or STEPS:
         print(f"== {step}", flush=True)
         STEPS[step](project, editor)
