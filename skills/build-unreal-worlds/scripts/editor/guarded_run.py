@@ -7,6 +7,7 @@ by the editor half-way, and the person who is playing would lose their session. 
 import ast
 import base64
 import contextlib
+import ctypes
 import inspect
 import io
 import json
@@ -14,6 +15,22 @@ import sys
 import traceback
 import types
 import unreal
+
+
+def _measure_memory():
+    """What Windows has left, and what this editor holds, in MB. Empty where it cannot be asked, because it is a help and no duty."""
+    try:
+        windows = ctypes.windll.kernel32
+        whole = (ctypes.c_uint64 * 8)(64)  # MEMORYSTATUSEX: its size and the load in the first number, then seven sizes in bytes
+        windows.GlobalMemoryStatusEx(ctypes.byref(whole))
+        own = (ctypes.c_size_t * 10)(80)  # PROCESS_MEMORY_COUNTERS_EX: the last number is what this program was promised
+        windows.GetCurrentProcess.restype = ctypes.c_void_p
+        windows.K32GetProcessMemoryInfo(ctypes.c_void_p(windows.GetCurrentProcess()), ctypes.byref(own), 80)
+        total, free, limit, unpromised = (n / 2**20 for n in whole[1:5])
+        return {"total": total, "free": free, "limit": limit, "promised": limit - unpromised, "editor": own[9] / 2**20}
+    except Exception:
+        return {}
+
 
 _request = json.loads(base64.b64decode(REQUEST))
 _reply = {"someone_plays": unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).is_in_play_in_editor(), "succeeded": False}
@@ -33,5 +50,5 @@ if not _reply["someone_plays"]:
             _reply["succeeded"] = True
         except BaseException:
             print(traceback.format_exc())
-_reply["output"] = _output.getvalue()
+_reply["output"], _reply["memory"] = _output.getvalue(), _measure_memory()
 base64.b64encode(json.dumps(_reply).encode()).decode()

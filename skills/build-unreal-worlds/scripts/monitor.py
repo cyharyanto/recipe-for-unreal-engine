@@ -4,7 +4,8 @@
   monitor.py [--project FOLDER]            record until Ctrl+C
   monitor.py report [--project FOLDER]     the peaks of the last recording, how it ended, and its last seconds
 
-film.py records every render and every close view by itself. Each reading is on the disk before the next one is taken, so the
+film.py records every render and every close view by itself. A renderer or a long build of your own needs a recording of its own:
+start this beside it, or use CardWatch around it. Each reading is on the disk before the next one is taken, so the
 last seconds outlive a blue screen. A recording that has no "end" stopped together with the computer or the tool.
 For an NVIDIA card the readings come from nvidia-smi. For any other card Windows tells its memory and load, and heat and power
 stay empty. The recordings stay in the project under Saved/Monitor.
@@ -20,6 +21,7 @@ import threading
 import time
 
 from command_line import take_project
+from memory import describe_shortage
 
 READINGS = [
     "card_mb",
@@ -32,6 +34,10 @@ READINGS = [
     "editors",
     "editors_mb",
     "locked",
+    "memory_mb",
+    "promised_mb",
+    "promise_limit_mb",
+    "editors_promised_mb",
 ]
 COLUMNS = ["time", "event", *READINGS, "note"]
 NEARLY_FULL = 0.92  # of the card's memory: beyond this a render may fail, and with some drivers take the computer along
@@ -52,11 +58,14 @@ while ($true) {
     "$([int]$u),$total,$([Math]::Min(100, [int]$l)),,,"
   }
   if (-not $c) { $c = ',,,,,' }
-  $m = [int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
+  $o = Get-CimInstance Win32_OperatingSystem
+  $m = [int]($o.FreePhysicalMemory / 1024)
+  $r = "$([int]($o.TotalVisibleMemorySize / 1024)),$([int](($o.TotalVirtualMemorySize - $o.FreeVirtualMemory) / 1024)),$([int]($o.TotalVirtualMemorySize / 1024))"
   $e = @(Get-Process UnrealEditor* -ErrorAction SilentlyContinue)
   $w = [int](($e | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
+  $p = [int](($e | Measure-Object PagedMemorySize64 -Sum).Sum / 1MB)
   $k = @(Get-Process LogonUI -ErrorAction SilentlyContinue).Count  # it runs while the screen is locked
-  [Console]::Out.WriteLine("$c,$m,$($e.Count),$w,$k"); [Console]::Out.Flush()
+  [Console]::Out.WriteLine("$c,$m,$($e.Count),$w,$k,$r,$p"); [Console]::Out.Flush()
   Start-Sleep -Milliseconds 1000
 }
 """
@@ -128,7 +137,7 @@ class CardWatch:
                 self.note_reading(readings)
 
     def note_reading(self, readings):
-        """Keeps the peaks, notes when the screen is locked, and warns when the card is nearly full or hot."""
+        """Keeps the peaks, notes when the screen is locked, and warns when the card or the memory is nearly full, or the card hot."""
         now = {k: number_or_none(v) for k, v in zip(READINGS, readings)}
         for k, v in now.items():
             if v is not None:
@@ -141,6 +150,11 @@ class CardWatch:
             self.warn_once(
                 "memory", f"The card's memory is nearly full: {now['card_mb']:.0f} of {now['card_total_mb']:.0f} MB. Close other editors."
             )
+        shortage = describe_shortage(
+            now["memory_mb"], now["free_memory_mb"], now["promise_limit_mb"], now["promised_mb"], now["editors_promised_mb"]
+        )
+        if shortage:
+            self.warn_once("main memory", shortage)
         if now["celsius"] and now["celsius"] > HOT:
             self.warn_once("heat", f"The card is at {now['celsius']:.0f} degrees.")
 
@@ -185,8 +199,10 @@ def describe_last_recording(folder, now=None):
         ("degrees", "celsius", max),
         ("watts", "watts", max),
         ("free memory, MB", "free_memory_mb", min),
+        ("promised memory, MB", "promised_mb", max),
+        ("memory of the editors, MB", "editors_promised_mb", max),
     ):
-        values = [(number_or_none(r[k]), r["time"][11:19]) for r in readings if number_or_none(r[k] or "") is not None]
+        values = [(number_or_none(r[k]), r["time"][11:19]) for r in readings if number_or_none(r.get(k) or "") is not None]
         if values:
             out.append(f"  {'most' if best is max else 'least'} {name}: {best(values)[0]:.0f} at {best(values)[1]}")
     out += [f"  {r['event']}: {r['note']}" for r in rows if r["event"] in ("warning", "no readings")]
@@ -197,7 +213,7 @@ def describe_last_recording(folder, now=None):
         return "\n".join([*out, "  still running", f"  {files[-1]}"])
     out.append(f"  ended: {rows[-1]['note']}" if ended else "  NO END: the computer or the tool stopped here. The last readings:")
     if not ended:
-        out += ["    " + " ".join(f"{k}={r[k]}" for k in ["time", *READINGS]) for r in readings[-8:]]
+        out += ["    " + " ".join(f"{k}={r.get(k)}" for k in ["time", *READINGS]) for r in readings[-8:]]
     return "\n".join(out + [f"  {files[-1]}"])
 
 

@@ -9,7 +9,8 @@ import unittest
 import support  # noqa: F401 - it lets the tests find the tools
 import monitor
 
-CALM, FULL = "9000, 24576, 90, 70, 300, 1800,20000,1,9000,0\n", "23500, 24576, 99, 91, 350, 1700,9000,2,30000,0\n"
+ENOUGH = "65000,40000,120000,12000"
+CALM, FULL = f"9000, 24576, 90, 70, 300, 1800,20000,1,9000,0,{ENOUGH}\n", f"23500, 24576, 99, 91, 350, 1700,9000,2,30000,0,{ENOUGH}\n"
 
 
 class Program:
@@ -53,15 +54,21 @@ class Monitor(unittest.TestCase):
         self.assertEqual(sum("nearly full" in s for s in self.said), 1)
         self.assertEqual(sum("The card is at 91" in s for s in self.said), 1)
 
+    def test_memory_that_runs_out_is_reported_with_who_holds_it(self):
+        with self.watch(CALM.replace("120000,12000", "42000,39000") * 2):
+            pass
+        self.assertEqual(sum("promised 39 of the 41 GB" in s and "editor holds 38 GB" in s for s in self.said), 1, self.said)
+        self.assertIn("most promised memory, MB: 40000", monitor.describe_last_recording(self.temp.name))
+
     def test_a_lock_of_the_screen_is_noted_with_its_time(self):
-        with self.watch(CALM + CALM.replace(",0\n", ",1\n") + CALM):
+        with self.watch(CALM + CALM.replace(",0,65000", ",1,65000") + CALM):
             pass
         text = monitor.describe_last_recording(self.temp.name)
         self.assertIn("screen locked at", text)
         self.assertIn("screen unlocked at", text)
 
     def test_a_card_that_tells_no_heat_is_recorded_all_the_same(self):
-        with self.watch("9000,16384,73,,,,20000,1,9000,0\n"):
+        with self.watch(f"9000,16384,73,,,,20000,1,9000,0,{ENOUGH}\n"):
             pass
         self.assertEqual(self.said, ["The card used at most 8.8 GB."])
 
