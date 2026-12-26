@@ -54,7 +54,7 @@ What should hold: **a person holds up from every side and at every step, and bel
 - **Clothes follow the body.** They keep a small gap, hang from what carries them and fold where the body bends. Look at them in the middle of a step, because everything fits at rest.
 - **The planted foot stands still.** Measure how fast it moves backwards under the body, and set the pace of the animation so that this equals the speed of the walk. Otherwise people skate.
 
-*For example: a MetaHuman's body was taken out of the engine, clothes were cut around its measured sections, and the result was used for walkers, riders and bystanders. At 1.75 m/s its foot moved at 1.89 m/s, so the animation was played at 0.93 of its speed. This carried at walking distance. Up close a blind reviewer still called the people modelled: the hair, the skin and the way the arms hang are open.*
+*For example: a MetaHuman's body was taken out of the engine, clothes were cut around its measured sections, and the result was used for walkers, riders and bystanders. At 1.75 m/s its foot moved at 1.89 m/s, so the animation was played at 0.93 of its speed. This carried at walking distance. A blind reviewer still called the people modelled: the hair, the skin and the way the arms hang are open.*
 
 **Limit:** read the licence of a character before its body leaves the engine. The files stay out of this repository, and nobody's face is used without their yes.
 
