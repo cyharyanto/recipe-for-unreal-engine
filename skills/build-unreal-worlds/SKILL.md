@@ -94,6 +94,8 @@ Work through ground, buildings, boundaries, planting, props, light and sound. Af
 
 As soon as the first detailed pieces stand, render a preview walk with `scripts/film.py`. It takes about a minute and passes close to nearly everything.
 
+**Let fresh eyes see it at that point too,** on three or four stills, while a wrong direction is still cheap to change. That is the first round of step 6. From then on, work through what they name before you add new things, and look at the same place again after each repair. Hours of new work on top of an unseen fault carry the fault along.
+
 `references/building.md` tells how the pieces are made and what goes wrong.
 
 ### 6. Let fresh eyes judge

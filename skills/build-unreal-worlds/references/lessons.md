@@ -53,6 +53,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | The step after the render can be the slow one, and nobody looks at it. Finishing one 4K frame in two formats took 11 seconds on a busy computer, for 1,735 frames. One number of a larger kind had doubled the size of the whole picture, and masks that never change were made anew for each frame. A trial with one frame would have told. | Live |
 | A rule works where everybody reads it. The guide on setting up said to keep work out of `/tmp`. Two research helpers had been given `AGENTS.md`, which did not say so, and their own program told them to use a scratch folder there. The person noticed. Now `AGENTS.md` says it. | Read, in the record of the session |
 | Old frames that stay in a folder pass for new ones. Twice a finished take was judged by pictures of the one before. | Live |
+| A review that comes late judges hours at once. After a first review had found every render, a session built people, traffic and planting for four hours before it asked again. All six pictures were found, as surely as before: the windows of the cars, the far trees and the flowers gave them away. | Read, in the record of the session |
 | Walk tests with real key presses find what traces miss, such as a walker who climbs loose stones. | Live |
 | A test must stop the job when it fails. A filtered log once hid a refused import, and the next test passed against the old wall. | Live |
 | An agent stops where its guide says stop. One was asked to go on until somebody from the place would recognise it. A blind review found all of its pictures, and it reported that and ended its turn, as the guide told it to. The film after that went out without a second review. Later it asked before it looked whether a tool was there, and before it switched on a part of the engine in its own project. Now the guide says when to go on. | Read, in the record of the session, after the person noticed |
@@ -77,6 +78,7 @@ What holds, and how it is known. **Live** means seen happening here. **Read** me
 | `git add -A` once took 1.9 GB of downloads into a commit. Ignore the heavy folders before the first commit. | Live |
 | Unreal hides pieces of a thing that its material has moved far, unless `max_world_position_offset_displacement` says how far that is. Its own source names this cure. With the limit set, 55 frames that had shown holes had none. | Read, then live |
 | The film renderer looks clearly better than the live view, at about two frames a second. | Live |
+| A material that does not compile stops nothing. One was broken by one small mistake in its code, and the script that made it reported success. Half an hour later a render of some 1,500 frames crept along at four in two and a half minutes, and the log had named the material over a hundred times. Whether it also caused the slowness is open. | Read, in the log of the session |
 
 ## Licences
 

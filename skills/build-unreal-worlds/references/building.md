@@ -22,6 +22,7 @@
 - One shared surface material with tint, dirt, lichen and polish from the vertex colours goes a long way.
 - Give each thing its own material. A lantern that borrowed the shop window's glass showed a tiny painted room.
 - Nanite draws solid surfaces. See-through glass goes in a small mesh of its own.
+- After you write or change a material, see it in a picture and look for `Failed to compile Material` in the project's newest `Saved/Logs`. The script that made it can end well while the material is broken.
 - Measure colour against the reference pictures: hue and saturation of the sky and the grass. Generated grass tends to be too saturated.
 
 ## Planting
