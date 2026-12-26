@@ -8,6 +8,7 @@
   uv run film.py render NAME preview   a draft in game quality, nearly as fast as it plays: for movement, story and timing
   uv run film.py spot NAME SECOND...   those moments in full quality and cut into close views: for every part
   uv run film.py render NAME [SIZE]    the film itself, about two frames a second at 1920; 3840 gives 4K and takes some four times as long
+  uv run film.py stop NAME           end a render early; the editor stays open. For close views the name is NAME_spot
   uv run film.py sheet NAME          a contact sheet with both formats side by side
   uv run film.py encode NAME WORLD   both films, copies under 30 MB for sending, and the credits; NAME+NAME joins shots with cuts
   uv run film.py check               size, length, sound, black or frozen frames, and things that pop in or out
@@ -23,7 +24,7 @@ import sys
 from command_line import run_command, take_option
 from filming.camera import plan_camera
 from filming.cutting import encode_films, find_film_faults, save_contact_sheet
-from filming.rendering import DRAFT, FULL, CameraPath, render_close_views, render_shot
+from filming.rendering import DRAFT, FULL, CameraPath, render_close_views, render_shot, stop_render
 
 
 def plan_and_place_path(project, world, plan="film.json"):
@@ -58,6 +59,7 @@ COMMANDS = {
     "path": plan_and_place_path,
     "render": render_frames,
     "spot": render_spots,
+    "stop": stop_render,
     "sheet": save_contact_sheet,
     "encode": encode_shots,
     "check": report_film_faults,

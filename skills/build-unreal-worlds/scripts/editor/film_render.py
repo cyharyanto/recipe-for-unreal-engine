@@ -1,7 +1,7 @@
 """Films the camera path into numbered pictures. It returns at once; the file done.txt appears at the end and says whether it went well.
 
 ARGS: output folder, size of the square picture, samples per frame, then frames START END, or 'stills' and a list of frames.
-Older pictures in the folder are removed first."""
+A file called stop.txt in the folder ends this render early. Older pictures in the folder are removed first."""
 
 import builtins
 import os
@@ -24,7 +24,7 @@ def empty_folder():
     """A shorter take must not keep the end of a longer one."""
     os.makedirs(folder, exist_ok=True)
     for name in os.listdir(folder):
-        if name == "done.txt" or name.endswith(".png"):
+        if name in ("done.txt", "stop.txt") or name.endswith(".png"):
             os.remove(f"{folder}/{name}")
 
 
@@ -51,7 +51,18 @@ def add_job(queue, first, end):
         variables.add_or_update_console_variable(name, value)
 
 
+def stop_when_asked(seconds):
+    """Looks every two seconds. The editor calls this while it draws, because nobody can send it a script during a render."""
+    waited[0] += seconds
+    if waited[0] > 2:
+        waited[0] = 0.0
+        if os.path.exists(folder + "/stop.txt"):
+            os.remove(folder + "/stop.txt")
+            executor.cancel_all_jobs()
+
+
 def report_end(_, went_well):
+    unreal.unregister_slate_post_tick_callback(watch)
     with open(folder + "/done.txt", "w") as file:
         file.write(str(went_well))
 
@@ -65,5 +76,7 @@ for first, end in ranges:
 executor = unreal.MoviePipelinePIEExecutor(subsystem)
 executor.on_executor_finished_delegate.add_callable_unique(report_end)
 builtins._running_film = (executor, report_end)  # held here, or Python lets go of both before the film is done
+waited = [0.0]
+watch = unreal.register_slate_post_tick_callback(stop_when_asked)
 subsystem.render_queue_with_executor_instance(executor)
 print("started", ranges)

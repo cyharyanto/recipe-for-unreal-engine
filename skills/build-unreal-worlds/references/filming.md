@@ -13,7 +13,7 @@ uv run scripts/film.py check
 - **Three stages, and the long render comes last.** The *draft* answers for movement, story, light and timing. The *spot check* answers for every part, at each moment where the camera rests. The *final* runs once, when both have passed and the person is content.
 - **One camera, two formats.** The camera is square. The wide and the tall film are cut from the same frames, so they show the same moment. **Look at every rest in each format.** What stands in the middle of the tall picture may lie below the edge of the wide one.
 - **Plan in seconds and metres.** In `film.json`, `path` says where the walker is and `look` what they look at. A calm walk is about 1 to 1.4 m/s, with a pause where there is something to see.
-- **Know early how long it takes.** `render` tells every minute how long the rest takes. When that is far more than a small trial promised, end the render with Esc in the editor and find out why.
+- **Know early how long it takes.** `render` tells every minute how long the rest takes. When that is far more than a small trial promised, end the render with `film.py stop NAME` and find out why.
 - **Every material compiles before a long render.** Unreal goes on without one that does not, and draws something plain in its place. It names it only in its log. `render` and `spot` read that log and stop at the first one, so a `spot` of the places with new materials is the cheap way to know.
 - **The path is tested in the level.** `path` puts the eye 1.65 m above the real ground and reports anything that a shoulder would hit.
 - **Spend the time on what is good.** Turn towards the strongest view, and pass the weakest one quickly.
