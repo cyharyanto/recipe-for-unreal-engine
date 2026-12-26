@@ -148,6 +148,32 @@ class Scripts(InAProject):
         self.assertEqual(result.output.strip(), "E:/Worlds/Mine/ E:/Worlds/Mine/Intermediate/World/ ['1', 'b'] View_")
 
 
+class Memory(InAProject):
+    def windows(self, promised_gb):
+        """A pretended Windows with 64 GB of memory, which can promise 120."""
+
+        def tell(whole):
+            whole._obj[1:5] = [int(gb * 2**30) for gb in (64, 20, 120, 120 - promised_gb)]
+
+        def tell_own(_, own, size):
+            own._obj[9] = 95 * 2**30
+
+        kernel = mock.MagicMock(GlobalMemoryStatusEx=tell, K32GetProcessMemoryInfo=tell_own)
+        kernel.GetCurrentProcess.return_value = 1
+        return mock.patch("ctypes.windll", mock.Mock(kernel32=kernel), create=True)
+
+    def test_every_script_tells_when_the_memory_runs_out_and_only_then(self):
+        for promised_gb, told in ((119, True), (60, False)):
+            with self.windows(promised_gb), contextlib.redirect_stderr(io.StringIO()) as beside:
+                self.assertFalse(self.ask(PretendedEditor(), "run", str(self.script)))
+            self.assertEqual("promised 119 of the 120 GB" in beside.getvalue() and "holds 95 GB" in beside.getvalue(), told)
+
+    def test_a_script_runs_where_memory_cannot_be_asked(self):
+        with contextlib.redirect_stderr(io.StringIO()) as beside:
+            self.assertFalse(self.ask(PretendedEditor(), "run", str(self.script)))
+        self.assertEqual(beside.getvalue(), "")
+
+
 class Replies(unittest.TestCase):
     def test_a_reply_is_found_plain_or_among_events_and_a_cut_off_one_counts_as_none(self):
         self.assertEqual(control_server.reply_in("Content-Type: application/json", '{"result": 1}'), {"result": 1})

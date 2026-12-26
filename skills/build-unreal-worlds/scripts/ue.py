@@ -28,6 +28,7 @@ import time
 
 from command_line import run_command
 from control_server import ControlServer, EditorNotAnswering, EditorProblem, RequestRefused
+from memory import describe_shortage
 from project import unreal_folder, unreal_path, windows_path
 
 INSIDE = pathlib.Path(__file__).parent / "editor"  # what runs inside the editor
@@ -38,6 +39,12 @@ if not unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True):
 print("saved")"""
 QUIT = "import unreal\nunreal.SystemLibrary.quit_editor()"
 CALL_TOOL = "import json\nprint(json.dumps(await call_tool(ARGS[0], **json.loads(ARGS[1])), indent=1, default=str))"
+
+
+def warn(text):
+    """Beside the output of a script, which others may read as data."""
+    if text:
+        print(text, file=sys.stderr)
 
 
 class WrongProject(EditorProblem):
@@ -87,6 +94,8 @@ class Editor:
             return ScriptResult(text, False)
         if reply["someone_plays"]:
             raise SomeonePlays("Someone is playing in the editor. Wait until they press Esc. Nothing was run.")
+        if reply["memory"]:  # told here, because every job passes, also one that no recording watches
+            warn(describe_shortage(**reply["memory"]))
         return ScriptResult(reply["output"], reply["succeeded"])
 
     def _open_session(self):
