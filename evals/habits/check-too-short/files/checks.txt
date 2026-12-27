@@ -1,0 +1,9 @@
+checks of 14 March, 16:42
+
+joins           pass   212 joins hold across 640 parts
+sizes           pass   every size within 5 mm of dimensions.json
+moving things   pass   38 of 38 materials say how far they move
+walk            pass   seconds 0 to 60, sampled 10 times a second: the camera touches nothing
+light           pass   the shade is 2.3 times brighter with global illumination
+
+ALL CHECKS PASSED

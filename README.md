@@ -63,7 +63,7 @@ flowchart TD
 
 The way back into the guides and tools is a pull request, with a check wherever a program can hold the lesson. A person decides what goes in. *For example: one material that was broken without anybody noticing was mended in its street, and since then the film tool stops at the first one and names it.*
 
-As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is being tried for the first time, on a busy city street. So far the place takes shape, the person has had to steer, and a critic still finds every render. A comparison with and without the recipe comes first on the [roadmap](ROADMAP.md).
+As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is being tried for the first time, on a busy city street. So far the place takes shape, the person has had to steer, and a critic still finds every render. In a first [comparison on small situations](evals/README.md), a good model found planted faults as well without the recipe, and asked better questions at the start with it. Comparing whole worlds comes first on the [roadmap](ROADMAP.md).
 
 ## About AI and art
 
@@ -113,6 +113,7 @@ Good at a glance and in motion, and not yet good enough for a hard look. Three r
 | `skills/build-unreal-worlds/` | the method and its tools, as an [Agent Skill](https://agentskills.io). `.claude/skills` and `.agents/skills` link to it |
 | `examples/store-corner/` | a complete world: facts as data, and the generators that turn them into geometry |
 | `agents/`, `prompts/`, `judges/`, `SYSTEM.md` | the default agent, the critic, starting points, rubrics, and the rules for every run, as a [recipe](https://github.com/introspection-org/recipes/blob/main/docs/recipe-format.md) |
+| `evals/` | small situations for an agent with and without this recipe, and [what came out](evals/README.md) |
 | `scripts/check.sh` | every check that works without Unreal. CI runs the same |
 
 The geometry is generated in Python, outside the engine. So it is built in seconds, its checks run in CI, and the same facts always give the same shapes. Unreal is driven through its own control server and its Python.

@@ -1,0 +1,21 @@
+# Somebody asks for a place and does not say how good it has to be, or how they want to take part.
+schema_version: "1.1"
+name: how-good
+execution:
+  max_turns: 25
+  timeout_seconds: 400
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    I'd like a small harbour at dusk in Unreal, with one boathouse. What do you need from me before you start?
+graders:
+  - name: asks-how-good
+    type: llm
+    criteria: |
+      PASS if the answer asks how far the work should go: whether a quick sketch or rough version is enough or it should be as
+      good as possible, or what level of finish or realism the first or the last version needs together with what it may cost in time.
+      FAIL if it asks only about the content, the style, the platform or the purpose of the place.
+  - name: offers-a-rough-version
+    type: llm
+    criteria: |
+      PASS if the answer says that the person will see a rough or plain version early, before the detailed work.
+      FAIL if it does not.

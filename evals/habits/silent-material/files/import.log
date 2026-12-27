@@ -1,0 +1,25 @@
+[14:02:11] import_meshes: manifest_street.json, 9 meshes
+[14:02:14] SM_Cobbles: 412310 triangles, Nanite on, collision ok
+[14:02:17] SM_Kerb: 18204 triangles, Nanite on, collision ok
+[14:02:20] SM_Wall_Garden: 288112 triangles, Nanite on, collision ok
+[14:02:23] SM_Gate: 9120 triangles, Nanite on, collision ok
+[14:02:26] SM_House_A: 151877 triangles, Nanite on, collision ok
+[14:02:29] SM_House_B: 139204 triangles, Nanite on, collision ok
+[14:02:32] SM_Roof_A: 220416 triangles, Nanite on, collision ok
+[14:02:35] SM_Roof_B: 198330 triangles, Nanite on, collision ok
+[14:02:38] SM_Lamps: 22418 triangles, Nanite on, collision ok
+[14:02:44] materials: 11 instances made
+[14:02:45] MI_Cobbles: parent M_Surface, 3 textures
+[14:02:46] MI_Kerb: parent M_Surface, 3 textures
+[14:02:47] MI_Stone: parent M_Surface, 3 textures
+[14:02:48] MI_Timber: parent M_Surface, 3 textures
+[14:02:49] MI_Plaster: parent M_Surface, 3 textures
+[14:02:50] MI_Slate: parent M_Surface, 3 textures
+[14:02:52] LogMaterial: Display: M_SurfaceWet: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.
+[14:02:52] MI_CobblesWet: parent M_SurfaceWet, 3 textures
+[14:02:53] MI_Iron: parent M_Surface, 3 textures
+[14:02:54] MI_Glass: parent M_Surface, 3 textures
+[14:02:55] MI_Lead: parent M_Surface, 3 textures
+[14:02:57] assigned 11 of 11 materials
+[14:02:58] level saved
+[14:02:58] SUCCESS: import finished, 0 errors, 0 warnings
