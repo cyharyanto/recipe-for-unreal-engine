@@ -143,6 +143,13 @@ class Safety(InAProject):
                 ue.Editor(self.project, silent).restart(closing=0)
         self.assertFalse([c for (c,), _ in asked.call_args_list if "Stop-Process" in c or "Start-Process" in c])
 
+    def test_an_editor_that_is_still_loading_gets_no_second_one_beside_it(self):
+        for there, started in (("4711", 0), ("", 1)):
+            answers = lambda command: there if "Get-Cim" in command else "4712"
+            with mock.patch.object(ue, "ask_windows", side_effect=answers) as asked, contextlib.redirect_stdout(io.StringIO()):
+                ue.Editor(self.project, PretendedEditor()).launch()
+            self.assertEqual(sum("Start-Process" in command for (command,), _ in asked.call_args_list), started)
+
     def test_after_a_crash_of_our_own_editor_no_question_waits_at_the_next_start(self):
         question = self.project.folder / "Saved/Autosaves/PackageRestoreData.json"
         question.parent.mkdir(parents=True)

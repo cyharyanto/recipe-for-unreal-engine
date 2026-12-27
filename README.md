@@ -18,9 +18,21 @@ You describe a place. Your AI assistant plans it with you, builds it in Unreal E
 - **Your own editor stays yours.** The assistant works in an editor window of its own, and waits while somebody plays.
 - **It tells you what still looks fake,** what it has only estimated, and what nobody has tested.
 
-It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed, seen by a person, an ant or an eagle, from one quiet corner to a whole city that you can get lost in. Today it has finished one corner and filmed it twice, and an agent new to the project is building a second place. [ROADMAP.md](ROADMAP.md) shows what comes next.
+It is meant to grow into a recipe for any world: architecture, films and games, real or dreamed, seen by a person, an ant or an eagle, from one quiet corner to a whole city that you can get lost in. Today it has finished one corner and filmed it twice, and an agent new to the project has finished a second place, a city street with a crowd. [ROADMAP.md](ROADMAP.md) shows what comes next.
 
 Everything learned on the way is here, mistakes included. Take it, and build something bigger than we did.
+
+## The second place: a morning in Jakarta
+
+![A porridge cart with customers on red and blue stools, motorcycles waiting at the lights beside it, and towers behind](docs/images/jakarta-porridge.jpg)
+
+*Bundaran HI, the roundabout in the middle of Jakarta. An agent that had never seen this project built it with the recipe, and a person who knows the place told it what was not right yet.*
+
+| Up from the trains | The roundabout | Breakfast on the pavement |
+|---|---|---|
+| ![People come up the steps of an underground station beside a row of shops](docs/images/jakarta-station.jpg) | ![Two people photograph a fountain across a road full of motorcycles, with a column wrapped in scaffolding behind it](docs/images/jakarta-roundabout.jpg) | ![Customers sit at a food stall under a red and white umbrella while traffic passes](docs/images/jakarta-breakfast.jpg) |
+
+These are frames of a film of four minutes, a walk from the station to the old hotel. More than a hundred people and hundreds of vehicles are on their way in it. It took 57 hours on one computer from the first message to the finished film, and for 12 of them nothing ran. The statue on the column is covered on purpose: its banner says that it waits for permission.
 
 ## What this adds to Unreal
 
@@ -63,7 +75,7 @@ flowchart TD
 
 The way back into the guides and tools is a pull request, with a check wherever a program can hold the lesson. A person decides what goes in. *For example: one material that was broken without anybody noticing was mended in its street, and since then the film tool stops at the first one and names it.*
 
-As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is being tried for the first time, on a busy city street. So far the place takes shape, the person has had to steer, and a critic still finds every render. In a first [comparison on small situations](evals/README.md), a good model found planted faults as well without the recipe, and asked better questions at the start with it. Comparing whole worlds comes first on the [roadmap](ROADMAP.md).
+As the tools get better, the same discipline can build better worlds. It has now carried an agent that had never seen this project to a finished place, once, on a busy city street. The person had to steer all the way, and critics still found every render. In a first [comparison on small situations](evals/README.md), a good model found planted faults as well without the recipe, and asked better questions at the start with it. Comparing whole worlds comes first on the [roadmap](ROADMAP.md).
 
 ## About AI and art
 
@@ -106,6 +118,10 @@ To see the example first, follow [its page](examples/store-corner/README.md).
 
 Good at a glance and in motion, and not yet good enough for a hard look. Three reviewers were shown pictures of the corner mixed with real photographs, and they found every render. What gave it away most was the hill. The [list of what still looks fake](examples/store-corner/README.md#how-believable-is-it) is part of the example, and so are the [lessons](skills/build-unreal-worlds/references/lessons.md), mistakes included.
 
+In Jakarta, reviewers knew the place at once, and found every render in each blind test, at least 95% sure. The finished film itself has had no blind test. Hair that sits like a cap, thick headscarves, people who hold one pose and thin, tidy traffic give it away.
+
+**What is missing most is not control of the engine.** In that street the agent could work Unreal. What it lacked was the eye that notices, the craft of hair, cloth and people, and a quick way from a remark to the next look. A person saw a broken kerb that 55 checks and three rounds of reviewers had passed. A larger graphics card would allow more pixels and a denser crowd, and the hair would still sit like a cap. This is our reading of one street.
+
 ## For technical users
 
 | Folder | What it is |
@@ -125,6 +141,8 @@ Reports and pull requests are welcome, from people and their agents alike. [CONT
 ## Thanks
 
 The scans and textures of the example come from [Poly Haven](https://polyhaven.com), which gives them to everyone under CC0. Powered by Poly Haven. The authors are listed in [`assets.csv`](examples/store-corner/assets.csv).
+
+The street in Jakarta follows map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. Its people are MetaHumans by Epic Games in clothes made in code, and many of its textures, trees and props come from Poly Haven. Buildings, vehicles, signs and sound were made in code. The names and buildings belong to their owners, who have no part in this. The world itself stays with the person who had it built.
 
 This is an unofficial project. Unreal and Unreal Engine are trademarks of Epic Games, which has no part in it. No file of Epic's is in this repository.
 

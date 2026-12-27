@@ -469,9 +469,11 @@ class Scene:
 
 
 def read_shape(file, scale):
+    """Unreal lists the corners of a triangle the other way round than the rest of this file expects. Read as they are, every
+    surface would look inwards, and a sign would be judged by its back."""
     raw = np.fromfile(file, np.int32)
     points, triangles = raw[:2]
-    corners = raw[2 + 3 * points :].reshape(triangles, 3)
+    corners = raw[2 + 3 * points :].reshape(triangles, 3)[:, ::-1]
     return Shape(raw[2 : 2 + 3 * points].view(np.float32).reshape(-1, 3).astype(float)[corners] / scale)
 
 

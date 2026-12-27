@@ -37,7 +37,7 @@ Where a program can hold a standard, let it. Text is for what needs judgement.
 
 Files, commit messages, pull requests, issues and logs are public and permanent.
 
-- A person's own worlds, references and recordings stay with them. Bring the general lesson, and examples made for this repository.
+- A person's own worlds, references and recordings stay with them. Bring the general lesson, and examples made for this repository. A picture of such a world comes in when its owner asks for it, with its credits.
 - Keep personal paths, names, credentials and generated tokens out.
 - What a session learns about building worlds belongs in the skill's [lessons](skills/build-unreal-worlds/references/lessons.md), through a pull request, where everyone can read it.
 - A contributor's `Signed-off-by` line is a promise that a person makes. Leave it for them, and remind them of it. [CONTRIBUTING.md](CONTRIBUTING.md) says what it means.
@@ -61,7 +61,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 
 6. **Review your own change** before anyone else reads it. Look for errors, for ways around these standards, and for what can be simpler.
 7. **Open the pull request** when the person you work with has agreed to publish it. Use the template, in their voice. The title is a [Conventional Commit](https://www.conventionalcommits.org), such as `feat: film a walk in two formats`. Every pull request is squashed into one commit, with its title as the subject and its text as the message, so write it for someone who reads `git log` in a year: plain paragraphs and lists, free of tables, pictures, HTML and leftover template comments. Keep it true until the merge.
-8. **The person merges.**
+8. **The person merges.** What is pushed after that stays on its branch, and nobody is told. So look afterwards whether `main` holds all that the text promises, and bring what came too late in a new pull request.
 
 ## What a change has to respect
 
