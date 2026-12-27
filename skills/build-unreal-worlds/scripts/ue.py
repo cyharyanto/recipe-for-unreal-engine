@@ -65,9 +65,13 @@ class ScriptResult:
     succeeded: bool
 
 
+def ask_windows(command):
+    return subprocess.check_output(["powershell.exe", "-NoProfile", "-Command", command], text=True, cwd="/mnt/c").strip()
+
+
 class Editor:
     def __init__(self, project, server=None):
-        self.project = project
+        self.project, self.started = project, None  # the process of the editor that was started here
         self._server = server or ControlServer(project.port, project.requests)
 
     # The one way in: whatever changes something in the editor passes through run_script.
@@ -149,8 +153,44 @@ class Editor:
         options = f"'-ModelContextProtocolStartServer','-ModelContextProtocolPort={self.project.port}','-nosplash'"
         file = windows_path(self.project.unreal_file)
         start = f"(Start-Process -PassThru '{program}' -ArgumentList '\"{file}\"',{options}).Id"
-        process = subprocess.check_output(["powershell.exe", "-NoProfile", "-Command", start], text=True, cwd="/mnt/c").strip()
-        print("Editor started, process", process)
+        self.started = int(ask_windows(start))
+        print("Editor started, process", self.started)
+
+    def processes(self):
+        """Every editor with this project, also one that hangs or is still closing."""
+        file = windows_path(self.project.unreal_file).lower().replace("'", "''")
+        ours = f"$_.CommandLine -and $_.CommandLine.ToLower().Replace('/', '\\').Contains('{file}')"
+        editors = "Get-CimInstance Win32_Process -Filter \"Name='UnrealEditor.exe'\""
+        return [int(number) for number in ask_windows(f"{editors} | Where-Object {{ {ours} }} | ForEach-Object {{ $_.ProcessId }}").split()]
+
+    def restart(self, closing=200, starting=900):
+        """Saves, closes the editor and starts it afresh. One that hangs is ended only when it was started here."""
+        crashed = not self.is_open()
+        if not crashed:
+            self.save_and_quit()
+        until = time.monotonic() + closing
+        while left := self.processes():
+            if time.monotonic() > until:
+                if left != [self.started]:
+                    raise EditorNotAnswering(
+                        f"An editor with this project does not close, process {left}. Close it, and give the command again."
+                    )
+                print(f"The editor hangs. Process {self.started} is ended.")
+                # It may have gone by itself in the meantime, which is no error.
+                ask_windows(f"Stop-Process -Id {self.started} -Force -ErrorAction SilentlyContinue; exit 0")
+                crashed = True
+            time.sleep(4)
+        if crashed and self.started:
+            self.set_aside_restore_question()
+        self.launch()
+        self.wait_until_ready(starting)
+
+    def set_aside_restore_question(self):
+        """After a crash Unreal asks at its next start which packages to restore, and waits for the answer. Here everything had been saved.
+        The question is only put aside: its list and the automatic copies stay in the folder."""
+        question = self.project.folder / "Saved/Autosaves/PackageRestoreData.json"
+        if question.exists():
+            question.replace(question.with_name("PackageRestoreData.after_crash.json"))
 
     def wait_until_ready(self, seconds=240):
         """Waits out a start. A wrong project or somebody who plays will not pass by waiting, so those are told at once."""

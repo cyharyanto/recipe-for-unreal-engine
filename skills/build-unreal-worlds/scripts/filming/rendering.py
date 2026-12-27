@@ -14,6 +14,11 @@ FULL, DRAFT = (1920, 12), (960, 1)  # size of the square frame, and samples per 
 CLOSE_VIEW_SAMPLES = 8
 PATIENCE = 90  # seconds: how long a render may take to end when it is asked to
 BROKEN_MATERIAL = "Failed to compile Material /"  # then its path, a dot, and its name again
+BEING_MADE = "_section"  # after the name of a shot: the folder that exists while the shot is rendered in sections
+
+
+class MaterialIsBroken(SystemExit):
+    """Trying again does not help. Somebody has to mend it."""
 
 
 class CameraPath:
@@ -58,7 +63,7 @@ class EditorLog:
         reports = whole_lines.decode("utf-8", "replace").split(BROKEN_MATERIAL)[1:]
         broken = sorted({"/" + report.split(".")[0] for report in reports})
         if broken:
-            raise SystemExit(
+            raise MaterialIsBroken(
                 f"Unreal cannot compile {', '.join(broken)} and draws a plain material instead. {self.file} says why. "
                 "Mend the material, and render again."
             )
@@ -78,7 +83,11 @@ def start_render(project, shot, size, samples, *which):
 
 def stop_render(project, shot):
     """Asks a render to end, and waits until it has. The editor stays open, and the frames so far stay in their folder."""
-    folder = project.film_work / shot
+    folder, section = project.film_work / shot, project.film_work / (shot + BEING_MADE)
+    if section.exists():
+        for each in (folder, section):  # the first tells that no other section starts, the second ends this one
+            (each / "stop.txt").touch()
+        return print(f"{shot} ends within moments, or as soon as the editor has started. The sections that are finished stay.")
     ended = folder / "done.txt"
     if not folder.exists() or ended.exists():
         return print(f"No render of {shot} is running.")

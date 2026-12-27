@@ -6,6 +6,7 @@ uv run scripts/film.py render draft preview    # game quality, nearly as fast as
 uv run scripts/film.py sheet draft
 uv run scripts/film.py spot draft 2 14.5 30    # these seconds in full quality, cut into close views; --size 2880 looks closer
 uv run scripts/film.py render take1            # about two frames a second; add 3840 for 4K
+uv run scripts/film.py render take1 --in-sections 20    # the same for a long film: a crash costs 20 seconds of it, and not the night
 uv run scripts/film.py encode take1 WORLD
 uv run scripts/film.py check
 ```
@@ -22,6 +23,19 @@ uv run scripts/film.py check
 - **Watch the first frames.** Plants and textures need time to load; the renderer warms up for that.
 - **The film looks better than the live scene,** because every frame gets twelve samples. Say so when you show it.
 - The sound is the world's own. Add footsteps only when they are good. For more than that, see the part on sound below.
+
+## A long film, rendered in sections
+
+**What should hold:** a crash costs one section, and nobody who watches the film can tell where the sections join.
+
+`render NAME --in-sections SECONDS` closes the project's editor and starts it again before each section, because an editor wears out. It keeps every section that is finished, tries again after a crash, and goes on where it ended when the same command is given again. It stops at once when a material is broken or somebody plays. `film.py stop NAME` ends it and keeps what is there.
+
+- **Everything that moves reads the clock of the film.** Unreal's own time starts from zero with every render. Flags, leaves, water and screens that follow it jump at each join. In a material, use `in_editor.film_clock(material)` in place of the node `Time`, and keep people and traffic inside the film's own sequence. The tool names the materials that still keep a time of their own before it renders the first section. A world from before this change gets it for its plants with `import_scans.py remake`.
+- **What simulates cannot be joined.** Cloth, hair and sparks that Unreal works out from one frame to the next begin anew. Move them by a function of time, or put the join where they are out of the picture.
+- **The first pictures after a start are thrown away.** Shapes are coarse in them and people stand in their rest pose, so each section begins half a second early.
+- **Look at the joins before the long night.** Render a draft of the whole film with `preview --in-sections`, and look at the last picture of each section beside the first of the next. Look at the one part of the picture that moves the most.
+- **Between two runs of one film the scene stays as it is.** The tool refuses frames that are older than the camera path or have another size. It cannot see that a wall was moved.
+- **Choose the length by what you can spare.** Each section costs a start of the editor and the loading of the world, some minutes in a large one. A section of half an hour's rendering keeps that share small.
 
 ## How the camera moves
 

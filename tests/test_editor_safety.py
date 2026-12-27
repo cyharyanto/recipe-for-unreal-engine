@@ -130,6 +130,37 @@ class Safety(InAProject):
         self.assertIn("stays open", str(self.ask(there, "quit")))
         self.assertEqual(there.done, ["save"])
 
+    def test_a_restart_leaves_alone_who_plays_and_what_it_did_not_start(self):
+        windows = mock.patch.object(ue, "ask_windows", side_effect=lambda command: "4711" if "Get-Cim" in command else "")
+        with windows as asked, mock.patch("ue.time.sleep"), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(ue.SomeonePlays):
+                ue.Editor(self.project, PretendedEditor(playing=True)).restart()
+            asked.assert_not_called()
+            silent = PretendedEditor()
+            silent.open_session = mock.Mock(side_effect=ue.EditorNotAnswering("no answer"))
+            with self.assertRaisesRegex(ue.EditorNotAnswering, "4711"):
+                ue.Editor(self.project, silent).restart(closing=0)
+        self.assertFalse([c for (c,), _ in asked.call_args_list if "Stop-Process" in c or "Start-Process" in c])
+
+    def test_after_a_crash_of_our_own_editor_no_question_waits_at_the_next_start(self):
+        question = self.project.folder / "Saved/Autosaves/PackageRestoreData.json"
+        question.parent.mkdir(parents=True)
+        question.write_text("{}")
+        there, running = PretendedEditor(), [4711]
+        there.open_session = mock.Mock(side_effect=[ue.EditorNotAnswering("it hangs"), ("session", {"projectFile": OURS})])
+
+        def windows(command):
+            if "Stop-Process" in command:
+                running.clear()
+            return "\n".join(map(str, running)) if "Get-Cim" in command else "4712"
+
+        editor = ue.Editor(self.project, there)
+        editor.started = 4711
+        with mock.patch.object(ue, "ask_windows", windows), mock.patch("ue.time.sleep"), contextlib.redirect_stdout(io.StringIO()):
+            editor.restart(closing=0)
+        self.assertEqual((editor.started, question.exists()), (4712, False))
+        self.assertEqual([f.name for f in question.parent.iterdir()], ["PackageRestoreData.after_crash.json"])
+
 
 class Scripts(InAProject):
     def test_a_failed_script_stops_the_job(self):

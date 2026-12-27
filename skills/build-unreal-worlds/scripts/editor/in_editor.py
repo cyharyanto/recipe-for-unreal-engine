@@ -14,6 +14,7 @@ WORLD_CONTENT = "/Game/World"  # everything that is built for this world lies be
 LEVEL = WORLD_CONTENT + "/World"
 MESHES, MATERIALS, TEXTURES = WORLD_CONTENT + "/Meshes", WORLD_CONTENT + "/Materials", WORLD_CONTENT + "/Textures"
 FILM_SEQUENCE = WORLD_CONTENT + "/Film/Walk"  # where the camera path lies as a Level Sequence
+FILM_CLOCK = MATERIALS + "/MPC_FilmClock"  # tells the materials at which second of the film a render began
 VIEW = "View_"  # the cameras of world.json's views carry this in front of their name
 
 
@@ -102,6 +103,40 @@ def add_code_node(material, code, inputs, returns="CMOT_FLOAT3", x=0, y=0):
     return node
 
 
+def film_clock(material, x=0, y=0):
+    """The seconds of the film, as a node, for everything in a material that moves or changes. Unreal's own node Time counts from the
+    start of each render. With it alone, flags, leaves and screens jump wherever two sections of a film join."""
+    if not assets.does_asset_exist(FILM_CLOCK):
+        start = unreal.CollectionScalarParameter()
+        set_properties(start, parameter_name="Start", default_value=0.0)
+        clock = load_or_create(FILM_CLOCK, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew)
+        clock.set_editor_property("scalar_parameters", [start])
+        assets.save_loaded_asset(clock)
+    since_start = add_node(material, "Time", x - 300, y)
+    start = add_node(material, "CollectionParameter", x - 300, y + 80, collection=unreal.load_asset(FILM_CLOCK), parameter_name="Start")
+    seconds = add_node(material, "Add", x, y)
+    for node, slot in ((since_start, "A"), (start, "B")):
+        materials.connect_material_expressions(node, "", seconds, slot)
+    return seconds
+
+
+def reads_film_clock(material):
+    nodes = materials.get_material_expressions(material.get_base_material())
+    collections = [n.get_editor_property("collection") for n in nodes if isinstance(n, unreal.MaterialExpressionCollectionParameter)]
+    return any(c and c.get_path_name() == object_path(FILM_CLOCK) for c in collections)
+
+
+def set_film_clock(seconds):
+    """Says at which second of the film the next render begins. Without a material that asks for it, there is nothing to set."""
+    if not assets.does_asset_exist(FILM_CLOCK):
+        return
+    clock = unreal.load_asset(FILM_CLOCK)
+    (start,) = clock.get_editor_property("scalar_parameters")
+    if start.get_editor_property("default_value") != seconds:
+        start.set_editor_property("default_value", seconds)
+        clock.set_editor_property("scalar_parameters", [start])
+
+
 # Metres. W: the point, O: the foot of the plant. The sway grows with height, and leaves flutter besides.
 WIND = """float t = Time; float3 p = W / 100.0; float h = max(p.z - O.z / 100.0, 0); float ph = dot(O.xy, float2(.013, .017));
 float gust = .55 + .45 * sin(t * .43 + p.x * .11 + p.y * .07) * sin(t * .19 + p.y * .05); float sway = Amp * gust * pow(h, 1.35) * (sin(t * Freq + ph) * .7 + sin(t * Freq * 2.3 + ph * 2) * .3 + .5);
@@ -135,6 +170,17 @@ def shows_time(material):
     base = material.get_base_material()
     nodes = materials.get_material_expressions(base) if base else []
     return any(isinstance(node, (unreal.MaterialExpressionTime, unreal.MaterialExpressionPanner)) for node in nodes)
+
+
+def materials_in_level():
+    """Every material that something in the open level wears, once, with one actor that wears it."""
+    worn_by = {}
+    for actor in actors.get_all_level_actors():
+        for component in actor.get_components_by_class(unreal.MeshComponent):
+            for material in component.get_materials():
+                if material:
+                    worn_by.setdefault(material, actor.get_actor_label())
+    return worn_by
 
 
 def ground_height(x, y, above, below, beside):

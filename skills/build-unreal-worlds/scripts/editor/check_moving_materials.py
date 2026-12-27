@@ -2,17 +2,9 @@
 A material that moves its points therefore says how far it can move them. Without that, pieces of the thing vanish at the far end of
 the movement. This looks at everything in the level and stops when a moving material does not say it. ARGS: none."""
 
-import unreal
 import in_editor
 
-
-worn_by = {}  # each material once, with one actor that wears it
-for actor in in_editor.actors.get_all_level_actors():
-    for component in actor.get_components_by_class(unreal.MeshComponent):
-        for material in component.get_materials():
-            if material:
-                worn_by.setdefault(material, actor.get_actor_label())
-moving = {material: actor for material, actor in worn_by.items() if in_editor.moves_its_points(material)}
+moving = {material: actor for material, actor in in_editor.materials_in_level().items() if in_editor.moves_its_points(material)}
 silent = {}
 for material, actor in moving.items():
     if in_editor.declared_reach(material) <= 0:
