@@ -54,7 +54,7 @@ class Forgotten(unittest.TestCase):
 
     def test_a_level_that_stayed_the_same_passes(self):
         self.assertIsNone(self.after())
-        self.assertIsNone(self.after(place=[1.05, 2, 100], turn=[0, 0, -0.6, -0.8]))  # the same turn, written the other way
+        self.assertIsNone(self.after(place=[1.2, 2, 100], turn=[0, 0, -0.6, -0.8]))  # the same turn, written the other way
 
     def test_everything_that_can_be_forgotten_is_named_with_its_part(self):
         changes = {

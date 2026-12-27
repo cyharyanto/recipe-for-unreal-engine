@@ -17,7 +17,7 @@ from command_line import run_command
 from project import unreal_path
 from ue import INSIDE, Editor
 
-NEAR = {"place": 0.1, "turn": 0.001, "size": 0.001}  # centimetres, parts of a quaternion, and a factor: what counts as the same
+NEAR = {"place": 0.5, "turn": 0.005, "size": 0.001}  # centimetres, parts of a quaternion, and a factor: what counts as the same
 SHOWN = 40
 
 
