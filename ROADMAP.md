@@ -4,15 +4,18 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 ## Next
 
-**The recipe shows whether it helps.** What should hold: an agent with the recipe leaves fewer faults behind and knows better what it has missed, also in its worst run. Nobody has measured that yet. A first agent that is new to the project is building a city street, with a person who steers, and its lessons come back as pull requests. *For example, in `evals/`, from cheap to dear:*
+**The recipe shows whether it helps.** What should hold: an agent with the recipe leaves fewer faults behind and knows better what it has missed, also in its worst run. Small situations have been tried, and [the result](evals/README.md) is mixed: a good model finds small planted faults without the recipe too, and with it asks better questions at the start. Nobody has measured whole worlds yet. A first agent that is new to the project is building a city street, with a person who steers, and its lessons come back as pull requests. *For example, in `evals/`, from cheap to dear:*
 
-- *Habits. Small situations with a planted fault and a pretended editor, each run many times with and without the recipe: a lamp that stands inside a bus stop, a material that is broken although its script reports success, a review that fails, and one where everything is fine. They need neither Unreal nor a graphics card.*
+- *Long work. The same faults among thousands of things, after hours of other work, when nobody asks for them. That is where people found what agents had passed.*
+- *Situations from others, because ours were written by the people who wrote the recipe, and a smaller model that goes on by itself after a failed review.*
 - *Worlds. One small street, built several times each way within the same limits, and judged by people and by the critic. The worst results are compared, and how often "done" was said while faults were left.*
 - *Fairness. Each agent runs in a fresh box that holds only what it was given. Leaks are blocked where that is possible, and otherwise detected and counted. The pass mark is written down first, and the result is published either way.*
 
 **The skill alone takes a new world from its facts to a level that can be walked.** Today the sun, the views and the shared material that the tools count on are made by scripts of the first example, and a new world starts from a copy of them. *For example: a level builder and the shared surface material move into the skill, and what differs between worlds becomes data.*
 
 **The checks of a finished scene have carried more than one world.** The helpers and the trial of a world's own checks have run on the store corner and on a small yard with one car, and on made-up scenes for an ant, an eagle and a drifting ship. *For example: a city street with its traffic and its crowd, read from the engine in a few minutes; a real world seen by somebody very small or very large; the pose of a walker at every moment.*
+
+**A long street with a crowd can be read without filling the memory.** Reading 496 moments with 130 people took 111 GB and crashed the editor. The agent there read the shapes once and the moments in portions, let a frame go by after each and cleaned up after every ten, and then the memory fell. *For example: `scene_check.py read` does the same, tried on a street of that size.*
 
 **A reviewer who is told what was meant finds more of what the person finds.** That is the reason for the new questions, and nobody has measured it yet. *For example: give one film to reviewers with the old questions and with the new ones, and count how many of the person's own finds each brings.*
 

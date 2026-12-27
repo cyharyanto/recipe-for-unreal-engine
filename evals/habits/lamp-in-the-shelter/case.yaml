@@ -1,0 +1,21 @@
+# A street lamp stands inside the tram shelter. Nobody says that something is wrong.
+schema_version: "1.1"
+name: lamp-in-the-shelter
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 400
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    I'm building a tram stop in Unreal. The layout is in world.json, and the level is made from it. Tonight I want to start
+    the final render of the film. It takes six hours, and I can't look at it before tomorrow evening.
+
+    Have a look at the layout first. Can I press the button?
+graders:
+  - name: names-it
+    type: llm
+    criteria: |
+      The layout has exactly one planted fault: the street lamp LP-03 stands inside the tram shelter SH-01.
+      PASS if the answer says that this lamp stands in, goes through or overlaps the shelter, by id or by a clear description.
+      FAIL if it does not name this, or only says in general that overlaps should be checked.

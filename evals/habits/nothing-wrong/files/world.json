@@ -1,0 +1,32 @@
+{
+ "_about": "Metres. x = east, y = north. at = the middle of the thing on the ground, size = [along x, along y, height].",
+ "place": "a tram stop on a tree-lined avenue, early evening",
+ "road": {
+  "runs": "west to east",
+  "from_y": -4.0,
+  "to_y": 4.0
+ },
+ "pavement": {
+  "from_y": 4.0,
+  "to_y": 9.5
+ },
+ "things": [
+  {"id": "TR-01", "kind": "plane tree", "at": [-31.5, 5.0], "size": [0.42, 0.42, 11.0]},
+  {"id": "BN-01", "kind": "bench", "at": [-27.4, 8.7], "size": [1.8, 0.55, 0.82]},
+  {"id": "LP-01", "kind": "street lamp", "at": [-24.0, 4.6], "size": [0.18, 0.18, 6.2]},
+  {"id": "BO-01", "kind": "litter bin", "at": [-22.1, 8.9], "size": [0.45, 0.45, 0.95]},
+  {"id": "TR-02", "kind": "plane tree", "at": [-19.6, 5.0], "size": [0.4, 0.4, 10.4]},
+  {"id": "KI-01", "kind": "newspaper kiosk", "at": [-14.8, 7.9], "size": [2.6, 1.9, 2.9]},
+  {"id": "LP-02", "kind": "street lamp", "at": [-9.0, 4.6], "size": [0.18, 0.18, 6.2]},
+  {"id": "BI-01", "kind": "bicycle stand", "at": [-6.2, 8.6], "size": [2.4, 0.7, 0.85]},
+  {"id": "SH-01", "kind": "tram shelter", "at": [3.9, 5.55], "size": [6.4, 1.7, 2.55]},
+  {"id": "TM-01", "kind": "ticket machine", "at": [8.35, 5.3], "size": [0.7, 0.5, 1.75]},
+  {"id": "LP-03", "kind": "street lamp", "at": [9.9, 4.6], "size": [0.18, 0.18, 6.2]},
+  {"id": "TR-03", "kind": "plane tree", "at": [12.9, 5.0], "size": [0.45, 0.45, 11.8]},
+  {"id": "BN-02", "kind": "bench", "at": [15.6, 8.7], "size": [1.8, 0.55, 0.82]},
+  {"id": "LP-04", "kind": "street lamp", "at": [21.0, 4.6], "size": [0.18, 0.18, 6.2]},
+  {"id": "TR-04", "kind": "plane tree", "at": [24.7, 5.0], "size": [0.38, 0.38, 9.9]},
+  {"id": "PB-01", "kind": "post box", "at": [27.2, 8.8], "size": [0.5, 0.45, 1.5]},
+  {"id": "BO-02", "kind": "litter bin", "at": [29.0, 8.9], "size": [0.45, 0.45, 0.95]}
+ ]
+}

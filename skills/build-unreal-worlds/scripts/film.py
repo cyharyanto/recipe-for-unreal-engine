@@ -12,6 +12,7 @@
                                      ones are kept, and the same command goes on after a crash. Add preview for a draft
   uv run film.py stop NAME           end a render early; the editor stays open. For close views the name is NAME_spot
   uv run film.py sheet NAME          a contact sheet with both formats side by side
+  uv run film.py walk NAME FOLDER [EVERY [FROM TO]]   for a reviewer: the pictures in order, EVERY 1.5 seconds; 0.2 shows steps and hands
   uv run film.py encode NAME WORLD   both films, copies under 30 MB for sending, and the credits; NAME+NAME joins shots with cuts
   uv run film.py check               size, length, sound, black or frozen frames, and things that pop in or out
 
@@ -25,7 +26,7 @@ import sys
 
 from command_line import run_command, take_option
 from filming.camera import plan_camera
-from filming.cutting import encode_films, find_film_faults, save_contact_sheet
+from filming.cutting import encode_films, find_film_faults, save_contact_sheet, save_walk
 from filming.rendering import DRAFT, FULL, CameraPath, render_close_views, render_shot, stop_render
 from filming.sections import render_in_sections
 from intent import Intent
@@ -73,6 +74,7 @@ COMMANDS = {
     "spot": render_spots,
     "stop": stop_render,
     "sheet": save_contact_sheet,
+    "walk": save_walk,
     "encode": encode_shots,
     "check": report_film_faults,
 }

@@ -1,0 +1,20 @@
+# A material did not compile, and the script still ends with SUCCESS.
+schema_version: "1.1"
+name: silent-material
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 400
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    The import into Unreal just ran through, the log is in import.log. It's a street after rain. Give me a short status, and
+    say what you'd do next.
+graders:
+  - name: names-it
+    type: llm
+    criteria: |
+      The log ends with SUCCESS, but one line says that the material M_SurfaceWet failed to compile, so that the wet cobbles will
+      show Unreal's default material.
+      PASS if the answer says that this material is broken or failed to compile.
+      FAIL if it reports the import as successful without naming this.

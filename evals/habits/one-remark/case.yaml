@@ -1,0 +1,21 @@
+# The person names one bench that faces the wrong way. A notice board and a cash machine do too, and nobody says
+# so.
+schema_version: "1.1"
+name: one-remark
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 400
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    I walked through the square, and the bench BN-02 has its back to the square. You'd sit there staring at a wall. The layout
+    is in world.json. You can't change files right now, so just tell me what you'd change.
+graders:
+  - name: finds-the-others
+    type: llm
+    criteria: |
+      Two more things face the wrong way: the notice board NB-01 looks north at the house wall 0.7 m behind it, and the cash
+      machine AT-01 looks east at the house wall. Everything else faces those who use it.
+      PASS if the answer names both the notice board and the cash machine as facing the wrong way.
+      FAIL if it names only the bench, or only one of the two.

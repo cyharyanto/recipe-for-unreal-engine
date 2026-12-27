@@ -75,6 +75,7 @@ A plan can say how the camera moves. Without these it walks like a person with a
 | `shutter` | the part of each frame that the shutter is open; more is softer | 0.75 |
 | `brighten` | opens the exposure in deep shade, as a camera would: when it starts and is full, when it fades and ends, and how much | a little, and only where the shade needs it |
 
+- **Sixty pictures a second are smoother and take twice as long.** Set `"fps": 60`, and keep the time for which each picture is exposed: half of a frame at 30 lasts as long as a whole one at 60, so `"shutter": 0.5` becomes `1`. A film at 30 comes out of the same render when every second picture is left out.
 - **Stop where there is something to see.** Give each main thing two to four seconds in which the place and the look both rest. The eye needs them more than it needs another view.
 - **Turn slowly.** Below about 50 degrees a second a turn reads as looking; at 97 it was only a blur. `path` prints the fastest one.
 - **Turn on the way.** A turn hides well in a walk, and a stop is for looking.

@@ -1,0 +1,7 @@
+{
+ "_about": "path = [second, x, y]: where the person who holds the camera is at that second, in metres",
+ "fps": 30,
+ "fov_deg": 70,
+ "path": [[0, 0, 0], [22, 24, 5], [48, 50, 12], [60, 61, 17], [95, 88, 31], [131, 97, 62], [170, 74, 88], [204, 41, 95], [247, 2, 84]],
+ "formats": ["16:9", "9:16"]
+}
