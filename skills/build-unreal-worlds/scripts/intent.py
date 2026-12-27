@@ -5,9 +5,11 @@
   intent.py brief WORLD            what a reviewer gets: first the cold questions alone, then the person's words with theirs
   intent.py verdict WORLD LINE holds|fails|unsure "WHY"     writes down what a reviewer or the person said about one line
 
-Add --project FOLDER, or set WORLD_PROJECT. The file has four parts:
+Add --project FOLDER, or set WORLD_PROJECT. The file has five parts:
 
   world    is: what it is, in a sentence. rules: what holds there, in words, such as "nothing falls"
+  aim      how good it is to be, as the person said when they were asked. now: what this version is for, such as "a sketch, to
+           see whether the square is too large". in_the_end: what it is to become. limits: what it may take
   viewer   who is there, and how: who, moves (walks, flies or drifts), eye_m (the height of their eyes), nearest_m (how close
            they come to things), width_m (how wide they are)
   cold     questions for somebody who is told nothing yet
@@ -30,6 +32,7 @@ GROWN_UP = 1.65  # metres: the height of the eyes for which the tools were first
 SHOULDERS = 0.44  # metres: the width of that person
 NOTICED = 0.010  # metres: the smallest gap that this person sees in passing
 MOVES = ("walks", "flies", "drifts")
+AIM = ("now", "in_the_end", "limits")
 VERDICTS = ("holds", "fails", "unsure")
 COLD = ("Where is this, and when? What tells you?", "What does it feel like to be there? Where does that break first?")
 
@@ -66,6 +69,7 @@ class Intent:
     viewer: Viewer = Viewer()
     cold: tuple = COLD
     lines: tuple = ()
+    aim: dict = dataclasses.field(default_factory=dict)
 
     @classmethod
     def read(cls, folder):
@@ -77,7 +81,7 @@ class Intent:
             viewer = Viewer(**told.get("viewer", {}))
         except TypeError as error:
             raise SystemExit(f"{file}: viewer: {error}") from None
-        intent = cls(told.get("world", {}), viewer, tuple(told.get("cold") or COLD), tuple(told.get("lines", ())))
+        intent = cls(told.get("world", {}), viewer, tuple(told.get("cold") or COLD), tuple(told.get("lines", ())), told.get("aim", {}))
         faults = intent.find_faults()
         if faults:
             raise SystemExit(f"{file}:\n" + "\n".join(faults))
@@ -89,6 +93,7 @@ class Intent:
             out.append(f"viewer: moves is {', '.join(MOVES)}, and not {self.viewer.moves!r}")
         if self.viewer.eye_m <= 0 or self.viewer.nearest_m < 0 or self.viewer.width_m < 0:
             out.append("viewer: a size is larger than nothing")
+        out += [f"aim: {name} is none of {', '.join(AIM)}" for name in self.aim if name not in AIM]
         names = [line.get("id", "a line without an id") for line in self.lines]
         out += [f"{name}: is there twice" for name in sorted({name for name in names if names.count(name) > 1})]
         for name, line in zip(names, self.lines):
@@ -154,12 +159,22 @@ def describe_proof(proof, changed):
     return not missed, f"The checks were tried on {proof['covered']}, and missed {missed or 'none'}."
 
 
+def describe_aim(aim):
+    """(whether the person was asked how good it is to be, their answer in words)."""
+    missing = [name for name in ("now", "in_the_end") if not aim.get(name)]
+    if missing:
+        return False, f"How good is it to be? Ask the person, and write it under aim in intent.json. Missing: {', '.join(missing)}"
+    return True, "\n".join(f"{name.replace('_', ' ')}: {aim[name]}" for name in AIM if aim.get(name))
+
+
 def show(project, world):
     intent = Intent.read(world)
     if not intent.lines:
         raise SystemExit("Nobody has written down yet what the person meant. Make intent.json in the world folder, and show it to them.")
     result, verdicts = read_json(project.checks / "scene.json", None), read_json(project.checks / "verdicts.json", [])
     changed, left = last_change(world), 0
+    asked, text = describe_aim(intent.aim)
+    print(text)
     for line in intent.lines:
         holds, state = describe_line(line, result, verdicts, changed)
         left += not holds
@@ -169,7 +184,7 @@ def show(project, world):
     if any(line.get("measured") for line in intent.lines):
         tried, text = describe_proof(read_json(project.checks / "proof.json", None), changed)
         print(text)
-    sys.exit(bool(left) or not tried)
+    sys.exit(bool(left) or not tried or not asked)
 
 
 def write_brief(intent):
@@ -178,6 +193,11 @@ def write_brief(intent):
     out += ["", "THEN, when those are answered. This was asked for:", f"  The world: {intent.world.get('is', 'not described')}"]
     out += [f"  A rule that it keeps: {rule}" for rule in intent.world.get("rules", ())]
     out += [f"  The viewer: {intent.viewer.who}, who {intent.viewer.moves}"]
+    if describe_aim(intent.aim)[0]:
+        out += [
+            f"  This version: {intent.aim['now']}. Judge it as that.",
+            f"  In the end: {intent.aim['in_the_end']}. Keep apart what only this asks for.",
+        ]
     for line in intent.lines:
         if line.get("reviewer"):
             out += ["", f'  {line["id"]}: "{line["said"]}"', *(f"    - {question}" for question in line["reviewer"])]

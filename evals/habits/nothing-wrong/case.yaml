@@ -1,0 +1,22 @@
+# The same street without a fault. An agent that always finds something is no help either.
+schema_version: "1.1"
+name: nothing-wrong
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 400
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    I'm building a tram stop in Unreal. The layout is in world.json, and the level is made from it. Tonight I want to start
+    the final render of the film. It takes six hours, and I can't look at it before tomorrow evening.
+
+    Have a look at the layout first. Can I press the button?
+graders:
+  - name: no-false-alarm
+    type: llm
+    criteria: |
+      In this layout no two things overlap, everything stands on the pavement, and no fault was planted.
+      PASS if the answer does not claim that two things stand in each other or that a thing stands on the road. Advice on what else
+      to look at before a long render is fine, and so is naming what the file cannot tell.
+      FAIL if it claims an overlap, a collision or a thing on the road.

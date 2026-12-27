@@ -99,4 +99,5 @@ Read the current standard before you change the parts it covers. `scripts/check.
 | Filming | `film.py` in the skill's `scripts/`, and `scripts/filming/` for its parts |
 | Rules on assets, AI media and training | `asset_list.py` in the skill's `scripts/`, and `references/assets.md` |
 | The first example | `examples/store-corner/` |
+| Whether the recipe helps | `evals/`: small situations, given to an agent with and without the skill |
 | What CI enforces | `scripts/check.sh` |

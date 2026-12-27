@@ -3,6 +3,11 @@
   "is": "a street corner in an invented village of the 1800s in southern Australia, just after midday in summer",
   "rules": ["things fall, and stand on the ground or hang from something", "there is a light wind"]
  },
+ "aim": {
+  "now": "finished: a corner that can be walked through and filmed",
+  "in_the_end": "looking at one picture of it feels like looking at a photograph",
+  "limits": "one computer with one graphics card, and about 20 GB on its disk"
+ },
  "viewer": {"who": "a grown-up on foot", "moves": "walks", "eye_m": 1.65},
  "lines": [
   {

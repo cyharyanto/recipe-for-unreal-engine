@@ -10,10 +10,10 @@
 
 You describe a place. Your AI assistant plans it with you, builds it in Unreal Engine, checks it, and shows it to you. You can walk through it, take pictures, or have a walk filmed.
 
-- **You decide what the world is.** The assistant asks one short round of questions, shows you plain grey shapes first, and finishes them once you like the proportions. Ask it to carry on by itself, and it does. It has opinions, says why, and leaves the choice to you. A real place keeps the names and landmarks that people know it by.
+- **You decide what the world is, and how good it has to be.** The assistant asks one short round of questions: a quick sketch to try an idea, or the best that your computer can do? Then it shows you rough versions early, from plain grey shapes to a first walk, and you say what is not yet as you meant it. It finishes the place once it is the right one. Ask it to carry on by itself, and it does. It has opinions, says why, and leaves the choice to you. A real place keeps the names and landmarks that people know it by.
 - **Your words are the measure.** The assistant writes down what you said and how it understood you, and holds the world against that to the end. A wish that nobody looks after yet is shown as such.
 - **Programs find what can be measured.** Every pipe reaches its gutter, nothing hangs in the air that should not, no car drives through a planter at any second of the walk, and a sign can be read by those it is meant for. The assistant writes these checks for your world, and the recipe breaks the scene in secret to see whether they notice.
-- **Fresh eyes judge the rest.** A critic who has not seen the work says where this is and how it feels, and then whether it is what you asked for. You hear the verdict, also when it is bad.
+- **Fresh eyes judge the rest.** A critic who has not seen the work goes through the walk picture by picture, as somebody who is there, and says where this is and how it feels, and then whether it is what you asked for. You hear the verdict, also when it is bad.
 - **It keeps going, and you know where it stands.** It works in rounds until the critic or you are satisfied. After each round it says what is done, what is not, and whether it is getting better. After three rounds it stops and asks, unless you set another limit. Say stop at any time, and it leaves everything saved and working.
 - **Your own editor stays yours.** The assistant works in an editor window of its own, and waits while somebody plays.
 - **It tells you what still looks fake,** what it has only estimated, and what nobody has tested.
@@ -63,7 +63,7 @@ flowchart TD
 
 The way back into the guides and tools is a pull request, with a check wherever a program can hold the lesson. A person decides what goes in. *For example: one material that was broken without anybody noticing was mended in its street, and since then the film tool stops at the first one and names it.*
 
-As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is being tried for the first time, on a busy city street. So far the place takes shape, the person has had to steer, and a critic still finds every render. A comparison with and without the recipe comes first on the [roadmap](ROADMAP.md).
+As the tools get better, the same discipline can build better worlds. Whether it also carries an agent that has never seen this project to a new place is being tried for the first time, on a busy city street. So far the place takes shape, the person has had to steer, and a critic still finds every render. In a first [comparison on small situations](evals/README.md), a good model found planted faults as well without the recipe, and asked better questions at the start with it. Comparing whole worlds comes first on the [roadmap](ROADMAP.md).
 
 ## About AI and art
 
@@ -113,6 +113,7 @@ Good at a glance and in motion, and not yet good enough for a hard look. Three r
 | `skills/build-unreal-worlds/` | the method and its tools, as an [Agent Skill](https://agentskills.io). `.claude/skills` and `.agents/skills` link to it |
 | `examples/store-corner/` | a complete world: facts as data, and the generators that turn them into geometry |
 | `agents/`, `prompts/`, `judges/`, `SYSTEM.md` | the default agent, the critic, starting points, rubrics, and the rules for every run, as a [recipe](https://github.com/introspection-org/recipes/blob/main/docs/recipe-format.md) |
+| `evals/` | small situations for an agent with and without this recipe, and [what came out](evals/README.md) |
 | `scripts/check.sh` | every check that works without Unreal. CI runs the same |
 
 The geometry is generated in Python, outside the engine. So it is built in seconds, its checks run in CI, and the same facts always give the same shapes. Unreal is driven through its own control server and its Python.

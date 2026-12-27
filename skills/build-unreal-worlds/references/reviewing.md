@@ -15,10 +15,21 @@ The measure is the person's intent, in `intent.json`. It is looked after in two 
 
 What should hold: **the reviewer judges what was meant, and tells it before being told.**
 
-1. **Give them the walk as it is lived:** stills in order, one every few seconds, with the second of each, and close views of what matters. Six good stills hide what goes wrong between them.
+1. **Give them the walk as it is lived.** They are the viewer of the intent, who is there and moves through it, and no inspector of pictures. Two looks find different things, and `film.py walk` makes the sheets for both:
+   - **The whole way,** a picture every second and a half, from the first moment to the last. It shows rhythm, repetition, who comes and goes, and what stays the same for too long.
+   - **Short runs of about two seconds,** a picture every fifth of a second, at the places where somebody comes close or does something. They show steps, hands and jumps.
+   - Close views of what matters come on top. A few good stills, picked by whoever built the place, hide the rest.
 2. **Ask the cold questions first,** with the pictures alone: where is this, when, what does it feel like, and where does that break first?
 3. **Then give them the rest of the brief,** with the person's words, and ask of each line: holds, fails or unsure, and which picture shows it. Keep how it was made to yourself.
+   Ask what happened to them as well: what did you do, who noticed you, what did you believe, and at which second did you begin to doubt?
 4. **Ask whether it is better.** Show the last version beside this one, without saying which is new.
+
+```sh
+uv run scripts/film.py walk draft ~/look/a           # the whole way
+uv run scripts/film.py walk draft ~/look/b 0.2 80 82   # two seconds of it, step by step
+```
+
+*For example: a city street went to four reviewers, over two drafts. The two with single stills named smooth clothes, clean paving and hands that hold nothing. One who saw short runs named somebody who seemed to be towed along, because the legs never opened. One who saw the whole way named a crossing where nobody sets out while the viewer waits, customers who keep one pose for six seconds, and that nearly everybody walks in the same direction. Those three take time to see.*
 
 `intent.py brief WORLD` writes the questions, and `intent.py verdict` keeps the answers. An answer from before the last change of the world no longer counts.
 
@@ -27,7 +38,7 @@ What should hold: **the reviewer judges what was meant, and tells it before bein
 This one is a yardstick for places that are to look like photographs. An imagined world has no photograph to stand beside; there the measure is whether it keeps its own rules.
 
 
-1. Put four or five of your pictures and as many real photographs of similar places into one folder. Give them neutral names and the same size, in mixed order. The whole path is neutral too: a folder inside the project tells its name, and with it the city or the answer.
+1. Put four or five of your pictures and as many real photographs of similar places into one folder. Give them neutral names and the same size, in mixed order. The whole path is neutral too: a folder inside the project tells its name, and with it the city or the answer. Your own program may hand its helpers notes and instructions too, so ask the reviewer first what they knew before they looked, and read their answer in that light.
 2. Give the folder to a reviewer who knows nothing of the project. The `scene-critic` helper is made for this. Ask for each picture: photograph or render, how sure, and what gives it away, strongest first.
 3. Keep the person's private photographs on their computer.
 4. Work on what gave the pictures away, the strongest reason first.
