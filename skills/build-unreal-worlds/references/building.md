@@ -34,6 +34,7 @@ A generator runs with `WORLD_DIR` (the world folder), `WORLD_PROJECT` (the Unrea
 - Pavers take a curve by fanning the courses and slipping in extra ones on the outside.
 - Boundaries change along their length: rails, a broken wall, a gate. A rail ends at a post.
 - Water leaves a roof by gutter, outlet, bend, straps and shoe, and every one of them touches the next.
+- A kerb runs along the whole edge between road and walk. It goes down at a crossing and comes up again, follows each bend, and does not end in the air. Follow every edge from end to end with a check, because nobody looks at all of them.
 - A sign, a lantern and a shelf each hang from something that you can see or guess.
 
 ## Materials and wear
