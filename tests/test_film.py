@@ -1,6 +1,9 @@
 """The filmed walk keeps a human pace and starts and ends where its plan says."""
 
+import contextlib
+import io
 import json
+import pathlib
 import tempfile
 import unittest
 from unittest import mock
@@ -171,6 +174,28 @@ class Render(unittest.TestCase):
             ):
                 rendering.render_close_views(project, "take", ["30"], 90)
             self.assertEqual({view.name.split("_")[0] for view in old.parent.iterdir()}, {"030.0s"})
+
+    def test_a_reviewer_gets_the_whole_walk_in_order_and_no_hint_of_the_place(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as elsewhere:
+            project = a_project(tmp)
+            (project.film_work / "take").mkdir(parents=True)
+            for n in range(100):
+                Image.new("RGB", (32, 32)).save(project.film_work / f"take/{n:05d}.png")
+            with mock.patch.object(cutting, "CameraPath", lambda _: mock.Mock(read=lambda: {"fps": 10})):
+                said = io.StringIO()
+                with contextlib.redirect_stdout(said):
+                    cutting.save_walk(project, "take", elsewhere, "0.5")
+                self.assertIn("20 of 20 moments from 0.0 to 9.5 s", said.getvalue())
+                self.assertEqual(sorted(f.name for f in pathlib.Path(elsewhere).iterdir()), [f"walk_{i:03d}.jpg" for i in (1, 2, 3, 4)])
+                with contextlib.redirect_stdout(said):
+                    cutting.save_walk(project, "take", elsewhere, "0.2", "4", "5")
+                self.assertIn("6 of 6 moments from 4.0 to 5.0 s", said.getvalue())
+                self.assertEqual(len(list(pathlib.Path(elsewhere).iterdir())), 1, "sheets of an earlier look do not stay")
+                with self.assertRaisesRegex(SystemExit, "lies in the project"):
+                    cutting.save_walk(project, "take", project.folder / "sheets")
+                pathlib.Path(elsewhere, "holiday.jpg").touch()
+                with self.assertRaisesRegex(SystemExit, "holds other files"):
+                    cutting.save_walk(project, "take", elsewhere)
 
     def test_a_shot_without_frames_has_no_contact_sheet(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, "no frames yet"):
