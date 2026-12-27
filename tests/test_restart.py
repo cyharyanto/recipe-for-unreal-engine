@@ -56,6 +56,12 @@ class Forgotten(unittest.TestCase):
         self.assertIsNone(self.after())
         self.assertIsNone(self.after(place=[1.2, 2, 100], turn=[0, 0, -0.6, -0.8]))  # the same turn, written the other way
 
+    def test_what_has_no_place_of_its_own_is_compared_in_the_rest(self):
+        with mock.patch.dict(PHONE, place=None, turn=None):
+            self.assertIsNone(self.after())
+            self.assertIn("FAIL visible", self.after(visible=False))
+            self.assertIn("FAIL place", self.after(place=[1, 2, 3]))
+
     def test_everything_that_can_be_forgotten_is_named_with_its_part(self):
         changes = {
             "place": [1, 2, 95],

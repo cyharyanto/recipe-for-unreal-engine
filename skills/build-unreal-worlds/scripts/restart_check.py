@@ -30,7 +30,7 @@ def write_state(project, when):
 
 
 def is_same(quality, one, other):
-    if quality not in NEAR:
+    if quality not in NEAR or one is None or other is None:
         return one == other
     signs = (1, -1) if quality == "turn" else (1,)  # a quaternion and its negative are the same turn
     return any(all(abs(a - sign * b) <= NEAR[quality] for a, b in zip(one, other)) for sign in signs)

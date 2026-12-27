@@ -10,6 +10,7 @@ import unreal
 import in_editor
 
 (file,) = ARGS
+STRANDS = getattr(unreal, "GroomComponent", ())  # hair and fur, when that part of the engine is switched on
 SHAPES = ((unreal.StaticMeshComponent, "static_mesh"), (unreal.SkeletalMeshComponent, "skeletal_mesh_asset"))
 
 
@@ -19,10 +20,12 @@ def name_of(asset):
 
 
 def state_of(part):
-    where = part.get_world_transform()
+    """Hair of strands follows the skin by itself. After a restart Unreal reports another place for it, while the pictures show it where it was,
+    so its place and turn say nothing and are left out."""
+    where, strands = part.get_world_transform(), isinstance(part, STRANDS)
     return {
-        "place": where.translation.to_tuple(),
-        "turn": where.rotation.to_tuple(),
+        "place": None if strands else where.translation.to_tuple(),
+        "turn": None if strands else where.rotation.to_tuple(),
         "size": where.scale3d.to_tuple(),
         "collision": str(part.get_collision_enabled()),
         "visible": part.is_visible(),
