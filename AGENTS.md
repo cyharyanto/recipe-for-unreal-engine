@@ -94,6 +94,7 @@ Read the current standard before you change the parts it covers. `scripts/check.
 | What the tests share | `tests/support.py` |
 | What the person means, and who is there | `intent.py` in the skill's `scripts/`, and `references/intent.md` |
 | Checks of the parts | `joins.py` and `microscope.py` in the skill's `scripts/` |
+| What a restart changes in the level | `restart_check.py` in the skill's `scripts/` |
 | Checks of the finished scene | `scene.py` measures, `scene_check.py` runs and tries what a world's agent wrote. The checks themselves belong to each world |
 | Filming | `film.py` in the skill's `scripts/`, and `scripts/filming/` for its parts |
 | Rules on assets, AI media and training | `asset_list.py` in the skill's `scripts/`, and `references/assets.md` |

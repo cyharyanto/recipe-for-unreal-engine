@@ -56,6 +56,7 @@ python3 $S/monitor.py           # record something else, until Ctrl+C
 - **Record your own long jobs too.** `film.py` records itself. For a renderer or a build that you wrote, run `monitor.py` beside it.
 - **Leave room on the card.** Cards differ, so measure yours: make one still, and `monitor.py report` tells what it took. More pixels take more memory. The monitor warns at 92 per cent. Then close other editors, or render smaller.
 - **Go up in steps.** Finish the film at a size your card holds easily before you try a larger one, so that there is always a whole film.
+- **Compare the level before and after a restart.** Some things hold in the open editor, are saved without a word, and are different when the project is opened again. `restart_check.py before`, then a restart, then `restart_check.py after` names them. Do it before a long render, and whenever things are placed in a new way.
 - **A crash while the editor closes is another matter.** In 5.9 it twice stopped with `NumberOfLoadsInFlight` in `AudioStreamingCache.cpp`, right after a render had finished and everything was saved. Nothing was lost. Close the crash window without a restart: a restart opens the project a second time, and that second editor uses the card and the same files.
 - **An editor that starts after a crash may be silent for minutes.** One took three. Look at whether its log goes on before you stop it.
 

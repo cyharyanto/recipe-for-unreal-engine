@@ -162,6 +162,7 @@ Every tool explains itself with `--help`, or at the top of its file.
 | `scripts/microscope.py` | finds parts that nothing holds and parts that go through others |
 | `scripts/editor/import_meshes.py`, `import_scans.py`, `plant.py` | bring the generated meshes and the scans into Unreal, and plant them |
 | `scripts/editor/visitor.py` | turns the template's character into somebody who walks quietly through the place |
+| `scripts/restart_check.py` | compares the level before and after a restart of the editor, and names what Unreal forgot |
 | `scripts/monitor.py` | records the card and the memory during renders, and `report` tells how the last one went |
 | `scripts/look.py` | pictures of the views in `world.json`, side by side |
 | `scripts/film.py` | a walk or several shots, filmed once and cut to 16:9 and 9:16 |
