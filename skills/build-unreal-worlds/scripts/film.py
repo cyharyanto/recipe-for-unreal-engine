@@ -8,6 +8,8 @@
   uv run film.py render NAME preview   a draft in game quality, nearly as fast as it plays: for movement, story and timing
   uv run film.py spot NAME SECOND...   those moments in full quality and cut into close views: for every part
   uv run film.py render NAME [SIZE]    the film itself, about two frames a second at 1920; 3840 gives 4K and takes some four times as long
+  uv run film.py render NAME [SIZE] --in-sections SECONDS   the same for a long film: the editor starts afresh before each section, finished
+                                     ones are kept, and the same command goes on after a crash. Add preview for a draft
   uv run film.py stop NAME           end a render early; the editor stays open. For close views the name is NAME_spot
   uv run film.py sheet NAME          a contact sheet with both formats side by side
   uv run film.py walk NAME FOLDER [EVERY [FROM TO]]   for a reviewer: the pictures in order, EVERY 1.5 seconds; 0.2 shows steps and hands
@@ -26,6 +28,7 @@ from command_line import run_command, take_option
 from filming.camera import plan_camera
 from filming.cutting import encode_films, find_film_faults, save_contact_sheet, save_walk
 from filming.rendering import DRAFT, FULL, CameraPath, render_close_views, render_shot, stop_render
+from filming.sections import render_in_sections
 from intent import Intent
 
 
@@ -34,11 +37,18 @@ def plan_and_place_path(project, world, plan="film.json"):
     CameraPath(project).put_in_level(plan_camera(film, Intent.read(world).viewer))
 
 
-def render_frames(project, shot, how="full"):
+def render_frames(project, shot, *words):
+    section, words = take_option(words, "--in-sections")
+    how = " ".join(words) if words else "full"
     if how not in ("full", "preview") and not how.isdigit():  # a slip of the pen must not start the longest job there is
         raise SystemExit(f"{how!r} is neither preview nor a size in pixels, such as 3840. Nothing was rendered.")
     size, samples = DRAFT if how == "preview" else FULL
-    render_shot(project, shot, int(how) if how.isdigit() else size, samples)
+    size = int(how) if how.isdigit() else size
+    if section is None:
+        return render_shot(project, shot, size, samples)
+    if not section.isdigit() or not int(section):
+        raise SystemExit(f"{section!r} is no length for a section. Give it in whole seconds, such as 20. Nothing was rendered.")
+    render_in_sections(project, shot, size, samples, int(section))
 
 
 def render_spots(project, shot, *words):
