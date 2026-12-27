@@ -25,7 +25,7 @@ These are examples. Use them, change them, or find better ones for your tools.
 
 - **From cheap to dear.** Shapes on the processor, then a small draft in game quality, then single moments in full quality, then the whole. In the film tool: `render ... preview`, `spot`, `render`.
 - **One piece before a thousand.** Run every step of the long job on one frame, the finishing too, and multiply.
-- **In sections.** Cut a long render at places where a join does not show, and keep each finished part. A fault or a crash then costs one section.
+- **In sections.** `film.py render NAME --in-sections SECONDS` starts the editor afresh for each part of a long film and keeps what is finished. A crash then costs one section. `filming.md` tells what makes the joins invisible.
 - **One heavy job at a time on the card.** Research, writing and checks go on beside it. Work for the processor slows down other work for the processor, so count that in.
 - **Watch the card.** `monitor.py report` tells what the last job took.
 - **Let the right part do the work.** Python is good at giving orders. Work on every pixel or point belongs in a library, in `ffmpeg` or on the graphics card.

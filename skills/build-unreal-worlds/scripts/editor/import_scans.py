@@ -61,7 +61,7 @@ def shared_material(for_leaves):
         [
             ("W", in_editor.add_node(material, "WorldPosition", -900, 700, world_position_shader_offset=at_rest), ""),
             ("O", in_editor.add_node(material, "ObjectPositionWS", -900, 800), ""),
-            ("Time", in_editor.add_node(material, "Time", -900, 900), ""),
+            ("Time", in_editor.film_clock(material, -600, 900), ""),
             ("Amp", number("WindAmp", 0.012, 1000), ""),
             ("Freq", number("WindFreq", 1.3, 1060), ""),
             ("Flut", number("Flutter", 0.004 if for_leaves else 0.0, 1120), ""),

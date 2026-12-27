@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 import pathlib
 import tempfile
 import unittest
@@ -13,9 +14,9 @@ from PIL import Image
 
 import support
 import film
-from filming import camera, cutting, rendering
+from filming import camera, cutting, rendering, sections
 from support import a_project
-from ue import ScriptFailed
+from ue import ScriptFailed, SomeonePlays
 
 
 class Path(unittest.TestCase):
@@ -155,6 +156,13 @@ class Render(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Nothing was rendered"):
                     film.render_frames("project", "take", word)
             render.assert_not_called()
+            with mock.patch.object(film, "render_in_sections") as in_sections:
+                for words in (("--in-sections", "0"), ("--in-sections", "2m"), ("previw", "--in-sections", "20"), ("1920", "20")):
+                    with self.assertRaisesRegex(SystemExit, "Nothing was rendered"):
+                        film.render_frames("project", "take", *words)
+                in_sections.assert_not_called()
+                film.render_frames("project", "take", "preview", "--in-sections", "20")
+                in_sections.assert_called_with("project", "take", *rendering.DRAFT, 20)
             for how, size, samples in (((), *rendering.FULL), (("preview",), *rendering.DRAFT), (("3840",), 3840, rendering.FULL[1])):
                 film.render_frames("project", "take", *how)
                 render.assert_called_with("project", "take", size, samples)
@@ -208,6 +216,123 @@ class Render(unittest.TestCase):
     def test_it_tells_how_long_the_rest_takes(self):
         self.assertIn("about 90 minutes to go", rendering.describe_progress(120, 5520, 60, 60))
         self.assertEqual(rendering.describe_progress(0, 5520, 0, 60), "0 of 5520 frames")
+
+
+class InSections(unittest.TestCase):
+    """A film of 100 frames at 10 a second, in sections of 4 seconds. The editor below draws small pictures, as bright as the number of its start."""
+
+    COUNT, SIZE = 100, 8
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(mock.patch.stopall)
+        self.project, self.asked, self.troubles = a_project(folder.name), [], []
+        self.finished = self.project.film_work / "night"
+        self.project.film_work.mkdir(parents=True)
+        path = rendering.CameraPath(self.project)
+        path.file.write_text(json.dumps({"x": [0] * self.COUNT, "fps": 10}))
+        path.accepted.touch()
+        os.utime(path.file, (1, 1))
+        self.editor = mock.Mock()
+        self.told = io.StringIO()
+        mock.patch.multiple(sections, Editor=lambda _: self.editor, CardWatch=mock.MagicMock(), render_and_wait=self.draw).start()
+
+    def draw(self, project, shot, count, size, samples, first, end):
+        self.asked.append((first, end))
+        trouble = self.troubles.pop(0) if self.troubles else None
+        for frame in range(first, first + 3 if trouble else end):
+            Image.new("L", (size, size), len(self.asked)).save(project.film_work / shot / f"{frame:05d}.png")
+        if trouble:
+            raise trouble
+
+    def film(self):
+        with contextlib.redirect_stdout(self.told):
+            sections.render_in_sections(self.project, "night", self.SIZE, 1, 4)
+
+    def frames(self):
+        return [int(file.stem) for file in rendering.frame_files(self.project, "night")]
+
+    def start_that_drew(self, frame):
+        with Image.open(self.finished / f"{frame:05d}.png") as picture:
+            return picture.getpixel((0, 0))
+
+    def test_the_whole_film_is_there_and_each_section_had_an_editor_that_was_just_started(self):
+        self.film()
+        self.assertEqual(self.frames(), list(range(self.COUNT)))
+        self.assertEqual(self.asked, [(0, 40), (35, 80), (75, 100)])  # half a second earlier, except at the beginning
+        self.assertEqual(self.editor.restart.call_count, 3)
+        self.editor.run_file.assert_called_once_with(rendering.INSIDE / "check_film_clock.py")
+        self.assertEqual(sorted(f.name for f in self.project.film_work.iterdir() if f.is_dir()), ["night"])
+
+    def test_the_pictures_right_after_a_start_are_not_in_the_film(self):
+        self.film()
+        self.assertEqual([self.start_that_drew(frame) for frame in (34, 35, 39, 40, 79, 80)], [1, 1, 1, 2, 2, 3])
+
+    def test_a_crash_costs_one_section(self):
+        self.troubles = [None, SystemExit("No new frame arrives."), None]
+        self.film()
+        self.assertEqual(self.asked, [(0, 40), (35, 80), (35, 80), (75, 100)])
+        self.assertEqual(self.frames(), list(range(self.COUNT)))
+        self.assertIn("tried again", self.told.getvalue())
+
+    def test_it_gives_up_in_the_end_and_the_same_command_goes_on_from_there(self):
+        self.troubles = [None] + [SystemExit("No new frame arrives.")] * sections.TRIES
+        with self.assertRaisesRegex(SystemExit, "No new frame"):
+            self.film()
+        self.assertEqual(self.frames(), list(range(40)))
+        self.asked.clear()
+        self.film()
+        self.assertEqual(self.asked, [(35, 80), (75, 100)])
+        self.assertEqual(self.frames(), list(range(self.COUNT)))
+
+    def test_what_another_try_cannot_mend_ends_the_night_at_once(self):
+        for trouble in (rendering.MaterialIsBroken("cannot compile /Game/Tiles"), SomeonePlays("Someone is playing")):
+            self.asked.clear()
+            self.troubles = [trouble]
+            with self.assertRaises(type(trouble)):
+                self.film()
+            self.assertEqual(len(self.asked), 1)
+
+    def test_a_frame_that_was_lost_is_made_again_and_no_other(self):
+        self.film()
+        (self.finished / "00050.png").unlink()
+        self.asked.clear()
+        self.film()
+        self.assertEqual(self.asked, [(45, 51)])
+        self.assertEqual(self.frames(), list(range(self.COUNT)))
+
+    def test_it_ends_when_it_is_asked_to_and_keeps_what_is_finished(self):
+        def ask(*_):
+            if len(self.asked) == 1:
+                with contextlib.redirect_stdout(self.told):
+                    rendering.stop_render(self.project, "night")
+
+        self.editor.restart.side_effect = ask
+        with self.assertRaisesRegex(SystemExit, "asked to stop"):
+            self.film()
+        self.assertEqual((self.asked, self.frames()), ([(0, 40)], list(range(40))))
+        self.editor.restart.side_effect = None
+        self.film()  # no order to stop is left behind
+        self.assertEqual(self.frames(), list(range(self.COUNT)))
+
+    def test_frames_of_another_film_do_not_pass_for_this_one(self):
+        self.film()
+        self.asked.clear()
+        with mock.patch.object(self, "SIZE", 16), self.assertRaisesRegex(SystemExit, "not 16 pixels wide"):
+            self.film()
+        os.utime(rendering.CameraPath(self.project).file)
+        for frame in self.finished.glob("*.png"):
+            os.utime(frame, (5, 5))
+        with self.assertRaisesRegex(SystemExit, "older than the camera path"):
+            self.film()
+        self.assertEqual(self.asked, [])
+
+    def test_whatever_moves_in_a_material_reads_the_clock_of_the_film(self):
+        """With a clock of its own it would jump where two sections join."""
+        for file in [*support.SCRIPTS.glob("editor/*.py"), *support.ROOT.glob("examples/**/*.py")]:
+            if file.name != "in_editor.py":
+                self.assertNotRegex(file.read_text(encoding="utf-8"), r"""add_node\([^()]*["']Time["']""", file)
 
 
 class BrokenMaterial(unittest.TestCase):

@@ -51,6 +51,11 @@ def add_job(queue, first, end):
         variables.add_or_update_console_variable(name, value)
 
 
+def second_of(frame):
+    rate = unreal.load_asset(in_editor.FILM_SEQUENCE).get_display_rate()
+    return frame * rate.denominator / rate.numerator
+
+
 def stop_when_asked(seconds):
     """Looks every two seconds. The editor calls this while it draws, because nobody can send it a script during a render."""
     waited[0] += seconds
@@ -63,12 +68,14 @@ def stop_when_asked(seconds):
 
 def report_end(_, went_well):
     unreal.unregister_slate_post_tick_callback(watch)
+    in_editor.set_film_clock(0.0)
     with open(folder + "/done.txt", "w") as file:
         file.write(str(went_well))
 
 
 empty_folder()
 ranges = [(int(f), int(f) + 1) for f in which[1:]] if which[0] == "stills" else [tuple(map(int, which))]
+in_editor.set_film_clock(0.0 if which[0] == "stills" else second_of(ranges[0][0]))  # what moves goes on where the section before ended
 subsystem = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
 subsystem.get_queue().delete_all_jobs()
 for first, end in ranges:
