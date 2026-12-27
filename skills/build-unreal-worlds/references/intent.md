@@ -102,6 +102,8 @@ A check that looks busy and sees nothing passes every time. So `prove` breaks th
 
 What has a finding already is not used for this, so mend the world first and prove again afterwards.
 
+*For example: in a city street, `prove` was run with five other seeds. Three of them brought up something that no check had asked about, among them a bush that had sunk into the ground. In the last run the checks noticed 31 of 36, and each of the other five had its reason, such as one plant missing among seventeen thousand.*
+
 It cannot try what only your world has, such as a statue on the wrong pillar. For a line like that, break the scene yourself: `scene.but(things)` is the same scene with other things in it, and `thing.changed(shape=..., places=..., runs=False)` is a thing with something else about it. A place is a row of ten numbers: x, y, z, the four of the turn, and the size along each axis.
 
 **Every finding is looked at.** A check has faults of its own. When a finding surprises you, measure that one thing in another way before you change the world for it, or the check.

@@ -29,11 +29,14 @@
 
 A generator runs with `WORLD_DIR` (the world folder), `WORLD_PROJECT` (the Unreal project) and the skill's `scripts` in `PYTHONPATH`. `examples/store-corner/build.py` does all of this in order, and `editor/scene.py` and `editor/materials.py` beside it are a level and a set of materials to start from.
 
+**Keep the place and its mood apart.** Ground, buildings, trees and furniture are one layer; sun, haze, traffic, people, wear and sound are another. Each has its own facts and its own folder in the level, so that either can be changed or made again without the other. *For example: tag every actor with its layer, and let another hour of the day be another file, instead of another copy of the city. A tag for what the person changed by hand keeps a rebuild away from it.*
+
 ## How builders do it
 
 - Pavers take a curve by fanning the courses and slipping in extra ones on the outside.
 - Boundaries change along their length: rails, a broken wall, a gate. A rail ends at a post.
 - Water leaves a roof by gutter, outlet, bend, straps and shoe, and every one of them touches the next.
+- A kerb runs along the whole edge between road and walk. It goes down at a crossing and comes up again, follows each bend, and does not end in the air. Follow every edge from end to end with a check, because nobody looks at all of them.
 - A sign, a lantern and a shelf each hang from something that you can see or guess.
 
 ## Materials and wear
@@ -43,6 +46,7 @@ A generator runs with `WORLD_DIR` (the world folder), `WORLD_PROJECT` (the Unrea
 - Nanite draws solid surfaces. See-through glass goes in a small mesh of its own.
 - After you write or change a material, see it in a picture and look for `Failed to compile Material` in the project's newest `Saved/Logs`. The script that made it can end well while the material is broken.
 - Measure colour against the reference pictures: hue and saturation of the sky and the grass. Generated grass tends to be too saturated.
+- **Look at a colour for what it may be taken for.** Cloth in the colour of skin reads as skin, and a dark hedge as a hole. Judge it small and in motion, as the viewer meets it.
 
 ## Planting
 
@@ -60,6 +64,7 @@ What should hold: **everyone in the scene seems to have somewhere to be, and no 
 - **The habits of the place.** Where do people cross, how close do they pass, what do they carry, where do they wait? Films of people walking in that place at that hour answer this better than a general idea of a street.
 - **Something to do.** Whoever stands has a reason, and it shows in the hands: they eat, serve, sweep, talk, look at a telephone, wait for the light and watch it. One pose that lasts for the whole look reads as a figure put there.
 - **They notice the viewer.** Somebody steps aside, looks up or walks towards them. In one street the best moment for a reviewer was a woman who gave way in time. "It is the only moment when I exist for anybody."
+- **They come as close as strangers do.** A plan that keeps everybody far from the viewer empties the street around them. *For example: in one street the camera kept 2.3 m to itself, and 2 people were within 20 m. With 0.95 m there were 7 to 18, and fewer figures in all.*
 - **What makes them known.** An escort is known by its flashing lights and its sirens, a delivery rider by the box. Without that sign the viewer sees only traffic.
 
 The same holds for a flock on a hill and for cars in a queue, each in its own way.
@@ -88,4 +93,5 @@ What should hold: **a person holds up from every side and at every step, and bel
 - **Settle the light of the whole before the detail.** Put a view beside photographs of such a place at that hour, and compare how bright the sky is against the ground, how deep the shade is and what colour the distance has. A few quick trials of sun, sky, haze and exposure show which way to go, and every surface is judged in that light afterwards.
 - Set the sun for the view that matters. Late morning left the wall at the bend in shade, and just after midday lit it.
 - Confirm global illumination with `light_check.py`. It measures the shade of one view with and without it, and stops when there is no difference.
+- **At night, give what glows a real light.** In a small trial, a hedge full of glowing bulbs did not light what stood around it.
 - Confirm that sound plays, and say whether a person has listened to it.

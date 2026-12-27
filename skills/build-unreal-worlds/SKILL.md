@@ -75,7 +75,7 @@ Settle what "finished" means, because it decides when you may stop. When the per
 | Purpose | Finished means | Known so far |
 |---|---|---|
 | Architecture | the space, its light and its materials read as real at walking pace | built once |
-| Film or stills | the frames that will be shown hold up, far and near, also in motion | filmed twice |
+| Film or stills | the frames that will be shown hold up, far and near, also in motion | filmed in two places |
 | Game | it plays well at its frame rate, with clear routes and solid ground | open: ask more, promise less |
 
 Reference pictures set the mood. Invent an original place, unless the person owns or asks for a real one. A real place keeps the names and landmarks that people know it by, and what the world is for decides whose permission is needed first.
@@ -105,7 +105,7 @@ What should hold: **the person sees the whole place early and often, while a cha
 3. **Say what is rough on purpose,** in a line: "the people are placeholders, look at the route and the light". Then their remarks go where they help.
 4. **Ask one or two open questions:** what is most unlike the place you have in mind? What is missing? "Do you like it?" brings a yes and little else.
 5. **Write each remark down as a line of the intent,** in their words. Look for the same thing elsewhere before you answer, because one remark mostly stands for a kind.
-6. **Show the next version soon,** and say what changed because of them. A few hours of work between two versions is much.
+6. **Show the next version soon,** and say what changed because of them. A few hours of work between two versions is much. Gather small repairs, and load and place again only what changed: in one city street the setting up took longer than all the rendering.
 
 **Go on to step 5 when the remarks turn from what the place is to how well it is made,** or when they say so. When they have asked you to carry on by yourself, make the same versions and send each one, keep it as a point to return to, and go on without waiting. These rounds do not count against the review budget.
 

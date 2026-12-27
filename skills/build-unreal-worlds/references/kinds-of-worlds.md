@@ -17,6 +17,7 @@ What should hold: **somebody who knows the place finds their way in it, by the n
 - **Say it when you would leave something out.** Whatever is changed or missing is told to the person before it is built, with the reason, so that nobody finds a stranger on the pillar in the finished film.
 - **Look the rule up before you quote it.** Countries differ in what they allow in public places, and the country where a film is shown counts too. Name the source, say what is unclear, and leave a legal judgement to a lawyer.
 - **A name tells where you are, and a logo is a brand's own drawing.** Plain lettering is often enough to recognise a place.
+- **Look up what that month was like there.** Fasting, holidays, school, harvest and rain decide who is in the street and what is open. *For example: a morning with busy breakfast stalls was set in March 2025, the month of Ramadan. A reviewer noticed, and the film moved to October.*
 - **Limit:** models of other people's landmarks stay out of this repository.
 
 *For example: note in `assets.csv` who made the landmark, what the world is for and what was decided. When the purpose changes, that line is the first to look at.*
@@ -48,4 +49,4 @@ Perhaps the corner becomes a town, or a game in which years pass. A little data 
 - **Keep a simulation apart from what is seen.** Rules about people, money and time are easier to test when they run without pictures.
 - **Stop where it starts to cost.** If this slows down the place that was asked for, take the simpler way and note it.
 
-How this is known: the advice on real places comes from a person who knew the place that was being built. The rest is taken from an earlier method for building worlds, and from the first example where it is named. None of the four has been tried here as a whole.
+How this is known: the advice on real places comes from a person who knew the place that was being built. One real place has been built with it, a roundabout in Jakarta. The rest is taken from an earlier method for building worlds, and from the first example where it is named. The other three have not been tried here as a whole.

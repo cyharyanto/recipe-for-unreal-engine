@@ -11,7 +11,7 @@ import numpy as np
 import support
 import scene_check
 from intent import Intent, Viewer
-from scene import CHECKS, Scene, Shape, Thing, check
+from scene import CHECKS, Scene, Shape, Thing, check, read_shape
 
 
 def place(x, y, z, size=1.0):
@@ -163,6 +163,19 @@ class Measuring(unittest.TestCase):
     def test_a_check_that_finds_nothing_to_look_at_does_not_pass(self):
         with self.assertRaises(LookupError):
             a_scene(GROUND).all("Fountain*")
+
+
+class FromUnreal(unittest.TestCase):
+    def test_a_sign_is_judged_by_its_front(self):
+        """Unreal lists the corners of a triangle the other way round than Python's tools, and a flat sign has only one side."""
+        points = np.array([[0, -1, 2], [0, 1, 2], [0, 1, 3], [0, -1, 3]], np.float32)  # its front looks along x
+        as_unreal_lists_them = np.array([[2, 1, 0], [3, 2, 0]], np.int32)
+        with tempfile.TemporaryDirectory() as folder:
+            file = pathlib.Path(folder) / "sign.bin"
+            file.write_bytes(np.array([4, 2], np.int32).tobytes() + points.tobytes() + as_unreal_lists_them.tobytes())
+            sign = Thing("Sign", read_shape(file, 1.0), np.array([place(0, 0, 0)]))
+        world = a_scene(sign)
+        self.assertEqual([world.seen_from((x, 0, 1.65), sign) for x in (6, -6)], [1.0, 0.0])
 
 
 class OtherWorlds(unittest.TestCase):

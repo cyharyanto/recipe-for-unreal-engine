@@ -149,6 +149,11 @@ class Editor:
         return True
 
     def launch(self):
+        """Starts the editor, unless one with this project is there already. While it loads it does not answer, and a second one would
+        take the same files and as much memory again."""
+        if there := self.processes():
+            print("An editor with this project is already there, process", *there)
+            return
         program = self.project.engine + r"\Engine\Binaries\Win64\UnrealEditor.exe"
         options = f"'-ModelContextProtocolStartServer','-ModelContextProtocolPort={self.project.port}','-nosplash'"
         file = windows_path(self.project.unreal_file)
