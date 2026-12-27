@@ -58,6 +58,8 @@ What should hold: **everyone in the scene seems to have somewhere to be, and no 
 - **A pace of their own.** Age, a heavy bag, the heat and the hour decide it. Some hurry past the others. People who belong together walk together, and not in step.
 - **An eye for the way.** They step aside for a post, a puddle, a stall and each other, and slow down before a kerb. They do it in time, as somebody does who has seen it.
 - **The habits of the place.** Where do people cross, how close do they pass, what do they carry, where do they wait? Films of people walking in that place at that hour answer this better than a general idea of a street.
+- **Something to do.** Whoever stands has a reason, and it shows in the hands: they eat, serve, sweep, talk, look at a telephone, wait for the light and watch it. One pose that lasts for the whole look reads as a figure put there.
+- **They notice the viewer.** Somebody steps aside, looks up or walks towards them. In one street the best moment for a reviewer was a woman who gave way in time. "It is the only moment when I exist for anybody."
 - **What makes them known.** An escort is known by its flashing lights and its sirens, a delivery rider by the box. Without that sign the viewer sees only traffic.
 
 The same holds for a flock on a hill and for cars in a queue, each in its own way.

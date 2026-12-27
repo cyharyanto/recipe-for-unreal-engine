@@ -14,6 +14,8 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 **The checks of a finished scene have carried more than one world.** The helpers and the trial of a world's own checks have run on the store corner and on a small yard with one car, and on made-up scenes for an ant, an eagle and a drifting ship. *For example: a city street with its traffic and its crowd, read from the engine in a few minutes; a real world seen by somebody very small or very large; the pose of a walker at every moment.*
 
+**A long street with a crowd can be read without filling the memory.** Reading 496 moments with 130 people took 111 GB and crashed the editor. The agent there read the shapes once and the moments in portions, let a frame go by after each and cleaned up after every ten, and then the memory fell. *For example: `scene_check.py read` does the same, tried on a street of that size.*
+
 **A reviewer who is told what was meant finds more of what the person finds.** That is the reason for the new questions, and nobody has measured it yet. *For example: give one film to reviewers with the old questions and with the new ones, and count how many of the person's own finds each brings.*
 
 **Every change is looked at up close before it gets in.** The close check is still too slow to run on the whole example each time. *For example: a faster check, or one that looks only at what changed.*

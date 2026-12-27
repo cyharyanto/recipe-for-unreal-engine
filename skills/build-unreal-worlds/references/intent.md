@@ -24,6 +24,12 @@ A thing can be there, held, still and in nobody's way, and yet it could never ha
 | Tube lamps that stick out through the wall of a bus stop | to light the platform, fixed to its ceiling | none is in the wall, each touches the ceiling, also where the building bends |
 | A rider who waits with both feet in the air | a foot holds the motorcycle while it stands | one foot is on the ground: `joint` and `below` |
 | A bench with its back to the street | to sit and look at the street | its front looks there: `turned_to` |
+| Riders who wait and do nothing, sellers with hanging arms | they are there for a reason, and pass the time as people here do | each has something to do: a telephone in the hand, a broom that reaches the ground and moves |
+| Fingers that close over the screen of a telephone | to be looked at while it is held | its screen faces the eyes, and nothing covers it |
+| Somebody who slides instead of walking | the foot that carries the weight stays where it lands | between two close moments the lower foot moves far slower than the body: `joint` |
+| A flag that stands out stiffly while the trees hardly stir | everything here is moved by the same wind | how far the cloth reaches out from its pole, beside what the leaves do |
+
+**Ask it of people too: what is each one doing here, right now?** And ask what the things of one place share. Flags, leaves, smoke, water and clothes tell of one wind; shadows and sky of one sun; coats and puddles of one weather. Each can look right alone and disagree with the rest.
 
 One such fault is a kind, and seldom alone. When the person names one, ask the same question of every other thing before you answer them. After one remark about a rider and a traffic light, an agent found seven more in its street this way, from side stands that were down on moving scooters to signs that faced the wrong people.
 
@@ -101,7 +107,8 @@ It cannot try what only your world has, such as a statue on the wrong pillar. Fo
 
 ## What this cannot see
 
-- **People and animals are read in the pose of the first moment,** and moved along with their place. Follow their joints for what the limbs do.
+- **A long film with a crowd in one go.** 496 moments with 130 dressed people filled all the memory that Windows could give, 111 GB, and the editor crashed. Read with longer steps, such as `read 2`, in an editor that was just started, and watch the memory. The [roadmap](https://github.com/cyharyanto/recipe-for-unreal-engine/blob/main/ROADMAP.md) has the repair.
+- **People and animals are read in the pose of the first moment,** and moved along with their place. Follow their joints for what the limbs do. A pose may follow its place one frame late when it is read at once: in a street with a crowd, feet seemed to move at 5 to 13 m/s until each pose had time to settle.
 - **How far a material moves a surface** is what the material says of itself. Whether it looks like wind is for eyes.
 - **Smoke, sparks, light and sky** have no shape here.
 - **A painted plant of very many triangles** is read as Unreal's coarse stand-in, and 40 of each kind are looked at.

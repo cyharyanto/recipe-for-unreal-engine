@@ -4,6 +4,7 @@ import dataclasses
 import functools
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -12,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import asset_list
-from filming.rendering import frame_files
+from filming.rendering import CameraPath, frame_files
 
 GRADE = (
     "curves=master='0/0.012 0.25/0.262 0.5/0.522 0.75/0.775 1/0.985',vibrance=intensity=-0.18:gbal=1.6,"
@@ -55,11 +56,50 @@ def ffmpeg():
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
-def save_contact_sheet(project, shot):
-    """Some twenty-four moments of a shot, each in both formats side by side."""
+def rendered_frames(project, shot):
     files = frame_files(project, shot)
     if not files:
         raise SystemExit(f"{shot} has no frames yet. Render it first: film.py render {shot} preview")
+    return files
+
+
+def save_walk(project, shot, folder, every="1.5", start="0", end="inf"):
+    """The film as somebody lives through it: one picture after the other in even steps of time, each with its second, six to a sheet.
+    The folder and the names say nothing about the place, so that a reviewer can be asked where they are."""
+    fps, folder = CameraPath(project).read()["fps"], pathlib.Path(folder).resolve()
+    if folder.is_relative_to(project.folder.resolve()):
+        raise SystemExit(f"{folder} lies in the project, and its name tells the reviewer what they are to find out. Name another folder.")
+    if folder.exists() and any(not re.fullmatch(r"walk_\d+\.jpg", f.name) for f in folder.iterdir()):
+        raise SystemExit(f"{folder} holds other files. Name a folder of its own for these sheets.")
+    files = {int(file.stem): file for file in rendered_frames(project, shot)}
+    apart = max(1, round(float(every) * fps))
+    wanted = [n for n in range(round(float(start) * fps), max(files) + 1, apart) if n <= float(end) * fps]
+    shown = [n for n in wanted if n in files]
+    if not shown:
+        raise SystemExit(f"{shot} has no frames from second {start} to {end}. It lasts {max(files) / fps:.1f} seconds.")
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.iterdir():
+        old.unlink()
+    wide = FORMATS[0]
+    width, height = 780, 780 * wide.height // wide.width
+    for at in range(0, len(shown), 6):
+        sheet = Image.new("RGB", (2 * width + 6, 3 * height + 12))
+        for i, n in enumerate(shown[at : at + 6]):
+            x, y = i % 2 * (width + 6), i // 2 * (height + 6)
+            with Image.open(files[n]) as frame:
+                sheet.paste(frame.convert("RGB").crop(wide.box(frame.width)).resize((width, height), Image.LANCZOS), (x, y))
+            draw = ImageDraw.Draw(sheet)
+            draw.rectangle((x, y, x + 62, y + 20), fill=(0, 0, 0))
+            draw.text((x + 6, y + 4), f"{n / fps:.1f} s", fill=(255, 255, 255))
+        sheet.save(folder / f"walk_{at // 6 + 1:03d}.jpg", quality=90)
+    print(
+        f"{len(shown)} of {len(wanted)} moments from {shown[0] / fps:.1f} to {shown[-1] / fps:.1f} s, {apart / fps:.2g} s apart, in {folder}"
+    )
+
+
+def save_contact_sheet(project, shot):
+    """Some twenty-four moments of a shot, each in both formats side by side."""
+    files = rendered_frames(project, shot)
     shown = files[:: max(1, len(files) // 24)]
     cell_width, picture_height, cell_height = 640, 270, 276
     sheet = Image.new("RGB", (cell_width * 3, cell_height * -(-len(shown) // 3)))

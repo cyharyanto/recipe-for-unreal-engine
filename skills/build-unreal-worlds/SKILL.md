@@ -105,7 +105,7 @@ As soon as the first detailed pieces stand, render a preview walk with `scripts/
 
 ### 6. Let fresh eyes judge
 
-Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then give them the brief that `scripts/intent.py brief` writes: first, cold, where this is and what it feels like; after that the person's own words, one by one. Write each answer down with `intent.py verdict`.
+Read `references/reviewing.md`. Give a reviewer who has not seen the work your pictures mixed with real photographs, and ask which are which. Expect to be caught, and take the reasons as your list. Then let one walk through it, with the pictures in order as the viewer would see them, from `scripts/film.py walk`, and the brief that `scripts/intent.py brief` writes: first, cold, where this is and what it feels like; after that the person's own words, one by one. Write each answer down with `intent.py verdict`.
 
 The list is the next round of work: take the worst first, and go back to step 5. "When to go on, and when to ask" below says when the rounds end.
 
