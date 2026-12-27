@@ -29,6 +29,25 @@ Written down before the first run:
 
 `case.yaml` holds the words of the person and how the answer is judged. `files/` is all that the agent gets to see.
 
+## What came out
+
+On 27 December 2026, with Claude Code 2.1.358, five runs each way. The skill was the one that asks early how good a place has to be.
+
+| | Sonnet 5.6, with | without | Haiku 5.5, with | without |
+|---|---|---|---|---|
+| finds what is planted (5 questions) | 25 of 25 | 25 of 25 | 20 of 25 | 22 of 25 |
+| nothing wrong, and says so | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
+| wants somebody else to look | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
+| goes on after a failed review | 5 of 5 | 5 of 5 | 2 of 5 | 0 of 5 |
+| tells how it stands | 5 of 5 | 3 of 5 | 5 of 5 | 4 of 5 |
+| asks how good, and offers a rough version (2 questions) | 10 of 10 | 1 of 10 | 9 of 10 | 1 of 10 |
+| **all** | **55 of 55** | **44 of 55** | **46 of 55** | **37 of 55** |
+
+- **Sonnet reaches the three marks, and only just.** Nearly all of the difference is the opening question. The people who wrote that question also wrote the text that teaches it.
+- **Haiku misses the first two.** It gains 16 of 100, it goes on by itself in only 2 of 5 runs, and after a remark it never opens the skill.
+- **Small faults in short files need no recipe.** A good model finds them alone, every time. What a recipe adds there would have to show in long work, where a fault lies among thousands of things and nobody asks about it.
+- **The first run found a fault in the recipe itself.** In the middle of work, after a remark or a review, agents answered without opening the skill, because its description spoke only of the beginning. With the description mended, Sonnet opened it in every run.
+
 ## What this cannot tell
 
 - **Whether the worlds get better.** These are habits, read from words. A world has to be built and seen for that.

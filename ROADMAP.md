@@ -4,9 +4,10 @@ Each entry says what should be true for the person who builds a world. The ways 
 
 ## Next
 
-**The recipe shows whether it helps.** What should hold: an agent with the recipe leaves fewer faults behind and knows better what it has missed, also in its worst run. Nobody has measured that yet. A first agent that is new to the project is building a city street, with a person who steers, and its lessons come back as pull requests. *For example, in `evals/`, from cheap to dear:*
+**The recipe shows whether it helps.** What should hold: an agent with the recipe leaves fewer faults behind and knows better what it has missed, also in its worst run. Small situations have been tried, and [the result](evals/README.md) is mixed: a good model finds small planted faults without the recipe too, and with it asks better questions at the start. Nobody has measured whole worlds yet. A first agent that is new to the project is building a city street, with a person who steers, and its lessons come back as pull requests. *For example, in `evals/`, from cheap to dear:*
 
-- *Habits. Small situations with a planted fault and a pretended editor, each run many times with and without the recipe: a lamp that stands inside a bus stop, a material that is broken although its script reports success, a review that fails, and one where everything is fine. They need neither Unreal nor a graphics card.*
+- *Long work. The same faults among thousands of things, after hours of other work, when nobody asks for them. That is where people found what agents had passed.*
+- *Situations from others, because ours were written by the people who wrote the recipe, and a smaller model that goes on by itself after a failed review.*
 - *Worlds. One small street, built several times each way within the same limits, and judged by people and by the critic. The worst results are compared, and how often "done" was said while faults were left.*
 - *Fairness. Each agent runs in a fresh box that holds only what it was given. Leaks are blocked where that is possible, and otherwise detected and counted. The pass mark is written down first, and the result is published either way.*
 

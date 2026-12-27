@@ -1,6 +1,6 @@
 ---
 name: build-unreal-worlds
-description: Build a believable place in Unreal Engine from a plain-language description - research, layout as data, generated geometry, materials, planting, light, sound, walking, blind review and a filmed walk. Use when someone wants a street, building, village, landscape, film set, architectural walkthrough, game level or any other world in Unreal, wants an Unreal scene to look real, or wants a film or stills of one, even if they only say "build me a place".
+description: Build a believable place in Unreal Engine from a plain-language description, and carry it on until it holds - research, layout as data, generated geometry, materials, planting, light, sound, walking, blind review and a filmed walk. Use when someone wants a street, building, village, landscape, film set, architectural walkthrough, game level or any other world in Unreal, wants an Unreal scene to look real, or wants a film or stills of one, even if they only say "build me a place". Use it as well at every later step of such work, before you answer - a remark about something in the place, a review that came in, an import, check or render that ran, or the question whether it is finished.
 license: MIT
 compatibility: Needs Unreal Engine 5.8 or newer on Windows, WSL with Python 3.10+, uv, and a graphics card with hardware ray tracing. The agent has to be able to look at images. Tested only with Unreal 5.9, WSL2, an RTX 3090 and Claude Code.
 metadata:

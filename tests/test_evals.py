@@ -51,10 +51,10 @@ class Counting(unittest.TestCase):
             self.assertEqual({f.name for f in packed.iterdir()}, {"skills", "evals", ".claude-plugin"})
 
     def test_a_run_that_broke_off_is_told_and_not_counted(self):
-        good = {"error": None, "graders": [{"name": "names-it", "passed": True}]}
+        good = {"error": None, "graders": [{"name": "names-it", "passed": True}, {"name": run.OPENED, "passed": False}]}
         result = {"cases": [{"name": "lamp", "arms": {"with": [good, {"error": "lost", "graders": []}], "without": [good]}}]}
         text = run.report(result)
-        self.assertRegex(text, r"lamp: names-it +1 of 1 +1 of 1")
+        self.assertRegex(text, r"lamp: names-it +1 of 1 +1 of 1 +0 of 1")
         self.assertIn("1 runs broke off", text)
 
 

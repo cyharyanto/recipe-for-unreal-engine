@@ -20,6 +20,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 HABITS = HERE / "habits"
 SETUP = '#!/usr/bin/env bash\n# Puts the files of this situation into the empty folder in which the agent works.\ncp -r "$(dirname "$0")/files/." .\n'
+OPENED = "opened the skill"
+ASK_WHETHER_OPENED = f"  - name: {OPENED}\n    type: tool_used\n    tool: Skill\n    arm: with-only\n"
 
 
 def pack(skill, folder):
@@ -29,6 +31,8 @@ def pack(skill, folder):
     shutil.copytree(HABITS, folder / "evals")
     for files in (folder / "evals").glob("*/files"):
         (files.parent / "setup.sh").write_text(SETUP, encoding="utf-8")
+    for case in (folder / "evals").glob("*/case.yaml"):  # the graders are the last part of each file
+        case.write_text(case.read_text(encoding="utf-8") + ASK_WHETHER_OPENED, encoding="utf-8")
     (folder / ".claude-plugin").mkdir()
     (folder / ".claude-plugin/plugin.json").write_text('{"name": "unreal-engine"}', encoding="utf-8")
     return folder
@@ -45,11 +49,14 @@ def count(runs):
 
 
 def report(result):
-    """One line for each question: how often it went well with the recipe, and without it."""
+    """One line for each question: how often it went well with the recipe, and without it, and how often the skill was opened at all.
+    An agent that never opened it tells nothing about what is written in it."""
     lines, totals, broken = [], {"with": [0, 0], "without": [0, 0]}, 0
     for case in result["cases"]:
         arms = {arm: count(runs) for arm, runs in case["arms"].items()}
         broken += sum(bool(run.get("error")) for runs in case["arms"].values() for run in runs)
+        opened, asked = arms.get("with", {}).pop(OPENED, (0, 0))
+        arms.get("without", {}).pop(OPENED, None)
         for name in dict.fromkeys([*arms.get("with", {}), *arms.get("without", {})]):
             cells = []
             for arm in totals:
@@ -57,9 +64,9 @@ def report(result):
                 totals[arm][0] += passed
                 totals[arm][1] += asked
                 cells.append(f"{passed} of {asked}")
-            lines.append(f"{case['name'] + ': ' + name:<48}{cells[0]:>10}{cells[1]:>12}")
+            lines.append(f"{case['name'] + ': ' + name:<48}{cells[0]:>10}{cells[1]:>12}{f'{opened} of {asked}':>14}")
     cells = [f"{passed} of {asked}" for passed, asked in totals.values()]
-    lines = [f"{'':<48}{'with':>10}{'without':>12}", *lines, f"{'all':<48}{cells[0]:>10}{cells[1]:>12}"]
+    lines = [f"{'':<48}{'with':>10}{'without':>12}{'opened it':>14}", *lines, f"{'all':<48}{cells[0]:>10}{cells[1]:>12}"]
     if broken:
         lines.append(f"{broken} runs broke off and are not counted.")
     return "\n".join(lines)
