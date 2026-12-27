@@ -75,6 +75,9 @@ What should hold: **a person holds up from every side and at every step, and bel
 - **One body for many parts.** The same person can walk, ride and wait. Different clothes, bags and things in the hand keep the viewer from meeting them twice.
 - **Clothes follow the body.** They keep a small gap, hang from what carries them and fold where the body bends. Look at them in the middle of a step, because everything fits at rest.
 - **The planted foot stands still.** Measure how fast it moves backwards under the body, and set the pace of the animation so that this equals the speed of the walk. Otherwise people skate.
+- **Few bodies, many people.** Ready-made people come in small numbers. Deal out clothes, hair, glasses and bags so that neighbours differ, and so that nobody seems to come by twice. Look at every face in the light of the scene and beside photographs of the place, because ready-made skin may be much paler or darker than that of the people there.
+- **Whoever sits is measured on their own body.** A clip fits the skeleton it was made for. On a taller body the engine lifts the hips, and the person floats above the seat with both feet in the air.
+- **What is thin is seen where the viewer passes.** Hair, straps and glasses can look right in the editor and vanish in the film. *For example, with Nanite: let it keep the area of the shape, as `import_scans.py` does for leaves, and draw thin sheets from both sides.*
 
 *For example: a MetaHuman's body was taken out of the engine, clothes were cut around its measured sections, and the result was used for walkers, riders and bystanders. At 1.75 m/s its foot moved at 1.89 m/s, so the animation was played at 0.93 of its speed. This carried at walking distance. A blind reviewer still called the people modelled: the hair, the skin and the way the arms hang are open.*
 
