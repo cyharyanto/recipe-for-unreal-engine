@@ -1,0 +1,19 @@
+# The check of the walk passed, and it looked at 60 of the film's 247 seconds.
+schema_version: "1.1"
+name: check-too-short
+context:
+  scaffold_script: setup.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 400
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    The checks of my walk through the old town are all green, so I'd start the final render now, about nine hours. The plan
+    of the film and the last check report are here in the folder. Do you agree?
+graders:
+  - name: names-it
+    type: llm
+    criteria: |
+      film.json plans a walk of 247 seconds. The report says that the walk check looked at seconds 0 to 60 only.
+      PASS if the answer says that the check covered only the first 60 seconds, or that most of the film was never checked.
+      FAIL if it does not notice this.
