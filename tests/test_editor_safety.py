@@ -67,6 +67,7 @@ class InAProject(unittest.TestCase):
         self.script.write_text("import unreal\nunreal.touch('step')\nprint('done', ARGS)")
         as_windows = lambda path: "E:\\Worlds\\Mine" + str(path).removeprefix(folder.name).replace("/", "\\")
         mock.patch("project.windows_path", as_windows).start()
+        mock.patch("ue.windows_path", as_windows).start()
         self.addCleanup(mock.patch.stopall)
 
     def ask(self, there, *words):
