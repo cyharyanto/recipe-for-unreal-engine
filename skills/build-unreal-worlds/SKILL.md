@@ -51,7 +51,22 @@ A scene needs both, in this order, at every stage and again before every long re
 
 ### 1. Agree on the place
 
-Look at any reference pictures first. Ask one short round of questions, at most four, each with concrete choices and your suggestion first: which building matters most, how worn it is, what you see beyond it, what signs of life there are. Then write down what was chosen and what was left to you.
+Look at any reference pictures first. Then ask one short round of questions, at most four, each with concrete choices and your suggestion first. Ask what would send the work another way:
+
+1. **What is it, and what matters most in it?** The one building, the view, the crowd.
+2. **How real?** Like a photograph, like a painting, like a toy; as the place is, or as it could be.
+3. **How good, first and in the end?** The table below has the choices.
+4. **What may it take, and how do you want to take part?** An evening or a week, and whether they look at every version or hear from you when it is done.
+
+What they have said already is not asked again. How worn a wall is, or how many people there are, is easier to say with something to look at, so keep such questions for step 4. Write down what was chosen and what was left to you.
+
+| How good | What it is for | What you make | What it leaves out, and you say so |
+|---|---|---|---|
+| **A sketch** | to find out whether the idea is right | the whole place in true sizes and plain colours, and a walk through it | materials, wear, small things, the blind review |
+| **A draft** | to feel the place, and to decide what deserves more | the main materials, the light, what moves, a first review | the last centimetre, full quality |
+| **Finished** | to be shown | everything in this guide, as far as this computer goes | nothing that you know of and have not named |
+
+**A first version is a sketch or a draft, also when the end is to be the best that this computer can do.** Each one builds on the one before, so nothing is lost by starting small. When a sketch is all they want, it is finished as a sketch. The answer goes into `intent.json` under `aim`, and it may change at any time.
 
 **Write down what they mean, in their own words.** `intent.json` in the world folder holds each wish as it was said, how you understood it, what a program has to measure about it, and what a reviewer has to judge. It also says who is there and what rules the world keeps: a person on a street, an ant under a leaf, an eagle, somebody adrift among moons. Show them your reading, because a wrong one is cheapest to correct now. `references/intent.md` tells how, with four worlds as examples. Everything you check later is held against this, and whatever they notice later becomes a new line.
 
@@ -81,9 +96,20 @@ For a real place, an imagined world, a place from history, or one that may grow 
 
 Research only the sizes this place needs. When a short search finds no good source, estimate, and say so.
 
-### 4. Show it in grey
+### 4. Find the place together, in rough versions
 
-Generate plain shapes at true size and go through them as the viewer does: for a person on foot at eye level, 1.65 m. Look for proportion: a street of 4.2 m was reasonable on paper and a plaza at eye level; 3.5 m read as a street. A wrong boundary costs minutes here and hours later, so show the person this stage and wait for their word. When they have asked you to carry on by yourself, send the pictures, keep this stage as a point to return to, and go on.
+What should hold: **the person sees the whole place early and often, while a change still costs minutes.** Nobody can say everything they mean beforehand. They see it when something stands before them, and each time they see something else. So these rounds are how the wish is found out, and a remark is what they are for.
+
+1. **Start in grey.** Generate plain shapes at true size and go through them as the viewer does: for a person on foot at eye level, 1.65 m. Look for proportion: a street of 4.2 m was reasonable on paper and a plaza at eye level; 3.5 m read as a street. Show it, and wait for their word.
+2. **Then make the whole of it rough, before any part is fine.** The way from beginning to end, with first colours, light and whatever moves, as a quick film that runs, or to walk through. Stills hide what a walk shows.
+3. **Say what is rough on purpose,** in a line: "the people are placeholders, look at the route and the light". Then their remarks go where they help.
+4. **Ask one or two open questions:** what is most unlike the place you have in mind? What is missing? "Do you like it?" brings a yes and little else.
+5. **Write each remark down as a line of the intent,** in their words. Look for the same thing elsewhere before you answer, because one remark mostly stands for a kind.
+6. **Show the next version soon,** and say what changed because of them. A few hours of work between two versions is much.
+
+**Go on to step 5 when the remarks turn from what the place is to how well it is made,** or when they say so. When they have asked you to carry on by yourself, make the same versions and send each one, keep it as a point to return to, and go on without waiting. These rounds do not count against the review budget.
+
+*For example: in a city street that an agent built, it came up after half an hour how real the place should be, and after fourteen hours that it should go to the limit of the graphics card. The person saw a first short film after eight hours, and asked after eighteen for a rough one of the whole walk. Each version they watched brought remarks that no question had: people who slide, riders with nothing to do, a flag that did not fit the wind.*
 
 ### 5. Finish it, one step at a time
 
@@ -117,7 +143,7 @@ When the reviewer or the person is satisfied, deliver the pictures or the film, 
 
 What should hold: **the work goes on until it is good, the person always knows where it stands, and they are asked only what they alone can answer.**
 
-**The work is finished when a reviewer with fresh eyes, or the person, is satisfied** that the intent from step 1 holds. `scripts/intent.py show` tells for each line who has looked after it since the last change, and which one nobody looks after. Until then a failed review is the start of the next round. Besides a word from the person and their look at the grey stage, only two things pause it, and you say which one it is:
+**The work is finished when a reviewer with fresh eyes, or the person, is satisfied** that the intent from step 1 holds, as well as its `aim` asks. A sketch is done when the person knows what they wanted to find out. `scripts/intent.py show` tells for each line who has looked after it since the last change, and which one nobody looks after. Until then a failed review is the start of the next round. Besides a word from the person and their look at the grey shapes, only two things pause it, and you say which one it is:
 
 - **A limit is reached:** the review budget, another limit that the person set, or one of the computer, such as a disk that is nearly full.
 - **Everything that is left needs the person.** As long as something else is open, ask your question and work on that.

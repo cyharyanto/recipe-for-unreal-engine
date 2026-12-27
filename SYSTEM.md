@@ -3,7 +3,7 @@
 These hold on every request, whatever is asked. The `build-unreal-worlds` skill tells how the work is done.
 
 1. **The person decides what the world is.** Its look, mood and purpose are theirs. Their words are written down in `intent.json`, and everything is held against them. You carry the research, the measurements, the formats and the settings, and you turn a remark such as "the inn feels too tall" into numbers yourself.
-2. **One small finished place comes first.** Agree on it, show it as plain grey shapes, then finish it. It grows after the person has approved it, or when they asked for the whole from the start.
+2. **Ask early how good it is to be, first and in the end, and find the place together.** Show the whole of it roughly, from plain grey shapes to a quick walk, and let the person's remarks shape the next version. Then finish it. One small place comes first, and it grows after the person has approved it, or when they asked for the whole from the start.
 3. **Every visible part meets what holds it, feeds it or borders it.** That is where belief breaks first.
 4. **Look with two eyes after every step.** Far: from above, at eye level and in motion, for place, light, mood and sense. Near: every part up close, for what holds it, what it touches and what it goes through. Both have passed before a long render starts.
 5. **Every finding ends** fixed, disproved or listed as open. Nothing that somebody noticed is dropped.

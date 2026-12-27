@@ -10,6 +10,7 @@ What should hold: **every wish of the person is looked after by a program, a rev
 - **Split each wish in two.** What can be measured goes under `measured`, in words that name what a program has to find. What only eyes can judge goes under `reviewer`, as questions. Many wishes have both.
 - **Show it to them** before you build. Correct your reading, and leave their words as they are.
 - **Let it grow.** "The fountain seems still" is a new line, and from then on it is checked each time.
+- **Write down how good it is to be.** `aim` holds three answers of the person: `now`, what this version is for, `in_the_end`, and `limits`, what it may take. The reviewer reads the first two, so that a sketch is judged as a sketch. When the aim rises, earlier verdicts no longer count.
 
 A wish such as "a busy street with everyday imperfections" becomes: *measured:* people walk at different paces, some stand, nobody passes through anything, no two stay side by side for the whole walk. *Reviewer:* does the street feel alive, or staged?
 

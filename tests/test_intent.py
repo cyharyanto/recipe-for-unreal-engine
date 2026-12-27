@@ -33,6 +33,7 @@ class Words(unittest.TestCase):
             for told, name in (
                 ({"viewer": {"moves": "hops"}}, "hops"),
                 ({"viewer": {"eyes": 2}}, "eyes"),
+                ({"aim": {"later": "good"}}, "later"),
                 ({"lines": [{"id": "alive", "said": "a lively street"}]}, "reading"),
                 ({"lines": [LINE, LINE]}, "twice"),
             ):
@@ -42,6 +43,15 @@ class Words(unittest.TestCase):
     def test_the_reviewer_answers_cold_before_reading_what_was_meant(self):
         text = intent.write_brief(Intent(lines=(LINE,), cold=("Where is this?",)))
         self.assertLess(text.index("Where is this?"), text.index("a lively street"))
+
+    def test_how_good_it_is_to_be_is_asked_for_and_told_to_the_reviewer(self):
+        for aim in ({}, {"now": "a sketch"}, {"in_the_end": "a film"}):
+            self.assertFalse(intent.describe_aim(aim)[0])
+        aim = {"now": "a sketch", "in_the_end": "a film"}
+        self.assertTrue(intent.describe_aim(aim)[0])
+        text = intent.write_brief(Intent(lines=(LINE,), aim=aim))
+        self.assertIn("a sketch", text)
+        self.assertLess(text.index("Where is this"), text.index("a sketch"), "what it is meant to be is told after the cold questions")
 
     def test_a_line_holds_only_when_both_have_looked_since_the_last_change(self):
         result = {"when": "2026-01-02", "covered": "9 things", "findings": {"alive": []}}
